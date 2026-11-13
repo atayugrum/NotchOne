@@ -44,7 +44,7 @@ enum PermissionGate {
         switch kind {
         case .accessibility: AXIsProcessTrusted()
         case .bluetooth: CBManager.authorization == .allowedAlways
-        case .automation: PlayerApp.scriptable.contains { automationStatus(for: $0.bundleID, ask: false) == noErr }
+        case .automation: AutomationCheck.shared.granted()
         case .folders: false
         }
     }
@@ -57,5 +57,35 @@ enum PermissionGate {
         guard AECreateDesc(typeApplicationBundleID, id, id.count, &target) == noErr else { return OSStatus(procNotFound) }
         defer { AEDisposeDesc(&target) }
         return AEDeterminePermissionToAutomateTarget(&target, typeWildCard, typeWildCard, ask)
+    }
+}
+
+/// Automation can't be checked on the main thread: `AEDeterminePermissionToAutomateTarget`
+/// waits on macOS (appleeventsd/TCC) and can hang for good, freezing the notch. The check
+/// runs on a background queue; callers get the last answer and a fresh check is started.
+final class AutomationCheck: @unchecked Sendable {
+    static let shared = AutomationCheck()
+
+    private let lock = NSLock()
+    private let queue = DispatchQueue(label: "com.atayug.notchone.automation-check", qos: .utility)
+    private var cached = false
+    private var running = false
+
+    func granted() -> Bool {
+        let (value, start) = lock.withLock { () -> (Bool, Bool) in
+            defer { running = true }
+            return (cached, !running)
+        }
+        if start {
+            let bundleIDs = PlayerApp.scriptable.map(\.bundleID)
+            queue.async { [self] in
+                let granted = bundleIDs.contains { PermissionGate.automationStatus(for: $0, ask: false) == noErr }
+                lock.withLock {
+                    cached = granted
+                    running = false
+                }
+            }
+        }
+        return value
     }
 }
