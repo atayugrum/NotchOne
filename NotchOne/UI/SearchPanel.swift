@@ -94,7 +94,7 @@ struct SearchPanel: View {
                 .foregroundStyle(.secondary)
             Text(result.title).font(Typo.body).lineLimit(1)
             Spacer(minLength: Space.s)
-            Text(result.subtitle).font(Typo.micro).foregroundStyle(.tertiary).lineLimit(1)
+            Text(result.subtitle).font(Typo.micro).foregroundStyle(.secondary).lineLimit(1)
         }
         .padding(.horizontal, Space.s)
         .frame(height: 26)

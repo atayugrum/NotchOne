@@ -35,7 +35,7 @@ struct CompactModeTests {
         model.expand(to: .weather)
         #expect(!model.showsCompact)
         #expect(model.selectedTab == .weather)
-        #expect(model.openSize == PanelSize.regular.openSize)
+        #expect(model.openSize == NotchLayout.size(for: .weather, base: PanelSize.regular.openSize))
 
         model.close()
         model.open()

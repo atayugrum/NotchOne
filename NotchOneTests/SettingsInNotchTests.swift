@@ -30,7 +30,8 @@ struct SettingsInNotchTests {
         #expect(model.settingsPage == .about)
         model.closeSettings()
         #expect(model.settingsPage == nil)
-        #expect(model.openSize == PanelSize.regular.openSize)
+        // Back to the tabs, at their one fixed size.
+        #expect(model.openSize == NotchLayout.size(for: .home, base: PanelSize.regular.openSize))
     }
 
     @Test func closingTheNotchLeavesSettings() {

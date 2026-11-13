@@ -10,16 +10,19 @@ struct ShelfView: View {
             RoundedRectangle(cornerRadius: Radius.m, style: .continuous)
                 .strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
                 .foregroundStyle(isDropTargeted ? .white : .white.opacity(0.3))
-                .background(isDropTargeted ? Palette.cardHover : Palette.card, in: RoundedRectangle(cornerRadius: Radius.m, style: .continuous))
+                .glassCard(highlighted: isDropTargeted)
                 .overlay {
-                    Label("Drop files here to keep them handy", systemImage: "tray.and.arrow.down")
-                        .font(Typo.body)
-                        .foregroundStyle(.secondary)
+                    HStack(spacing: Space.s + 2) {
+                        CardGlyph(symbol: "tray.and.arrow.down", tint: .teal, isActive: isDropTargeted)
+                        Text("Drop files here to keep them handy")
+                            .font(Typo.title)
+                            .foregroundStyle(isDropTargeted ? .primary : .secondary)
+                    }
                 }
         } else {
             HStack(alignment: .top, spacing: 10) {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 6) {
+                    HStack(spacing: Space.s) {
                         ForEach(shelf.items, id: \.self) { url in
                             ShelfItemView(url: url, shelf: shelf)
                                 .transition(.scale(scale: 0.8).combined(with: .opacity))
@@ -55,14 +58,14 @@ private struct ShelfItemView: View {
         VStack(spacing: 4) {
             Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
                 .resizable()
-                .frame(width: 40, height: 40)
+                .frame(width: 60, height: 60)
             Text(url.lastPathComponent)
-                .font(.system(size: 10))
-                .lineLimit(2)
+                .font(Typo.caption)
+                .lineLimit(3)
                 .multilineTextAlignment(.center)
                 .truncationMode(.middle)
         }
-        .frame(width: 72, height: 84, alignment: .top)
+        .frame(width: 100, height: 124, alignment: .top)
         .padding(.top, Space.xs)
         .glassCard(highlighted: isHovering, radius: Radius.s + 2)
         .overlay(alignment: .topTrailing) {
@@ -92,18 +95,18 @@ private struct PendingShelfItemView: View {
         VStack(spacing: 4) {
             Image(nsImage: NSWorkspace.shared.icon(forFile: item.source.path))
                 .resizable()
-                .frame(width: 40, height: 40)
+                .frame(width: 60, height: 60)
                 .opacity(0.35)
                 .overlay {
                     SpinnerView(tint: .white).frame(width: 18, height: 18)
                 }
             Text(item.title + "…")
-                .font(.system(size: 10))
+                .font(Typo.micro)
                 .foregroundStyle(.secondary)
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
         }
-        .frame(width: 72, height: 84, alignment: .top)
+        .frame(width: 100, height: 124, alignment: .top)
         .padding(.top, Space.xs)
         .glassCard(radius: Radius.s + 2)
     }

@@ -38,9 +38,9 @@ enum PanelSize: String, CaseIterable, Identifiable, Sendable {
 
     var openSize: CGSize {
         switch self {
-        case .compact: CGSize(width: 580, height: 176)
-        case .regular: CGSize(width: 640, height: 190)
-        case .large: CGSize(width: 720, height: 210)
+        case .compact: CGSize(width: 580, height: 190)
+        case .regular: CGSize(width: 640, height: 204)
+        case .large: CGSize(width: 720, height: 224)
         }
     }
 }
@@ -84,7 +84,9 @@ enum AppearanceLogic {
 
     /// Tabs this version of macOS can't run.
     static var unavailableTabs: Set<NotchTab> {
-        Translator.isSupported ? [] : [.translate]
+        var tabs: Set<NotchTab> = Translator.isSupported ? [] : [.translate]
+        if !DisplayControl.isEnabled { tabs.insert(.displays) }
+        return tabs
     }
 
     /// All tabs in the saved order, hidden ones included (for the Settings list).

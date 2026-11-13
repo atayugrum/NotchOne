@@ -20,7 +20,7 @@ struct NotesPanel: View {
                 if notes.text.isEmpty {
                     Text("Jot something down. It stays on this Mac and is saved as you type.")
                         .font(Typo.body)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                         .padding(.horizontal, Space.s + 5)
                         .padding(.vertical, Space.s)
                         .allowsHitTesting(false)

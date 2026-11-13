@@ -164,16 +164,17 @@ struct HoldAndTabSizeTests {
         #expect(!model.isPinnedOpen)
     }
 
-    @Test func typingTabsAreTallerAndTakeTheKeyboard() {
+    @Test func typingTabsTakeTheKeyboardAndEveryTabKeepsOneSize() {
         let model = makeModel()
         model.open()
+        let fixed = NotchLayout.size(for: .home, base: PanelSize.regular.openSize)
         for tab in [NotchTab.search, .translate] {
             model.show(tab)
-            #expect(model.openSize.height == NotchLayout.typingHeight)
+            #expect(model.openSize == fixed)
             #expect(model.wantsKeyboard)
         }
         model.show(.weather)
-        #expect(model.openSize == PanelSize.regular.openSize)
+        #expect(model.openSize == fixed)
         #expect(!model.wantsKeyboard)
     }
 }

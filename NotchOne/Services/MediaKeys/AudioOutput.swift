@@ -66,7 +66,7 @@ enum AudioOutput {
         return AudioObjectGetPropertyDataSize(device, &address, 0, nil, &size) == noErr && size > 0
     }
 
-    private static func name(of device: AudioDeviceID) -> String? {
+    static func name(of device: AudioDeviceID) -> String? {
         var address = AudioObjectPropertyAddress(
             mSelector: kAudioObjectPropertyName,
             mScope: kAudioObjectPropertyScopeGlobal,

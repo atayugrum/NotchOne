@@ -7,10 +7,10 @@ struct NotificationsPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s) {
             if live.notifications.isEmpty {
-                Text("Notifications will collect here. They stay until NotchOne quits.")
-                    .font(Typo.body)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                CardMessage(
+                    symbol: "bell", tint: .red,
+                    title: "Notifications will collect here", detail: "They stay until NotchOne quits."
+                )
             } else {
                 ScrollView {
                     LazyVStack(spacing: Space.xs) {
@@ -48,7 +48,7 @@ private struct NotificationRow: View {
                 Spacer(minLength: 0)
                 Text(record.date, style: .time).font(Typo.micro).foregroundStyle(.secondary)
             }
-            .padding(Space.s)
+            .padding(Space.card)
             .frame(maxWidth: .infinity, alignment: .leading)
             .glassCard()
             .contentShape(Rectangle())

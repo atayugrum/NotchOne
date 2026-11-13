@@ -9,18 +9,25 @@ struct NowPlayingPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if let info = activity.nowPlaying {
-                HStack(spacing: Space.l) {
-                    ArtworkView(image: activity.artwork, size: 80, cornerRadius: Radius.m, glow: glow)
+                HStack(spacing: Space.l + 2) {
+                    ArtworkView(image: activity.artwork, size: 132, cornerRadius: 24, glow: glow)
                         .opensPlayer(activity)
-                    VStack(alignment: .leading, spacing: 7) {
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(info.title)
-                                .font(Typo.title)
-                            Text(subtitle(for: info))
-                                .font(Typo.caption)
-                                .foregroundStyle(.secondary)
+                        .id(info.trackKey)
+                        .transition(.scale(scale: 0.85).combined(with: .opacity))
+                        .animation(.spring(response: 0.45, dampingFraction: 0.75), value: info.trackKey)
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        HStack(alignment: .top) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(info.title)
+                                    .font(.system(size: 20, weight: .semibold))
+                                Text(subtitle(for: info))
+                                    .font(.system(size: 13))
+                                    .foregroundStyle(.secondary)
+                            }
+                            .lineLimit(1)
+                            Spacer(minLength: Space.s)
+                            OutputPicker(activity: activity)
                         }
-                        .lineLimit(1)
 
                         PlaybackProgress(info: info)
                         PlayerControls(isPlaying: info.isPlaying) { command in
@@ -29,19 +36,10 @@ struct NowPlayingPanel: View {
                     }
                 }
             } else {
-                HStack(spacing: Space.m) {
-                    ArtworkView(image: nil, size: 48, cornerRadius: Radius.s + 2)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Nothing playing")
-                            .font(Typo.title)
-                        Text("Play something in Music, Spotify or a browser")
-                            .font(Typo.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .padding(Space.m)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .glassCard()
+                CardMessage(
+                    symbol: "music.note", tint: .pink, title: "Nothing playing",
+                    detail: "Play something in Music, Spotify or a browser"
+                )
             }
 
             if let denied = activity.automationDenied {
@@ -102,14 +100,14 @@ private struct PlayerControls: View {
 
     var body: some View {
         HStack(spacing: Space.l) {
-            IconButton(symbol: "backward.fill", size: 14, frame: 30, label: "Previous track") { action(.previous) }
+            IconButton(symbol: "backward.fill", size: 18, frame: 40, label: "Previous track") { action(.previous) }
             IconButton(
                 symbol: isPlaying ? "pause.fill" : "play.fill",
-                size: 20,
-                frame: 36,
+                size: 28,
+                frame: 52,
                 label: isPlaying ? "Pause" : "Play"
             ) { action(.playPause) }
-            IconButton(symbol: "forward.fill", size: 14, frame: 30, label: "Next track") { action(.next) }
+            IconButton(symbol: "forward.fill", size: 18, frame: 40, label: "Next track") { action(.next) }
         }
         .frame(maxWidth: .infinity)
     }
@@ -125,7 +123,7 @@ private struct AccessibilityHint: View {
             }
         } label: {
             Label("Allow NotchOne in Privacy & Security → Accessibility to control \(appName)", systemImage: "lock.shield")
-                .font(.system(size: 10, weight: .medium))
+                .font(Typo.micro)
                 .lineLimit(1)
         }
         .buttonStyle(.plain)
@@ -143,7 +141,7 @@ private struct AutomationHint: View {
             }
         } label: {
             Label("Allow NotchOne to control \(app.displayName) in Privacy & Security → Automation", systemImage: "lock.shield")
-                .font(.system(size: 10, weight: .medium))
+                .font(Typo.micro)
                 .lineLimit(1)
         }
         .buttonStyle(.plain)

@@ -12,6 +12,8 @@ enum NotchTab: String, CaseIterable, Identifiable {
     case notes
     case notifications
     case mirror
+    /// External monitors (DDC); only while `DisplayControl` is on.
+    case displays
 
     var id: String { rawValue }
 
@@ -28,6 +30,7 @@ enum NotchTab: String, CaseIterable, Identifiable {
         case .notes: "note.text"
         case .notifications: "bell"
         case .mirror: "person.crop.square"
+        case .displays: "display.2"
         }
     }
 
@@ -44,6 +47,7 @@ enum NotchTab: String, CaseIterable, Identifiable {
         case .notes: String(localized: "Notes")
         case .notifications: String(localized: "Notifications")
         case .mirror: String(localized: "Mirror")
+        case .displays: String(localized: "Displays")
         }
     }
 
@@ -66,7 +70,18 @@ final class NotchViewModel {
     }
     /// Told when the notch opens or closes, however that happened.
     @ObservationIgnored var onStateChange: (() -> Void)?
-    var selectedTab: NotchTab = .home
+    var selectedTab: NotchTab = .home {
+        didSet {
+            guard let from = barTabs.firstIndex(of: oldValue), let to = barTabs.firstIndex(of: selectedTab) else { return }
+            tabMovesForward = to >= from
+        }
+    }
+    /// The last tab change went right in the dock, so the new card slides in from the right.
+    private(set) var tabMovesForward = true
+
+    func selectTab(_ tab: NotchTab) {
+        withAnimation(Motion.tab) { selectedTab = tab }
+    }
     /// Visible tabs in the user's order.
     private(set) var tabs: [NotchTab] = NotchTab.allCases
     /// The tabs in the tab bar (Search has its own button).

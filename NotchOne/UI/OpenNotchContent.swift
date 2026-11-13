@@ -23,29 +23,8 @@ struct OpenNotchContent: View {
 
     private var tabs: some View {
         let activity = model.activity
-        return VStack(alignment: .leading, spacing: Space.s + 2) {
-            if model.isDropTargeted {
-                DragHeader(urls: model.dragURLs)
-                    .transition(.opacity)
-            } else {
-                HStack(spacing: Space.s) {
-                    TabBar(tabs: model.barTabs, selection: $model.selectedTab)
-                        .fixedSize()
-                        .layoutPriority(1)
-                        .spotlight(.tabBar, in: model)
-                    HeaderActions(model: model)
-                        .spotlight(.actions, in: model)
-                    // The status on the right gets shorter before anything overlaps.
-                    ViewThatFits(in: .horizontal) {
-                        HeaderStatus(model: model, clock: .full)
-                        HeaderStatus(model: model, clock: .time)
-                        HeaderStatus(model: model, clock: .none)
-                    }
-                    .spotlight(.status, in: model)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                }
-            }
-
+        let forward = model.tabMovesForward
+        return VStack(spacing: Space.s) {
             ZStack(alignment: .topLeading) {
                 if model.isDropTargeted {
                     DropZonesView(model: model)
@@ -59,7 +38,7 @@ struct OpenNotchContent: View {
                 } else {
                     Group {
                         switch model.selectedTab {
-                        case .home: HomePanel(model: model)
+                        case .home: IslandHome(model: model)
                         case .nowPlaying: NowPlayingPanel(activity: activity, glow: accent)
                         case .weather: WeatherPanel(weather: activity.weather)
                         case .shelf: ShelfView(shelf: activity.shelf, isDropTargeted: model.isDropTargeted)
@@ -70,69 +49,75 @@ struct OpenNotchContent: View {
                         case .notes: NotesPanel(notes: activity.notes, model: model)
                         case .notifications: NotificationsPanel(live: activity.live)
                         case .mirror: MirrorPanel(activity: activity)
+                        case .displays: DisplaysPanel()
                         }
                     }
                     .id(model.selectedTab)
-                    // Tabs morph into each other instead of a plain cross-fade.
-                    .transition(.blurReplace.combined(with: .scale(0.97, anchor: .top)))
+                    // The tab slides away and the next one slides in, the way the dock moved.
+                    .transition(.asymmetric(
+                        insertion: .move(edge: forward ? .trailing : .leading).combined(with: .opacity).combined(with: .scale(scale: 0.94)),
+                        removal: .move(edge: forward ? .leading : .trailing).combined(with: .opacity).combined(with: .scale(scale: 0.94))
+                    ))
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            // A tab taller than its room stops above the bottom bar instead of running into it
+            // (a little slack keeps artwork glows whole).
+            .clipShape(Rectangle().inset(by: -6))
+
+            Group {
+                if model.isDropTargeted {
+                    DragHeader(urls: model.dragURLs)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .transition(.opacity)
+                } else {
+                    bottomBar
+                }
+            }
         }
-        // A tab taller than the notch spills off the bottom (clipped) instead of pushing
-        // the header up into the neck.
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
-}
 
-/// Back to compact, Search, the tour and Settings, next to the tab bar.
-private struct HeaderActions: View {
-    let model: NotchViewModel
-
-    var body: some View {
-        HStack(spacing: 0) {
-            if model.mode == .compact {
-                IconButton(symbol: "rectangle.compress.vertical", size: 12, frame: 24, label: "Back to compact") {
-                    model.collapse()
+    /// Status on the left (Home has its own), the page dots in the middle, Settings on
+    /// the right.
+    private var bottomBar: some View {
+        // Three columns: the sides share what the dots leave, so nothing runs into them.
+        HStack(spacing: Space.s) {
+            Group {
+                if model.selectedTab != .home {
+                    ViewThatFits(in: .horizontal) {
+                        HeaderStatus(model: model, clock: .time)
+                        HeaderStatus(model: model, clock: .none)
+                        Color.clear.frame(width: 0)
+                    }
+                    .spotlight(.status, in: model)
                 }
-                .help("Back to compact")
             }
-            IconButton(symbol: "magnifyingglass", size: 12, frame: 24, label: "Search") {
-                if let openSearch = model.openSearch { openSearch() } else { model.show(.search) }
-            }
-            .foregroundStyle(model.selectedTab == .search ? .primary : .secondary)
-            .background(model.selectedTab == .search ? Color.white.opacity(0.14) : .clear, in: Circle())
-            .help("Search (\(HotKey.palette.display))")
-            IconButton(symbol: model.activity.keepAwake.isOn ? "cup.and.saucer.fill" : "cup.and.saucer", size: 12, frame: 24, label: "Keep Awake") {
-                model.activity.toggleKeepAwake()
-            }
-            .foregroundStyle(model.activity.keepAwake.isOn ? Color.green : .secondary)
-            .help("Keep Awake")
-            OutputPicker(activity: model.activity)
-            IconButton(symbol: "lock", size: 12, frame: 24, label: "Lock this Mac") {
-                model.close()
-                MacLock.lock()
-            }
-            .help("Lock this Mac")
-            if model.selectedTab == .home {
-                IconButton(symbol: "slider.horizontal.3", size: 12, frame: 24, label: "Edit Home") {
-                    withAnimation(Motion.tab) { model.isEditingHome.toggle() }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            PageDots(model: model)
+                .fixedSize()
+                .layoutPriority(1)
+                .spotlight(.tabBar, in: model)
+            HStack(spacing: 0) {
+                if model.mode == .compact {
+                    IconButton(symbol: "rectangle.compress.vertical", size: 11, frame: 24, label: "Back to compact") {
+                        model.collapse()
+                    }
                 }
-                .foregroundStyle(model.isEditingHome ? .primary : .secondary)
-                .background(model.isEditingHome ? Color.white.opacity(0.14) : .clear, in: Circle())
-                .help("Edit Home")
+                IconButton(symbol: "gearshape", size: 12, frame: 24, label: "Settings") {
+                    model.openSettings(.general)
+                }
             }
-            IconButton(symbol: "gearshape", size: 12, frame: 24, label: "Settings") {
-                model.openSettings(.general)
-            }
-            .help("Settings")
+            .foregroundStyle(.secondary)
+            .spotlight(.actions, in: model)
+            .frame(maxWidth: .infinity, alignment: .trailing)
         }
-        .foregroundStyle(.secondary)
+        .frame(height: 22)
     }
 }
 
 /// Focus, weather, battery and the clock, on the right of the header.
-private struct HeaderStatus: View {
+struct HeaderStatus: View {
     enum Clock { case full, time, none }
 
     let model: NotchViewModel

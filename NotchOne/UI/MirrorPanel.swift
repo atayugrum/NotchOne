@@ -38,15 +38,9 @@ struct MirrorPanel: View {
     }
 
     private func message(_ text: LocalizedStringKey, button: LocalizedStringKey, action: @escaping () -> Void) -> some View {
-        VStack(spacing: Space.s) {
-            Image(systemName: "person.crop.square")
-                .font(.system(size: 26, weight: .medium))
-                .foregroundStyle(.secondary)
-            Text(text).font(Typo.body).foregroundStyle(.secondary)
+        CardMessage(symbol: "person.crop.square", title: text) {
             PillButton(title: button, action: action)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .glassCard()
     }
 }
 

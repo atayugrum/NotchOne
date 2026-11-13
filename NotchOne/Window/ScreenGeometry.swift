@@ -27,19 +27,14 @@ enum NotchLayout {
         CGSize(width: max(base.width, 640), height: 380)
     }
 
-    /// System: three gauges and a row of device batteries.
-    static let systemHeight: CGFloat = 250
+    /// Extra height every tab gets over the chosen size: room for Home's quick actions,
+    /// Search's results and System's gauges, so all tabs open at one fixed size.
+    static let tabsExtraHeight: CGFloat = 80
 
-    /// Search and Translate: room for a list of results, or a text and its translation.
-    static let typingHeight: CGFloat = 300
-
-    /// The open size a tab asks for, at least the chosen size.
+    /// The open size of every tab: one fixed size per Settings → Size, so the notch
+    /// doesn't change shape from page to page.
     static func size(for tab: NotchTab, base: CGSize) -> CGSize {
-        switch tab {
-        case .search, .translate, .notes: CGSize(width: base.width, height: max(base.height, typingHeight))
-        case .system: CGSize(width: base.width, height: max(base.height, systemHeight))
-        default: base
-        }
+        CGSize(width: base.width, height: base.height + tabsExtraHeight)
     }
     /// Gap between the screen's top edge and a pill.
     static let pillGap: CGFloat = 3

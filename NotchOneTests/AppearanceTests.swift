@@ -15,15 +15,20 @@ struct AppearanceTests {
     }
 
     @Test func tabOrderIsKeptAndMissingTabsAreAppended() {
-        let tabs = AppearanceLogic.tabs(order: "notes,bogus,shelf,notes", hidden: "")
+        let tabs = AppearanceLogic.tabs(order: "notes,bogus,shelf,notes", hidden: "", unavailable: [.displays])
         #expect(tabs == [.home, .notes, .shelf, .nowPlaying, .weather, .clipboard, .search, .translate, .system, .notifications, .mirror])
     }
 
     @Test func hiddenTabsAreRemovedButOneAlwaysStays() {
-        #expect(AppearanceLogic.tabs(order: "", hidden: "clipboard") == [.home, .nowPlaying, .weather, .shelf, .search, .translate, .system, .notes, .notifications, .mirror])
+        #expect(AppearanceLogic.tabs(order: "", hidden: "clipboard", unavailable: [.displays]) == [.home, .nowPlaying, .weather, .shelf, .search, .translate, .system, .notes, .notifications, .mirror])
         let all = AppearanceLogic.encode(NotchTab.allCases)
         // Hiding everything keeps one tab in the bar, and Search (a button) always stays.
         #expect(AppearanceLogic.tabs(order: "shelf", hidden: all) == [.shelf, .search])
+    }
+
+    @Test func displaysTabOnlyWhenMonitorControlIsOn() {
+        #expect(!AppearanceLogic.tabs(order: "", hidden: "", unavailable: [.displays]).contains(.displays))
+        #expect(AppearanceLogic.tabs(order: "", hidden: "", unavailable: []).last == .displays)
     }
 
     @Test func searchCantBeHiddenAndIsntInTheBar() {

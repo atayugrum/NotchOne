@@ -90,12 +90,16 @@ struct NotchRootView: View {
         .environment(\.colorScheme, .dark)
     }
 
-    /// Album colour while something is playing, graphite otherwise. Glass style only.
+    /// The open tab's colour (the album's on Now Playing) washed over the glass, so each
+    /// tab has its own feel; Settings and compact keep the album colour or graphite.
+    /// Glass style only.
     private var accent: Color? {
-        guard albumTint, style == .glass else { return nil }
-        guard model.activity.nowPlaying != nil, let accent = model.activity.accent else {
-            return AccentColor.graphite.color
+        guard style == .glass else { return nil }
+        let album = albumTint && model.activity.nowPlaying != nil ? model.activity.accent?.color : nil
+        if model.isOpen, model.settingsPage == nil, !model.showsCompact, model.tourStep == nil {
+            return model.selectedTab == .nowPlaying ? album ?? NotchTab.nowPlaying.tint : model.selectedTab.tint
         }
-        return accent.color
+        guard albumTint else { return nil }
+        return album ?? AccentColor.graphite.color
     }
 }

@@ -8,13 +8,12 @@ struct ClipboardPanel: View {
 
     var body: some View {
         if !clipboard.isRunning {
-            Label("Clipboard history is turned off in Settings.", systemImage: "doc.on.clipboard")
-                .font(Typo.body)
-                .foregroundStyle(.secondary)
+            CardMessage(symbol: "doc.on.clipboard", tint: .orange, title: "Clipboard history is turned off in Settings.")
         } else if clipboard.items.isEmpty {
-            Label("Copy something and it shows up here. Click an item to copy it again.", systemImage: "doc.on.clipboard")
-                .font(Typo.body)
-                .foregroundStyle(.secondary)
+            CardMessage(
+                symbol: "doc.on.clipboard", tint: .orange,
+                title: "Copy something and it shows up here", detail: "Click an item to copy it again."
+            )
         } else {
             HStack(alignment: .top, spacing: 10) {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -82,7 +81,7 @@ private struct ClipboardCard: View {
                     }
                 } else {
                     Text(item.copiedAt, format: .relative(presentation: .numeric, unitsStyle: .narrow))
-                        .font(.system(size: 9))
+                        .font(Typo.micro)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
@@ -96,7 +95,7 @@ private struct ClipboardCard: View {
             }
         }
         .padding(Space.s)
-        .frame(width: 128, height: 88)
+        .frame(width: 168, height: 150)
         .glassCard(highlighted: isHovering, radius: Radius.s + 2)
         .overlay(alignment: .topTrailing) {
             if isHovering {
@@ -170,7 +169,7 @@ private struct ClipboardActionButton: View {
         Button(action: perform) {
             Group {
                 if let format {
-                    Text(verbatim: format).font(.system(size: 8, weight: .semibold))
+                    Text(verbatim: format).font(.system(size: 10, weight: .semibold))
                 } else {
                     Image(systemName: symbol).font(.system(size: 10))
                 }
@@ -241,32 +240,32 @@ private struct SmartTextPreview: View {
             }
         case .email(let address):
             VStack(alignment: .leading, spacing: 2) {
-                Label("Email", systemImage: "envelope").font(Typo.micro).foregroundStyle(.secondary)
-                Text(address).font(Typo.captionStrong).lineLimit(2).truncationMode(.middle)
+                CardHeader(title: "Email", symbol: "envelope", tint: .blue)
+                Text(address).font(Typo.title).lineLimit(3).truncationMode(.middle)
             }
         case .link(let host, let path):
             VStack(alignment: .leading, spacing: 2) {
-                Label("Link", systemImage: "link").font(Typo.micro).foregroundStyle(.secondary)
+                CardHeader(title: "Link", symbol: "link", tint: .cyan)
                 Text(host).font(Typo.title).lineLimit(1)
                 if !path.isEmpty {
-                    Text(path).font(.system(size: 9)).foregroundStyle(.secondary).lineLimit(2).truncationMode(.middle)
+                    Text(path).font(Typo.caption).foregroundStyle(.secondary).lineLimit(3).truncationMode(.middle)
                 }
             }
         case .json(let pretty):
             VStack(alignment: .leading, spacing: 2) {
-                Label("JSON", systemImage: "curlybraces").font(Typo.micro).foregroundStyle(.secondary)
-                Text(pretty).font(.system(size: 9, design: .monospaced)).lineLimit(4)
+                CardHeader(title: "JSON", symbol: "curlybraces", tint: .orange)
+                Text(pretty).font(.system(size: 10, design: .monospaced)).lineLimit(7)
             }
         case .code:
             VStack(alignment: .leading, spacing: 2) {
-                Label("Code", systemImage: "chevron.left.forwardslash.chevron.right").font(Typo.micro).foregroundStyle(.secondary)
+                CardHeader(title: "Code", symbol: "chevron.left.forwardslash.chevron.right", tint: .purple)
                 Text(text.trimmingCharacters(in: .whitespacesAndNewlines))
-                    .font(.system(size: 9, design: .monospaced))
-                    .lineLimit(4)
+                    .font(.system(size: 10, design: .monospaced))
+                    .lineLimit(7)
             }
         case .plain(let words):
             VStack(alignment: .leading, spacing: 2) {
-                Text(ClipboardLogic.preview(text)).font(.system(size: 11)).lineLimit(words > 30 ? 3 : 4)
+                Text(ClipboardLogic.preview(text)).font(.system(size: 12)).lineLimit(words > 30 ? 6 : 7)
                 if words > 30 {
                     Text("\(words) words").font(Typo.micro).foregroundStyle(.secondary)
                 }

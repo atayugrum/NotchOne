@@ -54,14 +54,14 @@ struct TranslatePanel: View {
                         model.close()
                         return .handled
                     }
-                    .padding(Space.m)
+                    .padding(Space.card)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .glassCard()
                     .contentShape(Rectangle())
                     .onTapGesture { inputFocused = true }
 
                 ResultView(state: store.state)
-                    .padding(Space.m)
+                    .padding(Space.card)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .glassCard()
             }
@@ -146,7 +146,7 @@ private struct ResultView: View {
         case nil:
             Text("The translation shows here.")
                 .font(Typo.body)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
         case .reading:
             status("Reading the selection…")
         case .working:

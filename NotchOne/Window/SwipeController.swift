@@ -53,7 +53,7 @@ enum SwipeLogic {
             horizontal = (.previousTab, .nextTab)
         case (.nowPlaying, false):
             horizontal = (.previousTrack, .nextTrack)
-        case (.shelf, false), (.clipboard, false), (.search, false), (.translate, false), (.notes, false), (.notifications, false):
+        case (.shelf, false), (.clipboard, false), (.search, false), (.translate, false), (.notes, false), (.notifications, false), (.displays, false):
             return .none
         }
         switch direction {
@@ -63,6 +63,22 @@ enum SwipeLogic {
         case .up, .down: return .none
         }
     }
+
+    /// Tabs with nothing of their own to scroll, where a mouse wheel turns the page.
+    static let wheelPagedTabs: Set<NotchTab> = [.home, .nowPlaying, .weather, .system, .mirror, .displays]
+
+    /// A mouse wheel turn on the open notch: down for the next page, up for the previous.
+    /// Over the page dots it always turns the page; elsewhere only on tabs that don't
+    /// scroll themselves. Trackpads (with a phase) swipe instead.
+    static func wheelPage(tab: NotchTab, isOpen: Bool, hasPhase: Bool, dy: CGFloat, inverted: Bool, overBar: Bool) -> SwipeAction? {
+        guard isOpen, !hasPhase, dy != 0, overBar || wheelPagedTabs.contains(tab) else { return nil }
+        // Natural scrolling flips the reported delta; undo it to get the wheel's own turn.
+        let wheelDown = inverted ? dy > 0 : dy < 0
+        return wheelDown ? .nextTab : .previousTab
+    }
+
+    /// Wheel notches closer together than this turn one page, not several.
+    static let wheelPageInterval: TimeInterval = 0.35
 
     /// A mouse wheel only turns up and down, so over a sideways list it has to scroll
     /// sideways. Trackpads report a phase and can already move in both directions.
@@ -106,15 +122,24 @@ final class SwipeController {
     private let windows: () -> [NSWindow]
     /// Screen y below which the open notch's header ends.
     private let headerBottom: () -> CGFloat
+    /// Screen y below which the open notch's page dots row is.
+    private let barTop: () -> CGFloat
+    private var lastWheelPage: Date?
     private var monitor: Any?
     private var accumulated = CGSize.zero
     private var startedInHeader = false
     private var fired = false
 
-    init(model: NotchViewModel, windows: @escaping () -> [NSWindow], headerBottom: @escaping () -> CGFloat) {
+    init(
+        model: NotchViewModel,
+        windows: @escaping () -> [NSWindow],
+        headerBottom: @escaping () -> CGFloat,
+        barTop: @escaping () -> CGFloat = { -.greatestFiniteMagnitude }
+    ) {
         self.model = model
         self.windows = windows
         self.headerBottom = headerBottom
+        self.barTop = barTop
     }
 
     func start() {
@@ -124,7 +149,7 @@ final class SwipeController {
             nonisolated(unsafe) var result: NSEvent? = event
             MainActor.assumeIsolated {
                 guard let self else { return }
-                result = self.handle(event) ? nil : self.sidewaysWheel(event) ?? event
+                result = self.handle(event) || self.wheelPage(event) ? nil : self.sidewaysWheel(event) ?? event
             }
             return result
         }
@@ -133,6 +158,27 @@ final class SwipeController {
     func stop() {
         if let monitor { NSEvent.removeMonitor(monitor) }
         monitor = nil
+    }
+
+    /// A mouse wheel turn that turns the page; true when it did (or was swallowed as part
+    /// of a turn that just did).
+    private func wheelPage(_ event: NSEvent) -> Bool {
+        guard let window = event.window, windows().contains(where: { $0 === window }),
+              model.settingsPage == nil, model.tourStep == nil,
+              !event.hasPreciseScrollingDeltas,
+              let action = SwipeLogic.wheelPage(
+                  tab: model.selectedTab,
+                  isOpen: model.isOpen,
+                  hasPhase: !event.phase.isEmpty || !event.momentumPhase.isEmpty,
+                  dy: event.scrollingDeltaY,
+                  inverted: event.isDirectionInvertedFromDevice,
+                  overBar: NSEvent.mouseLocation.y <= barTop()
+              )
+        else { return false }
+        if let last = lastWheelPage, Date().timeIntervalSince(last) < SwipeLogic.wheelPageInterval { return true }
+        lastWheelPage = Date()
+        perform(action)
+        return true
     }
 
     /// A mouse wheel event turned sideways, when it's over a sideways list.

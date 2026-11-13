@@ -18,9 +18,20 @@ final class NotchWindowController {
     private var panelFrame: CGRect = .zero
     private var observers: [NSObjectProtocol] = []
     private var lastShowWithoutNotch: Bool?
+    /// Runs the app-wide parts (tour, menu bar and camera watchers); one notch per app does.
+    let isPrimary: Bool
+    /// The screen to show on; nil picks the built-in notch, else the main display.
+    private let target: (() -> NSScreen?)?
+    /// Display the notch is on now.
+    private(set) var displayID: CGDirectDisplayID?
 
-    init(activity: ActivityState) {
+    var isOpen: Bool { model?.isOpen ?? false }
+    var isOnScreen: Bool { panel != nil }
+
+    init(activity: ActivityState, isPrimary: Bool = true, target: (() -> NSScreen?)? = nil) {
         self.activity = activity
+        self.isPrimary = isPrimary
+        self.target = target
     }
 
     func start() {
@@ -84,17 +95,21 @@ final class NotchWindowController {
 
     /// Built-in notched display first; otherwise the primary display if allowed.
     private func targetScreen() -> NSScreen? {
+        if let target { return target() }
         if let notched = NSScreen.screens.first(where: \.hasHardwareNotch) {
             return notched
         }
         return Self.showWithoutNotch ? NSScreen.screens.first : nil
     }
 
-    private func rebuild() {
+    /// Puts the notch on its screen again (after a display change, or to follow the pointer).
+    func rebuild() {
         guard let screen = targetScreen() else {
+            displayID = nil
             tearDown()
             return
         }
+        displayID = screen.displayID
 
         let metrics = screen.notchMetrics
         let frame = ScreenGeometry.panelFrame(notchRect: metrics.notchRect, screenFrame: screen.frame)
@@ -182,6 +197,11 @@ final class NotchWindowController {
                 let top = NotchLayout.contentTopInset(outline: model.outline, notchHeight: model.notchSize.height)
                     + (model.outline == .pill ? NotchLayout.pillGap : 0)
                 return self.panelFrame.maxY - top - 34
+            },
+            barTop: { [weak self] in
+                guard let self, let model = self.model else { return -.greatestFiniteMagnitude }
+                // The page dots row sits at the bottom of the open notch.
+                return self.panelFrame.maxY - model.openSize.height + 44
             }
         )
         swipes.start()
@@ -197,6 +217,9 @@ final class NotchWindowController {
             self?.promptWatcher?.refresh()
         }
         self.promptWatcher = promptWatcher
+        observeKeyboard()
+        // The rest is app-wide and runs once, on the primary notch.
+        guard isPrimary else { return }
         let indicatorWatcher = StatusIndicatorWatcher(
             activity: activity,
             panel: { [weak self] in self?.panel },
@@ -207,7 +230,6 @@ final class NotchWindowController {
         let menuWatcher = MenuBarWatcher(activity: activity, notchRect: { [weak self] in self?.metrics?.notchRect })
         menuWatcher.start()
         self.menuWatcher = menuWatcher
-        observeKeyboard()
 
         // First launch: the tour. After an update: only the steps added since.
         let steps = OnboardingLogic.pendingSteps()

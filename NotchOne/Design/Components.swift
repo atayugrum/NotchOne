@@ -2,25 +2,17 @@ import SwiftUI
 
 // MARK: - Card
 
-/// Lighter glass inside the body: faint white fill, a 0.5 pt highlight along the top edge.
+/// A quiet surface inside the body (Ada): a faint fill, no border, so groups read as
+/// areas of the glass rather than boxes on it.
 struct GlassCardModifier: ViewModifier {
     var isHighlighted = false
     var radius = Radius.m
 
     func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        content
-            .background(isHighlighted ? Palette.cardHover : Palette.card, in: shape)
-            .overlay {
-                shape.strokeBorder(
-                    LinearGradient(
-                        colors: [.white.opacity(0.22), .white.opacity(0.04)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    ),
-                    lineWidth: 0.5
-                )
-            }
+        content.background(
+            .white.opacity(isHighlighted ? 0.11 : 0.055),
+            in: RoundedRectangle(cornerRadius: radius, style: .continuous)
+        )
     }
 }
 
@@ -247,5 +239,121 @@ struct ArtworkView: View {
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
         .shadow(color: (glow ?? .clear).opacity(0.7), radius: size * 0.22)
+    }
+}
+
+// MARK: - Card anatomy
+
+/// A symbol in a round well, like Control Center: filled with the card's colour while
+/// the thing is on or needs attention, quiet otherwise.
+struct CardGlyph: View {
+    static let size: CGFloat = 30
+
+    let symbol: String
+    let tint: Color
+    var isActive = false
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: 13, weight: .semibold))
+            .symbolRenderingMode(.hierarchical)
+            .foregroundStyle(isActive ? .white : tint)
+            .frame(width: Self.size, height: Self.size)
+            .background(isActive ? AnyShapeStyle(tint.gradient) : AnyShapeStyle(.white.opacity(0.1)), in: Circle())
+    }
+}
+
+/// Glyph, title over detail, and an optional control on the right; vertically centred.
+struct CardRow<Leading: View, Accessory: View>: View {
+    let title: String
+    let detail: String
+    var numeric = false
+    /// Placeholder: the title steps back so it doesn't read as live content.
+    var isQuiet = false
+    @ViewBuilder let leading: Leading
+    @ViewBuilder let accessory: Accessory
+
+    var body: some View {
+        HStack(spacing: Space.s + 2) {
+            leading
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title)
+                    .font(numeric ? Typo.number(15) : Typo.title)
+                    .foregroundStyle(isQuiet ? .secondary : .primary)
+                    .contentTransition(.numericText())
+                Text(detail)
+                    .font(Typo.caption)
+                    .foregroundStyle(isQuiet ? .tertiary : .secondary)
+            }
+            .lineLimit(1)
+            .truncationMode(.tail)
+            Spacer(minLength: 0)
+            accessory
+        }
+    }
+}
+
+extension CardRow where Accessory == EmptyView {
+    init(title: String, detail: String, numeric: Bool = false, isQuiet: Bool = false, @ViewBuilder leading: () -> Leading) {
+        self.init(title: title, detail: detail, numeric: numeric, isQuiet: isQuiet, leading: leading, accessory: { EmptyView() })
+    }
+}
+
+extension Space {
+    /// Inside padding of every card, so content lines up from card to card.
+    static let card: CGFloat = 10
+}
+
+/// A card's small heading: a tinted symbol and a name, like a widget's.
+struct CardHeader: View {
+    let title: LocalizedStringKey
+    let symbol: String
+    var tint: Color = .secondary
+
+    var body: some View {
+        HStack(spacing: Space.xs + 1) {
+            Image(systemName: symbol)
+                .foregroundStyle(tint)
+                .symbolRenderingMode(.hierarchical)
+            Text(title)
+                .foregroundStyle(.secondary)
+        }
+        .font(.system(size: 11, weight: .semibold))
+        .lineLimit(1)
+    }
+}
+
+/// What a tab says when it has nothing to show, needs permission or failed: the same glyph
+/// and title/detail as the cards, and the actions that fix it underneath.
+struct CardMessage<Actions: View>: View {
+    let symbol: String
+    var tint: Color = .secondary
+    let title: LocalizedStringKey
+    var detail: LocalizedStringKey?
+    @ViewBuilder let actions: Actions
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.s + 2) {
+            HStack(spacing: Space.s + 2) {
+                CardGlyph(symbol: symbol, tint: tint)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title).font(Typo.title)
+                    if let detail {
+                        Text(detail).font(Typo.caption).foregroundStyle(.secondary).lineLimit(2)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            HStack(spacing: Space.s) { actions }
+        }
+        .padding(Space.card)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .glassCard()
+    }
+}
+
+extension CardMessage where Actions == EmptyView {
+    init(symbol: String, tint: Color = .secondary, title: LocalizedStringKey, detail: LocalizedStringKey? = nil) {
+        self.init(symbol: symbol, tint: tint, title: title, detail: detail, actions: { EmptyView() })
     }
 }

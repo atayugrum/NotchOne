@@ -109,7 +109,7 @@ final class MediaKeyService {
 
         switch event.key {
         case .soundUp, .soundDown, .mute:
-            return handleVolume(event, fine: fine)
+            return handleVolume(event, fine: fine, shift: shift)
         case .brightnessUp, .brightnessDown:
             return handleBrightness(event, fine: fine)
         case .illuminationUp, .illuminationDown, .illuminationToggle:
@@ -135,8 +135,11 @@ final class MediaKeyService {
         return true
     }
 
-    private func handleVolume(_ event: MediaKeyEvent, fine: Bool) -> Bool {
+    private func handleVolume(_ event: MediaKeyEvent, fine: Bool, shift: Bool) -> Bool {
         guard let device = AudioOutput.defaultDevice() else { return false }
+        if let display = monitorSpeakers(for: device) {
+            return handleMonitorVolume(event, display: display, fine: fine, shift: shift)
+        }
 
         if event.key == .mute {
             guard AudioOutput.canMute(device) else { return false }
@@ -158,6 +161,9 @@ final class MediaKeyService {
     }
 
     private func handleBrightness(_ event: MediaKeyEvent, fine: Bool) -> Bool {
+        if DisplayControl.isEnabled, let display = DisplayController.shared.displayUnderPointer() {
+            return handleMonitorBrightness(event, display: display, fine: fine)
+        }
         guard DisplayBrightness.isAvailable,
               let display = DisplayBrightness.builtInDisplay(),
               let current = DisplayBrightness.brightness(of: display) else { return false }
@@ -165,6 +171,45 @@ final class MediaKeyService {
             let next = LevelMath.step(current, up: event.key == .brightnessUp, fine: fine)
             DisplayBrightness.setBrightness(next, of: display)
             activity.showPeek(.brightness(level: next), seconds: 1.5)
+        }
+        return true
+    }
+
+    // MARK: - External monitors (DDC or software brightness)
+
+    /// The pointer is on an external display: its brightness changes, not the built-in one's.
+    private func handleMonitorBrightness(_ event: MediaKeyEvent, display: ManagedDisplay, fine: Bool) -> Bool {
+        guard display.levels[.brightness] != nil else { return false }
+        if event.isDown, let next = DisplayController.shared.step(
+            .brightness, up: event.key == .brightnessUp, fine: fine, on: display.id
+        ) {
+            MonitorHUD.show(.brightness, level: next, on: display.id)
+        }
+        return true
+    }
+
+    /// Sound goes out over HDMI/DisplayPort, where macOS has no volume control: the
+    /// monitor's own volume is changed over DDC instead.
+    private func monitorSpeakers(for device: AudioDeviceID) -> ManagedDisplay? {
+        guard DisplayControl.isEnabled,
+              !AudioOutput.canSetVolume(device),
+              let name = AudioOutput.name(of: device) else { return nil }
+        return DisplayController.shared.display(forAudioOutput: name)
+    }
+
+    private func handleMonitorVolume(_ event: MediaKeyEvent, display: ManagedDisplay, fine: Bool, shift: Bool) -> Bool {
+        guard event.isDown else { return true }
+        let controller = DisplayController.shared
+        if event.key == .mute {
+            guard !event.isRepeat, let state = controller.toggleMute(on: display.id) else { return true }
+            MonitorHUD.show(state.muted ? .muted : .volume, level: state.level, on: display.id)
+            return true
+        }
+        if let next = controller.step(.volume, up: event.key == .soundUp, fine: fine, on: display.id) {
+            MonitorHUD.show(.volume, level: next, on: display.id)
+            // Like macOS: the pop plays when "Play feedback when volume is changed" is on,
+            // and ⇧ flips that (except with ⌥, which is the fine step).
+            if !event.isRepeat, VolumeFeedback.isOn != (shift && !fine) { VolumeFeedback.play() }
         }
         return true
     }

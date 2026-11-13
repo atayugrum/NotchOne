@@ -2,7 +2,7 @@ import AppKit
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var services: ServiceCoordinator?
-    private var notchController: NotchWindowController?
+    private var notches: NotchScreens?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Unit tests launch the app as a host; don't put a window on screen then.
@@ -22,15 +22,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         services.start()
         self.services = services
 
-        let controller = NotchWindowController(activity: services.activity)
-        controller.start()
-        notchController = controller
-        SettingsOpener.handler = { [weak controller] page in controller?.openSettings(page) }
+        let notches = NotchScreens(activity: services.activity)
+        notches.start()
+        self.notches = notches
+        // Shortcuts and Settings links go to the notch on the pointer's display.
+        SettingsOpener.handler = { [weak notches] page in notches?.active?.openSettings(page) }
 
         if Translator.isSupported {
-            HotKeyCenter.shared.register(.translate) { [weak controller] in controller?.translateSelection() }
+            HotKeyCenter.shared.register(.translate) { [weak notches] in notches?.active?.translateSelection() }
         }
-        HotKeyCenter.shared.register(.palette) { [weak controller] in controller?.toggleSearch() }
+        HotKeyCenter.shared.register(.palette) { [weak notches] in notches?.active?.toggleSearch() }
+        if DisplayControl.isEnabled {
+            DisplayController.shared.start()
+            DisplayShortcuts.shared.registerAll()
+        }
     }
 
     /// `notchone://` URLs (Shortcuts, scripts, hooks).
@@ -40,7 +45,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         HotKeyCenter.shared.unregisterAll()
-        notchController?.stop()
+        // Displays taken out of the layout come back when NotchOne quits.
+        DisplayController.shared.reconnectAll()
+        if DisplayController.shared.isStarted { DisplayController.shared.stop() }
+        notches?.stop()
         services?.stop()
     }
 }

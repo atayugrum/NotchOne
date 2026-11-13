@@ -4654,6 +4654,709 @@
     },
     "·": {
       "shouldTranslate": false
+    },
+    "Allow NotchOne in Privacy & Security → Accessibility for the brightness and volume keys": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parlaklık ve ses tuşları için Gizlilik ve Güvenlik → Erişilebilirlik'te NotchOne'a izin ver"
+          }
+        }
+      }
+    },
+    "Another app already uses this combination.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kombinasyonu başka bir uygulama kullanıyor."
+          }
+        }
+      }
+    },
+    "Back to %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@'e dön"
+          }
+        }
+      }
+    },
+    "Brightness": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parlaklık"
+          }
+        }
+      }
+    },
+    "Brightness is locked on the monitor (HDR or a picture mode), so it dims the picture instead.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parlaklık monitörde kilitli (HDR ya da bir görüntü modu), bu yüzden görüntü karartılıyor."
+          }
+        }
+      }
+    },
+    "CPU %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU %@"
+          }
+        }
+      }
+    },
+    "Changed on the monitor itself, over DDC/CI.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DDC/CI üzerinden doğrudan monitörde değişiyor."
+          }
+        }
+      }
+    },
+    "Connect": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağla"
+          }
+        }
+      }
+    },
+    "Connected again. Switch the monitor to this Mac's input with its buttons.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tekrar bağlandı. Monitörü kendi düğmeleriyle bu Mac'in girişine çevir."
+          }
+        }
+      }
+    },
+    "Connected device": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlı"
+          }
+        }
+      }
+    },
+    "Contrast": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontrast"
+          }
+        }
+      }
+    },
+    "Copied items show up here": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopyaladıkların burada görünür"
+          }
+        }
+      }
+    },
+    "DDC": {
+      "shouldTranslate": false
+    },
+    "Disconnect or connect the display": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekranın bağlantısını kes ya da bağla"
+          }
+        }
+      }
+    },
+    "Disconnect this display": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu ekranın bağlantısını kes"
+          }
+        }
+      }
+    },
+    "Display for these": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunların ekranı"
+          }
+        }
+      }
+    },
+    "Displays": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekranlar"
+          }
+        }
+      }
+    },
+    "Drop files to keep them here": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosyaları burada tutmak için bırak"
+          }
+        }
+      }
+    },
+    "Input": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giriş"
+          }
+        }
+      }
+    },
+    "Inputs: %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Girişler: %@"
+          }
+        }
+      }
+    },
+    "Memory %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bellek %@"
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ad"
+          }
+        }
+      }
+    },
+    "Name each input after what's plugged into it.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her girişe, ona bağlı cihazın adını ver."
+          }
+        }
+      }
+    },
+    "No DDC on this connection: brightness dims the picture instead.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu bağlantıda DDC yok: parlaklık görüntüyü karartarak ayarlanıyor."
+          }
+        }
+      }
+    },
+    "No battery": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pil yok"
+          }
+        }
+      }
+    },
+    "No devices connected": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlı cihaz yok"
+          }
+        }
+      }
+    },
+    "No external displays": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harici ekran yok"
+          }
+        }
+      }
+    },
+    "None": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yok"
+          }
+        }
+      }
+    },
+    "Not available yet": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz yok"
+          }
+        }
+      }
+    },
+    "Not playing": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çalmıyor"
+          }
+        }
+      }
+    },
+    "On the console, disconnected from this Mac": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konsolda, bu Mac'ten ayrıldı"
+          }
+        }
+      }
+    },
+    "Press keys…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuşlara bas…"
+          }
+        }
+      }
+    },
+    "Software": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yazılım"
+          }
+        }
+      }
+    },
+    "Switch to %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@'e geç"
+          }
+        }
+      }
+    },
+    "Switch to %@ / back to %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@'e geç / %2$@'e dön"
+          }
+        }
+      }
+    },
+    "Switch to the console / back to the Mac": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konsola geç / Mac'e dön"
+          }
+        }
+      }
+    },
+    "That's the only display left on, so it stays connected.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açık kalan tek ekran bu, bağlı kalıyor."
+          }
+        }
+      }
+    },
+    "The console is on": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konsolun girişi"
+          }
+        }
+      }
+    },
+    "The monitor didn't take the input change.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monitör giriş değişikliğini almadı."
+          }
+        }
+      }
+    },
+    "The one the disconnect and input shortcuts act on.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlantı ve giriş kısayollarının etkilediği ekran."
+          }
+        }
+      }
+    },
+    "This Mac is on": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Mac'in girişi"
+          }
+        }
+      }
+    },
+    "This display doesn't answer DDC, so its input can't be changed from the Mac.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu ekran DDC'ye cevap vermiyor, girişi Mac'ten değiştirilemez."
+          }
+        }
+      }
+    },
+    "Under the pointer": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İmlecin altındaki"
+          }
+        }
+      }
+    },
+    "Volume": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses"
+          }
+        }
+      }
+    },
+    "Work in any app. Press a combination with ⌃, ⌥ or ⌘; Delete clears it, Esc keeps the old one.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her uygulamada çalışır. ⌃, ⌥ ya da ⌘ ile bir kombinasyona bas; Sil temizler, Esc eskisini korur."
+          }
+        }
+      }
+    },
+    "Write a note": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir not yaz"
+          }
+        }
+      }
+    },
+    "You're all caught up": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni bildirim yok"
+          }
+        }
+      }
+    },
+    "macOS didn't let NotchOne connect this display again.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS, NotchOne'ın bu ekranı tekrar bağlamasına izin vermedi."
+          }
+        }
+      }
+    },
+    "macOS didn't let NotchOne disconnect this display.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS, NotchOne'ın bu ekranın bağlantısını kesmesine izin vermedi."
+          }
+        }
+      }
+    },
+    "Couldn't load the weather": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hava durumu yüklenemedi"
+          }
+        }
+      }
+    },
+    "Copy something and it shows up here": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir şey kopyala, burada görünsün"
+          }
+        }
+      }
+    },
+    "Click an item to copy it again.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tekrar kopyalamak için bir öğeye tıkla."
+          }
+        }
+      }
+    },
+    "Notifications will collect here": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildirimler burada toplanır"
+          }
+        }
+      }
+    },
+    "They stay until NotchOne quits.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne kapanana kadar burada kalırlar."
+          }
+        }
+      }
+    },
+    "Show the notch on": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notch'u göster"
+          }
+        }
+      }
+    },
+    "Main display": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ana ekranda"
+          }
+        }
+      }
+    },
+    "Every display": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her ekranda"
+          }
+        }
+      }
+    },
+    "Follows the pointer": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İmleci takip etsin"
+          }
+        }
+      }
+    },
+    "%lld%% · charging": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%%%lld · şarjda"
+          }
+        }
+      }
+    },
+    "Awake": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uyanık"
+          }
+        }
+      }
+    },
+    "Nothing else today": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugün başka etkinlik yok"
+          }
+        }
+      }
+    },
+    "Show my next event": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sıradaki etkinliğimi göster"
+          }
+        }
+      }
+    },
+    "Now · until %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şimdi · %@'e kadar"
+          }
+        }
+      }
+    },
+    "%@ · in %lld min": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$lld dk sonra"
+          }
+        }
+      }
+    },
+    "Lock": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilitle"
+          }
+        }
+      }
+    },
+    "Back to Mac": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac'e dön"
+          }
+        }
+      }
+    },
+    "Sound bars follow the music": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses çubukları müziğe uysun"
+          }
+        }
+      }
+    },
+    "Listens to what the Mac plays to move the bars beside the notch. macOS asks once; nothing is recorded.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notch'un yanındaki çubukları oynatmak için Mac'in çaldığı sesi dinler. macOS bir kez izin ister; hiçbir şey kaydedilmez."
+          }
+        }
+      }
+    },
+    "Sound and inputs need DDC, which this connection doesn't pass.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses ve giriş için DDC gerekiyor; bu bağlantı DDC'yi geçirmiyor."
+          }
+        }
+      }
+    },
+    "Disconnect": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlantıyı kes"
+          }
+        }
+      }
+    },
+    "On another input, let go by this Mac": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başka bir girişte, bu Mac'ten ayrıldı"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

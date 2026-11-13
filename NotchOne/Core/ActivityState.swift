@@ -70,7 +70,7 @@ enum EarLayout {
     static let notificationWidth: CGFloat = 70
 
     /// How far the track's name reaches below the closed notch while an ear is hovered.
-    static let previewDrop: CGFloat = 40
+    static let previewDrop: CGFloat = 46
 
     /// A short event opens downward as a card under the notch.
     static let islandDrop: CGFloat = 50
@@ -213,6 +213,7 @@ final class ActivityState {
     let translate = TranslateStore()
     let updates = UpdateStore()
     let devices = DeviceBatteryStore()
+    let calendar = CalendarStore()
     let system = SystemMonitorStore()
     let notes = NotesStore()
     let keepAwake = KeepAwakeStore()

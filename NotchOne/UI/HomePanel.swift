@@ -141,41 +141,12 @@ private struct HomeCardView: View {
 
     private var activity: ActivityState { model.activity }
 
-    /// False when there's nothing to show right now; the box keeps its place.
-    private var hasContent: Bool {
-        switch card {
-        case .nowPlaying: activity.nowPlaying != nil
-        case .weather: activity.weather.badgeSnapshot() != nil
-        case .battery: activity.battery != nil
-        case .activity: !activity.live.items.isEmpty
-        case .devices: !activity.devices.devices.isEmpty
-        case .system: true
-        case .notes: !activity.notes.isEmpty
-        case .clipboard: !activity.clipboard.items.isEmpty
-        case .shelf: !activity.shelf.items.isEmpty
-        case .keepAwake: true
-        }
-    }
-
-    @ViewBuilder
-    private var boxContent: some View {
-        if hasContent {
-            content
-        } else {
-            HStack(spacing: Space.s) {
-                Image(systemName: card.symbol).font(.system(size: 16))
-                Text(card.title).font(Typo.body).lineLimit(1)
-            }
-            .foregroundStyle(.tertiary)
-        }
-    }
-
     var body: some View {
-        boxContent
-            .padding(.horizontal, Space.m)
+        content
+            .padding(.horizontal, Space.s + 2)
             .padding(.vertical, Space.s)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .glassCard(highlighted: isHovering && (card.tab != nil || card == .activity || card == .keepAwake))
+            .glassCard(highlighted: isHovering && isClickable)
             .contentShape(Rectangle())
             .onHover { isHovering = $0 }
             .onTapGesture {
@@ -195,111 +166,141 @@ private struct HomeCardView: View {
             .help(card.tab.map { String(localized: "Open \($0.title)") } ?? card.title)
     }
 
+    private var isClickable: Bool {
+        card.tab != nil || card == .activity || card == .keepAwake
+    }
+
+    /// Every card has the same anatomy: a glyph on the left, a title and a detail line,
+    /// and an optional control on the right. With nothing to show, it says what it's for.
     @ViewBuilder
     private var content: some View {
         switch card {
         case .nowPlaying:
             if let info = activity.nowPlaying {
-                HStack(spacing: Space.s) {
-                    ArtworkView(image: activity.artwork, size: isWide ? 44 : 32, cornerRadius: isWide ? 9 : 7)
+                CardRow(
+                    title: info.title,
+                    detail: info.artist.isEmpty ? (AppInfo.name(for: info.appBundleID) ?? "") : info.artist
+                ) {
+                    ArtworkView(image: activity.artwork, size: isWide ? 40 : 30, cornerRadius: isWide ? 8 : 7)
                         .opensPlayer(activity)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(info.title).font(isWide ? Typo.title : Typo.body)
-                        Text(info.artist.isEmpty ? (AppInfo.name(for: info.appBundleID) ?? "") : info.artist)
-                            .font(Typo.micro)
-                            .foregroundStyle(.secondary)
-                    }
-                    .lineLimit(1)
-                    Spacer(minLength: 0)
-                    if isWide {
-                        IconButton(symbol: "backward.fill", size: 11, frame: 26, label: "Previous") {
-                            activity.player?.perform(.previous)
+                } accessory: {
+                    HStack(spacing: 0) {
+                        if isWide {
+                            IconButton(symbol: "backward.fill", size: 12, frame: 30, label: "Previous") {
+                                activity.player?.perform(.previous)
+                            }
                         }
-                    }
-                    IconButton(symbol: info.isPlaying ? "pause.fill" : "play.fill", size: 13, frame: 28,
-                               label: info.isPlaying ? "Pause" : "Play") {
-                        activity.player?.perform(.playPause)
-                    }
-                    if isWide {
-                        IconButton(symbol: "forward.fill", size: 11, frame: 26, label: "Next") {
-                            activity.player?.perform(.next)
+                        IconButton(symbol: info.isPlaying ? "pause.fill" : "play.fill", size: 15, frame: 32,
+                                   label: info.isPlaying ? "Pause" : "Play") {
+                            activity.player?.perform(.playPause)
+                        }
+                        if isWide {
+                            IconButton(symbol: "forward.fill", size: 12, frame: 30, label: "Next") {
+                                activity.player?.perform(.next)
+                            }
                         }
                     }
                 }
+            } else {
+                placeholder(String(localized: "Not playing"))
             }
         case .weather:
             if let snapshot = activity.weather.badgeSnapshot() {
                 WeatherGlance(snapshot: snapshot)
+            } else {
+                placeholder(String(localized: "Not available yet"))
             }
         case .battery:
             if let battery = activity.battery {
-                HStack(spacing: Space.s) {
-                    Image(systemName: battery.symbolName)
-                        .font(.system(size: 20))
-                        .symbolRenderingMode(.hierarchical)
-                        .foregroundStyle(battery.isPluggedIn ? .green : battery.isLow ? .red : .white)
-                    lines("\(battery.percent)%", battery.isPluggedIn ? String(localized: "Charging") : String(localized: "On battery"), numeric: true)
+                CardRow(
+                    title: "\(battery.percent)%",
+                    detail: battery.isPluggedIn ? String(localized: "Charging") : String(localized: "On battery"),
+                    numeric: true
+                ) {
+                    CardGlyph(
+                        symbol: battery.symbolName,
+                        tint: battery.isPluggedIn ? .green : battery.isLow ? .red : .white,
+                        isActive: battery.isPluggedIn || battery.isLow
+                    )
                 }
+            } else {
+                placeholder(String(localized: "No battery"))
             }
         case .activity:
-            HStack(spacing: Space.s) {
-                if let top = activity.live.top {
-                    LiveLeading(item: top).frame(width: 20)
-                    lines(top.title, activity.live.items.count > 1 ? String(localized: "+\(activity.live.items.count - 1) more") : LiveStyle.subtitle(for: top))
+            if let top = activity.live.top {
+                CardRow(
+                    title: top.title,
+                    detail: activity.live.items.count > 1 ? String(localized: "+\(activity.live.items.count - 1) more") : LiveStyle.subtitle(for: top)
+                ) {
+                    LiveLeading(item: top).frame(width: CardGlyph.size, height: CardGlyph.size)
+                } accessory: {
                     if case .meeting(let mic, _, let muted) = top.status, mic || muted, let toggle = activity.onToggleMicMute {
-                        Spacer(minLength: 0)
-                        IconButton(symbol: muted ? "mic.slash.fill" : "mic.fill", size: 13, frame: 28,
+                        IconButton(symbol: muted ? "mic.slash.fill" : "mic.fill", size: 13, frame: 30,
                                    label: muted ? "Unmute" : "Mute", action: toggle)
                     }
                 }
+            } else {
+                placeholder(String(localized: "You're all caught up"))
             }
         case .devices:
-            HStack(spacing: Space.m) {
-                ForEach(activity.devices.devices.prefix(2)) { device in
-                    HStack(spacing: Space.xs + 2) {
-                        Image(systemName: device.symbol).font(.system(size: 15)).foregroundStyle(.secondary)
-                        lines(device.lowest.map { "\($0)%" } ?? "–", device.name, numeric: true)
-                    }
+            let devices = activity.devices.devices
+            if let first = devices.first {
+                CardRow(
+                    title: "\(first.name) \(first.lowest.map { "\($0)%" } ?? "")",
+                    detail: devices.count > 1
+                        ? devices.dropFirst().prefix(2).map { "\($0.name) \($0.lowest.map { "\($0)%" } ?? "")" }.joined(separator: " · ")
+                        : String(localized: "Connected device")
+                ) {
+                    CardGlyph(symbol: first.symbol, tint: .blue, isActive: true)
                 }
+            } else {
+                placeholder(String(localized: "No devices connected"))
             }
         case .system:
             SystemGlance(system: activity.system)
         case .notes:
-            HStack(spacing: Space.s) {
-                Image(systemName: "note.text").font(.system(size: 16)).foregroundStyle(.yellow)
-                lines(activity.notes.firstLine ?? "", String(localized: "\(activity.notes.text.count) characters"))
+            if !activity.notes.isEmpty {
+                CardRow(
+                    title: activity.notes.firstLine ?? "",
+                    detail: String(localized: "\(activity.notes.text.count) characters")
+                ) {
+                    CardGlyph(symbol: "note.text", tint: .yellow, isActive: true)
+                }
+            } else {
+                placeholder(String(localized: "Write a note"))
             }
         case .clipboard:
             if let item = activity.clipboard.items.first {
-                HStack(spacing: Space.s) {
-                    Image(systemName: "doc.on.clipboard").font(.system(size: 16)).foregroundStyle(.secondary)
-                    lines(Self.preview(item), item.copiedAt.formatted(.relative(presentation: .named)))
+                CardRow(title: Self.preview(item), detail: item.copiedAt.formatted(.relative(presentation: .named))) {
+                    CardGlyph(symbol: "doc.on.clipboard", tint: .orange, isActive: true)
                 }
+            } else {
+                placeholder(String(localized: "Copied items show up here"))
             }
         case .keepAwake:
-            HStack(spacing: Space.s) {
-                Image(systemName: activity.keepAwake.isOn ? "cup.and.saucer.fill" : "cup.and.saucer")
-                    .font(.system(size: 16))
-                    .foregroundStyle(activity.keepAwake.isOn ? .green : .secondary)
-                lines(String(localized: "Keep Awake"), activity.keepAwake.isOn ? String(localized: "On") : String(localized: "Off"))
+            let isOn = activity.keepAwake.isOn
+            CardRow(
+                title: String(localized: "Keep Awake"),
+                detail: isOn ? String(localized: "On") : String(localized: "Off")
+            ) {
+                CardGlyph(symbol: isOn ? "cup.and.saucer.fill" : "cup.and.saucer", tint: .green, isActive: isOn)
             }
         case .shelf:
             if let first = activity.shelf.items.first {
-                let count = activity.shelf.items.count
-                HStack(spacing: Space.s) {
-                    Image(systemName: "tray.full").font(.system(size: 16)).foregroundStyle(.secondary)
-                    lines(String(localized: "\(count) files"), first.lastPathComponent)
+                CardRow(title: String(localized: "\(activity.shelf.items.count) files"), detail: first.lastPathComponent) {
+                    CardGlyph(symbol: "tray.full", tint: .teal, isActive: true)
                 }
+            } else {
+                placeholder(String(localized: "Drop files to keep them here"))
             }
         }
     }
 
-    private func lines(_ title: String, _ subtitle: String, numeric: Bool = false) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(title).font(numeric ? Typo.value : Typo.body)
-            Text(subtitle).font(Typo.micro).foregroundStyle(.secondary)
+    /// The card's name and what it's for, while it has nothing to show.
+    private func placeholder(_ detail: String) -> some View {
+        CardRow(title: card.title, detail: detail, isQuiet: true) {
+            CardGlyph(symbol: card.symbol, tint: card.tint, isActive: false)
         }
-        .lineLimit(1)
     }
 
     private static func preview(_ item: ClipboardItem) -> String {
@@ -312,21 +313,40 @@ private struct HomeCardView: View {
     }
 }
 
-/// Weather symbol, temperature and conditions, for Home and the compact row.
+private extension HomeCard {
+    /// The card's colour, used for its glyph.
+    var tint: Color {
+        switch self {
+        case .nowPlaying: .pink
+        case .weather: .blue
+        case .battery: .green
+        case .activity: .red
+        case .devices: .blue
+        case .system: .green
+        case .notes: .yellow
+        case .clipboard: .orange
+        case .shelf: .teal
+        case .keepAwake: .green
+        }
+    }
+}
+
+/// Weather symbol, temperature and conditions, for Home.
 struct WeatherGlance: View {
     let snapshot: WeatherSnapshot
     @AppStorage(SettingsKey.weatherUnit) private var unit = SettingsDefault.weatherUnit
 
     var body: some View {
-        HStack(spacing: Space.s) {
+        CardRow(
+            title: WeatherLogic.format(snapshot.temperature, unit: unit),
+            detail: snapshot.condition.title,
+            numeric: true
+        ) {
             Image(systemName: snapshot.condition.symbol(isDay: snapshot.isDay))
                 .symbolRenderingMode(.multicolor)
-                .font(.system(size: 20))
-            VStack(alignment: .leading, spacing: 1) {
-                Text(WeatherLogic.format(snapshot.temperature, unit: unit)).font(Typo.value)
-                Text(snapshot.condition.title).font(Typo.micro).foregroundStyle(.secondary)
-            }
-            .lineLimit(1)
+                .font(.system(size: 15))
+                .frame(width: CardGlyph.size, height: CardGlyph.size)
+                .background(.white.opacity(0.1), in: Circle())
         }
     }
 }
@@ -336,21 +356,19 @@ private struct SystemGlance: View {
     let system: SystemMonitorStore
 
     var body: some View {
-        HStack(spacing: Space.m) {
-            stat("CPU", system.current?.cpu)
-            stat("Memory", system.current?.memory)
+        CardRow(
+            title: String(localized: "CPU \(percent(system.current?.cpu))"),
+            detail: String(localized: "Memory \(percent(system.current?.memory))"),
+            numeric: true
+        ) {
+            CardGlyph(symbol: "gauge.with.dots.needle.33percent", tint: .green, isActive: false)
         }
+        .animation(Motion.quick, value: system.current?.cpu)
         .onAppear { system.startWatching() }
         .onDisappear { system.stopWatching() }
     }
 
-    private func stat(_ title: LocalizedStringKey, _ value: Double?) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(value.map { $0.formatted(.percent.precision(.fractionLength(0))) } ?? "–")
-                .font(Typo.value)
-                .contentTransition(.numericText())
-            Text(title).font(Typo.micro).foregroundStyle(.secondary)
-        }
-        .animation(Motion.quick, value: value)
+    private func percent(_ value: Double?) -> String {
+        value.map { $0.formatted(.percent.precision(.fractionLength(0))) } ?? "–"
     }
 }

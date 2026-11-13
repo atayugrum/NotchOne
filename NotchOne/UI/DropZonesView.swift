@@ -170,7 +170,7 @@ private struct FormatTile: View {
             VStack(spacing: 3) {
                 Text(format.title).font(Typo.number(15))
                 Text(format.note)
-                    .font(.system(size: 9))
+                    .font(Typo.micro)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)

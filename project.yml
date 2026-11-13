@@ -58,6 +58,9 @@ targets:
         NSBluetoothAlwaysUsageDescription: "NotchOne shows a short alert in the notch when headphones or other Bluetooth devices connect or disconnect."
         NSLocationUsageDescription: "NotchOne shows the weather where you are. Only your area, rounded to about 1 km, is sent to the weather service."
         NSLocationWhenInUseUsageDescription: "NotchOne shows the weather where you are. Only your area, rounded to about 1 km, is sent to the weather service."
+        NSCalendarsFullAccessUsageDescription: "NotchOne shows your next event in the notch. Your calendar stays on this Mac."
+        NSCalendarsUsageDescription: "NotchOne shows your next event in the notch. Your calendar stays on this Mac."
+        NSAudioCaptureUsageDescription: "NotchOne moves the sound bars beside the notch with the music you play. Nothing is recorded or kept."
     entitlements:
       path: NotchOne/NotchOne.entitlements
       properties:
@@ -65,6 +68,7 @@ targets:
         com.apple.security.automation.apple-events: true
         com.apple.security.device.camera: true
         com.apple.security.personal-information.location: true
+        com.apple.security.personal-information.calendars: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.atayug.notchone

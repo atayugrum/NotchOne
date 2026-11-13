@@ -189,6 +189,57 @@
           }
         }
       }
+    },
+    "NSCalendarsFullAccessUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne shows your next event in the notch. Your calendar stays on this Mac."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne sıradaki etkinliğini notch'ta gösterir. Takvimin bu Mac'te kalır."
+          }
+        }
+      }
+    },
+    "NSCalendarsUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne shows your next event in the notch. Your calendar stays on this Mac."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne sıradaki etkinliğini notch'ta gösterir. Takvimin bu Mac'te kalır."
+          }
+        }
+      }
+    },
+    "NSAudioCaptureUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne moves the sound bars beside the notch with the music you play. Nothing is recorded or kept."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne, notch'un yanındaki ses çubuklarını çaldığın müzikle oynatır. Hiçbir şey kaydedilmez ya da saklanmaz."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

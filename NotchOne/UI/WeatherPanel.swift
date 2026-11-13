@@ -8,7 +8,7 @@ struct WeatherPanel: View {
 
     var body: some View {
         if !enabled {
-            message("Weather is turned off.", symbol: "cloud.sun") {
+            CardMessage(symbol: "cloud.sun", tint: .blue, title: "Weather is turned off.") {
                 PillButton(title: "Turn on") { enabled = true }
             }
         } else if let snapshot = weather.snapshot, weather.status != .needsLocation, weather.status != .locationDenied {
@@ -25,12 +25,12 @@ struct WeatherPanel: View {
         } else {
             switch weather.status {
             case .needsLocation:
-                message("See the weather where you are.", symbol: "location") {
+                CardMessage(symbol: "location", tint: .blue, title: "See the weather where you are.") {
                     PillButton(title: "Use my location", symbol: "location.fill") { weather.useCurrentLocation() }
                     PillButton(title: "Choose a city…") { SettingsOpener.open(page: .weather) }
                 }
             case .locationDenied:
-                message("Location is off for NotchOne.", symbol: "location.slash") {
+                CardMessage(symbol: "location.slash", tint: .orange, title: "Location is off for NotchOne.") {
                     PillButton(title: "Open Privacy Settings…") {
                         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_LocationServices") {
                             NSWorkspace.shared.open(url)
@@ -39,33 +39,16 @@ struct WeatherPanel: View {
                     PillButton(title: "Choose a city…") { SettingsOpener.open(page: .weather) }
                 }
             case .failed(let text):
-                message("\(text)", symbol: "exclamationmark.triangle") {
+                CardMessage(symbol: "exclamationmark.triangle", tint: .orange, title: "Couldn't load the weather", detail: "\(text)") {
                     PillButton(title: "Try again", symbol: "arrow.clockwise") { weather.refreshNow() }
                 }
             case .idle, .loading:
-                HStack(spacing: Space.s) {
+                CardMessage(symbol: "cloud.sun", tint: .blue, title: "Loading the weather…") {
                     SpinnerView(tint: .white).frame(width: 14, height: 14)
-                    Text("Loading the weather…").font(Typo.body).foregroundStyle(.secondary)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .glassCard()
                 .onAppear { weather.refreshIfNeeded() }
             }
         }
-    }
-
-    private func message(_ text: LocalizedStringKey, symbol: String, @ViewBuilder actions: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: Space.s) {
-            Label(text, systemImage: symbol)
-                .font(Typo.body)
-                .foregroundStyle(.secondary)
-            HStack(spacing: Space.s) { actions() }
-            Spacer(minLength: 0)
-            Text(OpenMeteo.attribution).font(Typo.micro).foregroundStyle(.tertiary)
-        }
-        .padding(Space.m)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .glassCard()
     }
 }
 
@@ -87,9 +70,9 @@ private struct NowCard: View {
             HStack(spacing: Space.s) {
                 Image(systemName: snapshot.condition.symbol(isDay: snapshot.isDay))
                     .symbolRenderingMode(.multicolor)
-                    .font(.system(size: 26))
+                    .font(.system(size: 34))
                 Text(WeatherLogic.format(snapshot.temperature, unit: unit))
-                    .font(Typo.number(30))
+                    .font(Typo.number(42))
             }
             Text("\(snapshot.condition.title) · feels \(WeatherLogic.format(snapshot.feelsLike, unit: unit))")
                 .font(Typo.caption)
@@ -114,7 +97,7 @@ private struct NowCard: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }
-        .padding(Space.m)
+        .padding(Space.card)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .glassCard(highlighted: isHovering)
         .contentShape(Rectangle())
@@ -139,15 +122,15 @@ private struct HoursCard: View {
                         .foregroundStyle(.secondary)
                     Image(systemName: hour.condition.symbol(isDay: hour.isDay))
                         .symbolRenderingMode(.multicolor)
-                        .font(.system(size: 14))
-                        .frame(height: 16)
+                        .font(.system(size: 18))
+                        .frame(height: 22)
                     Text(WeatherLogic.format(hour.temperature, unit: unit))
-                        .font(Typo.number(12, weight: .medium))
+                        .font(Typo.number(14, weight: .medium))
                 }
                 .frame(maxWidth: .infinity)
             }
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, Space.s)
         .padding(.horizontal, Space.xs)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .glassCard()
@@ -174,22 +157,22 @@ private struct DaysCard: View {
                             .foregroundStyle(.secondary)
                         Image(systemName: day.condition.symbol(isDay: true))
                             .symbolRenderingMode(.multicolor)
-                            .font(.system(size: 11))
+                            .font(.system(size: 15))
                     }
                     HStack(spacing: 3) {
                         Text(WeatherLogic.format(day.high, unit: unit))
                         Text(WeatherLogic.format(day.low, unit: unit)).foregroundStyle(.secondary)
                     }
-                    .font(Typo.number(11, weight: .medium))
+                    .font(Typo.number(13, weight: .medium))
                 }
                 .lineLimit(1)
                 .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .combine)
             }
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, Space.s)
         .padding(.horizontal, Space.xs)
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .glassCard()
     }
 

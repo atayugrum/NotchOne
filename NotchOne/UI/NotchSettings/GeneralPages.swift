@@ -8,6 +8,8 @@ struct GeneralPage: View {
     @AppStorage(SettingsKey.closeDelayMs) private var closeDelayMs = SettingsDefault.closeDelayMs
     @AppStorage(SettingsKey.showOnDisplaysWithoutNotch)
     private var showOnDisplaysWithoutNotch = SettingsDefault.showOnDisplaysWithoutNotch
+    @AppStorage(NotchDisplays.key) private var notchDisplays = NotchDisplays.fallback
+    @AppStorage(SystemAudioMeter.enabledKey) private var barsFollowAudio = true
     @AppStorage(SettingsKey.gesturesEnabled) private var gesturesEnabled = SettingsDefault.gesturesEnabled
     @AppStorage(SettingsKey.earPreview) private var earPreview = SettingsDefault.earPreview
     @AppStorage(SettingsKey.hideFromCapture) private var hideFromCapture = SettingsDefault.hideFromCapture
@@ -43,7 +45,17 @@ struct GeneralPage: View {
                     Text(launchError).font(Typo.micro).foregroundStyle(.red).padding(.bottom, Space.s)
                 }
                 RowDivider()
-                ToggleRow(title: "Show a notch on displays without one", isOn: $showOnDisplaysWithoutNotch)
+                ChoiceRow(title: "Show the notch on", options: NotchDisplays.allCases, selection: $notchDisplays) { $0.title }
+                if notchDisplays == .main {
+                    RowDivider()
+                    ToggleRow(title: "Show a notch on displays without one", isOn: $showOnDisplaysWithoutNotch)
+                }
+                RowDivider()
+                ToggleRow(
+                    title: "Sound bars follow the music",
+                    detail: "Listens to what the Mac plays to move the bars beside the notch. macOS asks once; nothing is recorded.",
+                    isOn: $barsFollowAudio
+                )
                 RowDivider()
                 ToggleRow(
                     title: "Hide from screen sharing",

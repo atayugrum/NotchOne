@@ -44,8 +44,14 @@
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>NotchOne shows what's playing in Music and Spotify and lets you play, pause and skip from the notch.</string>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>NotchOne moves the sound bars beside the notch with the music you play. Nothing is recorded or kept.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>NotchOne shows a short alert in the notch when headphones or other Bluetooth devices connect or disconnect.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>NotchOne shows your next event in the notch. Your calendar stays on this Mac.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>NotchOne shows your next event in the notch. Your calendar stays on this Mac.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>The Mirror tab shows your camera so you can check yourself before a call. Nothing is recorded.</string>
 	<key>NSDesktopFolderUsageDescription</key>

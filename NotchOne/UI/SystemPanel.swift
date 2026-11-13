@@ -60,11 +60,9 @@ private struct GaugeCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
-            Label(title, systemImage: symbol)
-                .font(Typo.micro)
-                .foregroundStyle(.secondary)
+            CardHeader(title: title, symbol: symbol, tint: tint)
             Text(value)
-                .font(Typo.number(17))
+                .font(Typo.number(22))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .contentTransition(.numericText())
@@ -73,10 +71,10 @@ private struct GaugeCard: View {
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
             Sparkline(values: history, maximum: maximum, tint: tint)
-                .frame(height: 26)
+                .frame(minHeight: 26, maxHeight: .infinity)
         }
-        .padding(Space.s + 2)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Space.card)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .glassCard()
         .animation(Motion.quick, value: value)
     }
@@ -149,7 +147,7 @@ private struct DeviceRow: View {
                 .foregroundStyle(.secondary)
             }
         }
-        .padding(.horizontal, Space.m)
+        .padding(.horizontal, Space.card)
         .frame(maxWidth: .infinity, minHeight: 40)
         .glassCard()
     }

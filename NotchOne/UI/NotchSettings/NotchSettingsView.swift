@@ -10,6 +10,8 @@ enum SettingsPage: String, CaseIterable, Identifiable {
     case shelf
     case clipboard
     case integrations
+    /// Monitor control; only while it's turned on.
+    case displays
     case privacy
     case about
 
@@ -26,6 +28,7 @@ enum SettingsPage: String, CaseIterable, Identifiable {
         case .shelf: String(localized: "Shelf & Drops")
         case .clipboard: String(localized: "Clipboard")
         case .integrations: String(localized: "Integrations")
+        case .displays: String(localized: "Displays")
         case .privacy: String(localized: "Privacy")
         case .about: String(localized: "About")
         }
@@ -42,6 +45,7 @@ enum SettingsPage: String, CaseIterable, Identifiable {
         case .shelf: "tray.full"
         case .clipboard: "doc.on.clipboard"
         case .integrations: "puzzlepiece.extension"
+        case .displays: "display.2"
         case .privacy: "hand.raised"
         case .about: "info.circle"
         }
@@ -96,7 +100,7 @@ struct NotchSettingsView: View {
 
     private var rail: some View {
         VStack(spacing: 1) {
-            ForEach(SettingsPage.allCases.filter { $0 != .translate || Translator.isSupported }) { item in
+            ForEach(SettingsPage.allCases.filter { ($0 != .translate || Translator.isSupported) && ($0 != .displays || DisplayControl.isEnabled) }) { item in
                 let isSelected = item == page
                 Button {
                     model.showSettingsPage(item)
@@ -137,6 +141,7 @@ struct NotchSettingsView: View {
         case .shelf: ShelfPage()
         case .clipboard: ClipboardPage()
         case .integrations: IntegrationsPage()
+        case .displays: DisplaysPage()
         case .privacy: PrivacyPage()
         case .about: AboutPage(updates: model.activity.updates, showTour: { model.startTour() })
         }

@@ -1,0 +1,194 @@
+import AppKit
+import CoreAudio
+import os
+
+/// Listens to what the Mac is playing (a Core Audio process tap, macOS 14.2+) and hands
+/// out five band levels for the sound bars. Runs only while a playing bar is on screen.
+/// macOS asks once for "System Audio Recording"; nothing is recorded or kept.
+@MainActor
+final class SystemAudioMeter {
+    static let shared = SystemAudioMeter()
+    static let enabledKey = "soundBarsFollowAudio"
+
+    static var isEnabled: Bool {
+        UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true
+    }
+
+    /// Views that want levels, and whether each is showing music now.
+    private let listeners = NSHashTable<AudioBarsNSView>.weakObjects()
+    private var tap: AudioTap?
+    private var stopTask: Task<Void, Never>?
+
+    private init() {}
+
+    /// A bar view came on screen playing, or stopped.
+    func update(_ view: AudioBarsNSView, active: Bool) {
+        if active { listeners.add(view) } else { listeners.remove(view) }
+        if listeners.count > 0 {
+            stopTask?.cancel()
+            stopTask = nil
+            start()
+        } else if tap != nil, stopTask == nil {
+            // Pauses and track changes come and go; don't tear the tap down for a blink.
+            stopTask = Task { [weak self] in
+                try? await Task.sleep(for: .seconds(2))
+                guard !Task.isCancelled else { return }
+                self?.stop()
+            }
+        }
+    }
+
+    private func start() {
+        guard tap == nil, Self.isEnabled else { return }
+        guard #available(macOS 14.2, *) else { return }
+        tap = AudioTap { [weak self] levels in
+            self?.publish(levels)
+        }
+        if tap?.start() != true { tap = nil }
+    }
+
+    private func stop() {
+        stopTask = nil
+        tap?.stop()
+        tap = nil
+    }
+
+    private func publish(_ levels: [Float]) {
+        for view in listeners.allObjects { view.show(levels: levels) }
+    }
+}
+
+/// The tap, its private aggregate device and the IO callback. Audio arrives on its own
+/// queue; levels go to the main thread at most ~30 times a second.
+private final class AudioTap: @unchecked Sendable {
+    private let deliver: @MainActor ([Float]) -> Void
+    private let queue = DispatchQueue(label: "notchone.audio-meter", qos: .userInteractive)
+    private var tapID = AudioObjectID(kAudioObjectUnknown)
+    private var deviceID = AudioObjectID(kAudioObjectUnknown)
+    private var procID: AudioDeviceIOProcID?
+    /// Touched only on `queue`.
+    private var bands = AudioBands()
+    private var lastDelivery: UInt64 = 0
+    private let log = Logger(subsystem: "com.atayug.notchone", category: "AudioMeter")
+
+    init(deliver: @escaping @MainActor ([Float]) -> Void) {
+        self.deliver = deliver
+    }
+
+    @available(macOS 14.2, *)
+    func start() -> Bool {
+        let description = CATapDescription(stereoGlobalTapButExcludeProcesses: [])
+        description.uuid = UUID()
+        description.isPrivate = true
+        description.muteBehavior = .unmuted
+        guard AudioHardwareCreateProcessTap(description, &tapID) == noErr, tapID != kAudioObjectUnknown else {
+            log.error("Couldn't create the audio tap")
+            return false
+        }
+        guard let outputUID = Self.defaultOutputUID() else {
+            stop()
+            return false
+        }
+        let aggregate: [String: Any] = [
+            kAudioAggregateDeviceNameKey: "NotchOne Sound Bars",
+            kAudioAggregateDeviceUIDKey: UUID().uuidString,
+            kAudioAggregateDeviceMainSubDeviceKey: outputUID,
+            kAudioAggregateDeviceIsPrivateKey: true,
+            kAudioAggregateDeviceIsStackedKey: false,
+            kAudioAggregateDeviceTapAutoStartKey: true,
+            kAudioAggregateDeviceSubDeviceListKey: [[kAudioSubDeviceUIDKey: outputUID]],
+            kAudioAggregateDeviceTapListKey: [[
+                kAudioSubTapDriftCompensationKey: true,
+                kAudioSubTapUIDKey: description.uuid.uuidString,
+            ]],
+        ]
+        guard AudioHardwareCreateAggregateDevice(aggregate as CFDictionary, &deviceID) == noErr else {
+            log.error("Couldn't create the aggregate device")
+            stop()
+            return false
+        }
+        let rate = Self.sampleRate(of: tapID)
+        queue.sync { bands.sampleRate = rate }
+        let status = AudioDeviceCreateIOProcIDWithBlock(&procID, deviceID, queue) { [weak self] _, input, _, _, _ in
+            self?.process(input)
+        }
+        guard status == noErr, let procID, AudioDeviceStart(deviceID, procID) == noErr else {
+            log.error("Couldn't start listening")
+            stop()
+            return false
+        }
+        return true
+    }
+
+    func stop() {
+        if deviceID != kAudioObjectUnknown {
+            if let procID {
+                AudioDeviceStop(deviceID, procID)
+                AudioDeviceDestroyIOProcID(deviceID, procID)
+            }
+            AudioHardwareDestroyAggregateDevice(deviceID)
+            deviceID = AudioObjectID(kAudioObjectUnknown)
+        }
+        procID = nil
+        if tapID != kAudioObjectUnknown {
+            if #available(macOS 14.2, *) { AudioHardwareDestroyProcessTap(tapID) }
+            tapID = AudioObjectID(kAudioObjectUnknown)
+        }
+    }
+
+    /// On `queue`: mixes the channels to mono, analyses, and passes levels on.
+    private func process(_ input: UnsafePointer<AudioBufferList>) {
+        let buffers = UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: input))
+        guard let first = buffers.first, let data = first.mData else { return }
+        let channels = Int(max(1, first.mNumberChannels))
+        let frames = Int(first.mDataByteSize) / MemoryLayout<Float>.size / channels
+        guard frames > 0 else { return }
+        let samples = data.assumingMemoryBound(to: Float.self)
+        var mono = [Float](repeating: 0, count: frames)
+        for frame in 0..<frames {
+            var sum: Float = 0
+            for channel in 0..<channels { sum += samples[frame * channels + channel] }
+            mono[frame] = sum / Float(channels)
+        }
+        guard let levels = mono.withUnsafeBufferPointer({ bands.add($0) }) else { return }
+        let now = DispatchTime.now().uptimeNanoseconds
+        guard now - lastDelivery > 33_000_000 else { return }
+        lastDelivery = now
+        let deliver = deliver
+        DispatchQueue.main.async {
+            MainActor.assumeIsolated { deliver(levels) }
+        }
+    }
+
+    private static func defaultOutputUID() -> String? {
+        var device = AudioObjectID(kAudioObjectUnknown)
+        var size = UInt32(MemoryLayout<AudioObjectID>.size)
+        var address = AudioObjectPropertyAddress(
+            mSelector: kAudioHardwarePropertyDefaultSystemOutputDevice,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        guard AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size, &device) == noErr else {
+            return nil
+        }
+        var uid: Unmanaged<CFString>?
+        size = UInt32(MemoryLayout<Unmanaged<CFString>?>.size)
+        address.mSelector = kAudioDevicePropertyDeviceUID
+        guard AudioObjectGetPropertyData(device, &address, 0, nil, &size, &uid) == noErr, let uid else { return nil }
+        return uid.takeRetainedValue() as String
+    }
+
+    private static func sampleRate(of tap: AudioObjectID) -> Double {
+        var format = AudioStreamBasicDescription()
+        var size = UInt32(MemoryLayout<AudioStreamBasicDescription>.size)
+        var address = AudioObjectPropertyAddress(
+            mSelector: kAudioTapPropertyFormat,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        guard AudioObjectGetPropertyData(tap, &address, 0, nil, &size, &format) == noErr, format.mSampleRate > 0 else {
+            return 48_000
+        }
+        return format.mSampleRate
+    }
+}
