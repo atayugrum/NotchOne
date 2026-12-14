@@ -32,6 +32,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             HotKeyCenter.shared.register(.translate) { [weak notches] in notches?.active?.translateSelection() }
         }
         HotKeyCenter.shared.register(.palette) { [weak notches] in notches?.active?.toggleSearch() }
+        // After a crash: displays NotchOne took out come back even if monitor control was
+        // turned off since.
+        DisplayController.shared.reconnectAll()
         if DisplayControl.isEnabled {
             DisplayController.shared.start()
             DisplayShortcuts.shared.registerAll()

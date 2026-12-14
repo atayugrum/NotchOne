@@ -25,8 +25,6 @@ enum Typo {
     static let captionStrong = Font.system(size: 11, weight: .medium)
     static let micro = Font.system(size: 10, weight: .medium)
 
-    /// The main value on a card: a temperature, a percentage.
-    static let value = number(18)
 
     static func number(_ size: CGFloat, weight: Font.Weight = .semibold) -> Font {
         .system(size: size, weight: weight, design: .rounded).monospacedDigit()
@@ -50,9 +48,6 @@ enum Motion {
 
 /// Fixed colours of the notch surfaces.
 enum Palette {
-    /// Card fill on glass.
-    static let card = Color.white.opacity(0.07)
-    static let cardHover = Color.white.opacity(0.12)
     /// Solid surface used for Classic and for Reduce Transparency.
     static let solid = Color(white: 0.07)
     static let control = Color.white.opacity(0.1)

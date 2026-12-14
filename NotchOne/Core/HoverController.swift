@@ -91,7 +91,11 @@ final class HoverController {
 
         let onEar = inside && !model.isOpen && model.activity.ears == .nowPlaying
             && (notchRect().map { EarLayout.pointerOnEar(NSEvent.mouseLocation, notchRect: $0) } ?? false)
-        setEarPreview(onEar && UserDefaults.standard.bool(forKey: SettingsKey.earPreview, default: SettingsDefault.earPreview))
+        setEarPreview(HoverLogic.showsEarPreview(
+            onEar: onEar,
+            enabled: UserDefaults.standard.bool(forKey: SettingsKey.earPreview, default: SettingsDefault.earPreview),
+            hasHardwareNotch: model.hasHardwareNotch
+        ))
 
         let opensOnHover = UserDefaults.standard.bool(forKey: SettingsKey.openOnHover, default: SettingsDefault.openOnHover)
             && !model.activity.isShowingFilePeek && !model.activity.isShowingNotification && !onEar
@@ -137,13 +141,22 @@ final class HoverController {
         }
     }
 
+    /// With a notch on every display, the ear state is shared: only the notch on the
+    /// pointer's display may change it, or the others would undo it on the same move.
+    private var pointerIsOnThisDisplay: Bool {
+        guard let rect = notchRect() else { return true }
+        let pointer = NSEvent.mouseLocation
+        guard let screen = NSScreen.screens.first(where: { $0.frame.contains(CGPoint(x: rect.midX, y: rect.midY)) }) else { return true }
+        return NSMouseInRect(pointer, screen.frame, false)
+    }
+
     private func setEarPreview(_ previewing: Bool) {
-        guard model.activity.earPreview != previewing else { return }
+        guard model.activity.earPreview != previewing, pointerIsOnThisDisplay else { return }
         withAnimation(Motion.hover) { model.activity.earPreview = previewing }
     }
 
     private func setTucked(_ tucked: Bool) {
-        guard model.activity.earsTucked != tucked else { return }
+        guard model.activity.earsTucked != tucked, pointerIsOnThisDisplay else { return }
         withAnimation(Motion.quick) { model.activity.earsTucked = tucked }
     }
 

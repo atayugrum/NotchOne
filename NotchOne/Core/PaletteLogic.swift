@@ -2,7 +2,7 @@ import Foundation
 
 /// Something the palette can do.
 enum PaletteCommand: String, CaseIterable, Sendable {
-    case keepAwake, lock, playPause, nextTrack, clearClipboard, editHome, settings
+    case keepAwake, lock, playPause, nextTrack, clearClipboard, settings
 
     func title(keepAwakeIsOn: Bool) -> String {
         switch self {
@@ -11,7 +11,6 @@ enum PaletteCommand: String, CaseIterable, Sendable {
         case .playPause: String(localized: "Play or pause")
         case .nextTrack: String(localized: "Next track")
         case .clearClipboard: String(localized: "Clear clipboard history")
-        case .editHome: String(localized: "Edit Home")
         case .settings: String(localized: "Settings")
         }
     }
@@ -23,7 +22,6 @@ enum PaletteCommand: String, CaseIterable, Sendable {
         case .playPause: "playpause"
         case .nextTrack: "forward"
         case .clearClipboard: "trash"
-        case .editHome: "slider.horizontal.3"
         case .settings: "gearshape"
         }
     }

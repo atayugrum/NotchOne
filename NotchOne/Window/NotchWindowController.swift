@@ -18,6 +18,7 @@ final class NotchWindowController {
     private var panelFrame: CGRect = .zero
     private var observers: [NSObjectProtocol] = []
     private var lastShowWithoutNotch: Bool?
+    private var clickDwellTask: Task<Void, Never>?
     /// Runs the app-wide parts (tour, menu bar and camera watchers); one notch per app does.
     let isPrimary: Bool
     /// The screen to show on; nil picks the built-in notch, else the main display.
@@ -153,9 +154,9 @@ final class NotchWindowController {
                 )
             },
             notchRect: { [weak self] in self?.metrics?.notchRect },
-            onInsideChange: { [weak self, weak panel, weak model] inside in
+            onInsideChange: { [weak self, weak model] inside in
                 // Let clicks through everywhere except the notch itself.
-                panel?.ignoresMouseEvents = !inside
+                self?.setTakesClicks(inside)
                 model?.setHovering(inside)
                 self?.promptWatcher?.refresh()
             }
@@ -192,16 +193,10 @@ final class NotchWindowController {
         let swipes = SwipeController(
             model: model,
             windows: { [weak self] in [self?.panel, self?.dropCatcher].compactMap { $0 } },
-            headerBottom: { [weak self] in
-                guard let self, let model = self.model else { return .greatestFiniteMagnitude }
-                let top = NotchLayout.contentTopInset(outline: model.outline, notchHeight: model.notchSize.height)
-                    + (model.outline == .pill ? NotchLayout.pillGap : 0)
-                return self.panelFrame.maxY - top - 34
-            },
             barTop: { [weak self] in
                 guard let self, let model = self.model else { return -.greatestFiniteMagnitude }
                 // The page dots row sits at the bottom of the open notch.
-                return self.panelFrame.maxY - model.openSize.height + 44
+                return self.panelFrame.maxY - model.openSize.height + Space.l + 22
             }
         )
         swipes.start()
@@ -246,6 +241,8 @@ final class NotchWindowController {
         // `-debugTab <name>` starts on that tab (with `-debugPinOpen YES`, for screenshots).
         if let name = UserDefaults.standard.string(forKey: "debugTab"), let tab = NotchTab(rawValue: name) {
             model.show(tab)
+            // `-debugEditDisplays YES` with `-debugTab displays` shows the tab's settings.
+            if tab == .displays, UserDefaults.standard.bool(forKey: "debugEditDisplays") { model.isEditingDisplays = true }
         }
         // `-debugNotifications YES` fills the Notifications tab with samples, for screenshots.
         if UserDefaults.standard.bool(forKey: "debugNotifications") {
@@ -281,8 +278,6 @@ final class NotchWindowController {
         case "focus": activity.showPeek(.focus(on: true), seconds: 30)
         default: break
         }
-        // `-debugEditHome YES` shows Home in edit mode.
-        if UserDefaults.standard.bool(forKey: "debugEditHome") { model.isEditingHome = true }
         // `-debugTranslate "<text>"` translates it in the Translate tab.
         if let text = UserDefaults.standard.string(forKey: "debugTranslate") {
             model.show(.translate)
@@ -296,6 +291,28 @@ final class NotchWindowController {
             model.dragChanged(path.split(separator: ",").map { URL(fileURLWithPath: String($0)) })
         }
         #endif
+    }
+
+    /// The pointer came onto the notch's area, or left it. The closed notch takes clicks only
+    /// once the pointer has rested there, so a click on the way past reaches the app below.
+    private func setTakesClicks(_ inside: Bool) {
+        clickDwellTask?.cancel()
+        clickDwellTask = nil
+        guard let panel, let model else { return }
+        guard inside else {
+            panel.ignoresMouseEvents = true
+            return
+        }
+        if HoverLogic.takesClicksAtOnce(state: model.state) {
+            panel.ignoresMouseEvents = false
+            return
+        }
+        clickDwellTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: HoverLogic.clickDwell)
+            guard !Task.isCancelled, let self else { return }
+            self.clickDwellTask = nil
+            self.panel?.ignoresMouseEvents = false
+        }
     }
 
     // MARK: - Hotkeys
@@ -381,6 +398,8 @@ final class NotchWindowController {
     }
 
     private func tearDown() {
+        clickDwellTask?.cancel()
+        clickDwellTask = nil
         hover?.stop()
         swipes?.stop()
         swipes = nil

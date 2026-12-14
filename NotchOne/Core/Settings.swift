@@ -41,8 +41,6 @@ enum SettingsKey {
     /// Last forecast (JSON), shown right away after a restart.
     static let weatherCache = "weatherCache"
     static let notchMode = "notchMode"
-    static let homeTemplate = "homeTemplate"
-    static let homeSlots = "homeSlots"
     static let hiddenHeaderItems = "hiddenHeaderItems"
     static let hiddenCompactItems = "hiddenCompactItems"
     static let earPriority = "earPriority"
@@ -85,7 +83,8 @@ enum SettingsDefault {
     static let earPreview = true
     static let hideFromCapture = false
     static let leftEarClick = EarClick.openPlayer
-    static let rightEarClick = EarClick.playPause
+    /// Not play/pause: a stray click beside the notch shouldn't stop the music.
+    static let rightEarClick = EarClick.openPlayer
     static let focusIndicatorEnabled = false
     /// Experimental (private API), so off until turned on.
     static let lockScreenWidget = false
@@ -95,9 +94,6 @@ enum SettingsDefault {
     static let weatherLocationSource = WeatherLocationSource.current
     static let weatherUnit = WeatherUnit.system
     static let notchMode = NotchMode.full
-    static let homeTemplate = HomeTemplate.feature
-    /// System is opt-in on Home (it measures while it shows).
-    static let homeSlots = HomeLogic.encode(HomeLogic.defaultSlots)
     static let earPriority = EarPriority.balanced
     static let translateFrom = TranslateLogic.auto
     static let translateTo = TranslateLogic.defaultTarget()

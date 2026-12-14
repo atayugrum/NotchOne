@@ -3,49 +3,65 @@ import AVFoundation
 import CoreLocation
 import SwiftUI
 
-/// One step of the tour, shown under the header in place of the tab.
+/// The tour's type: larger than the tabs', so a step reads at a glance.
+private enum TourType {
+    static let title = Font.system(size: 19, weight: .semibold)
+    static let message = Font.system(size: 13.5)
+    static let row = Font.system(size: 13, weight: .medium)
+    static let iconSize: CGFloat = 48
+}
+
+/// One step of the tour, shown under the header in place of the tab. The step sits in the
+/// middle of the card, above the controls.
 struct OnboardingCard: View {
     let model: NotchViewModel
     let step: OnboardingStep
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.m) {
-            HStack(alignment: .top, spacing: Space.m) {
-                Image(systemName: step.symbol)
-                    .font(Typo.icon(18))
-                    .frame(width: 40, height: 40)
-                    .glassCard(radius: 20)
-                VStack(alignment: .leading, spacing: Space.xs) {
-                    Text(step.title).font(Typo.title)
-                    Text(step.message)
-                        .font(Typo.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .id(step)
-            .transition(.blurReplace)
-
-            Group {
-                switch step {
-                case .tabs: TourModeChoice()
-                case .shortcuts: TourShortcuts()
-                case .permissions: TourPermissions(weather: model.activity.weather)
-                case .features: TourFeatures()
-                case .welcome: TourOpeningChoice()
-                case .drop, .done: EmptyView()
-                }
-            }
-            .padding(.leading, 40 + Space.m)
-            .id("\(step.id)-extra")
-            .transition(.blurReplace)
-
+        VStack(alignment: .leading, spacing: 0) {
             Spacer(minLength: 0)
+            VStack(alignment: .leading, spacing: Space.l) {
+                HStack(alignment: .top, spacing: Space.m) {
+                    Image(systemName: step.symbol)
+                        .font(Typo.icon(21))
+                        .frame(width: TourType.iconSize, height: TourType.iconSize)
+                        .glassCard(radius: TourType.iconSize / 2)
+                    VStack(alignment: .leading, spacing: Space.xs + 1) {
+                        Text(step.title).font(TourType.title)
+                        Text(step.message)
+                            .font(TourType.message)
+                            .lineSpacing(2)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .id(step)
+                .transition(.blurReplace)
+
+                extra
+                    .id("\(step.id)-extra")
+                    .transition(.blurReplace)
+            }
+            Spacer(minLength: Space.m)
             TourControls(model: model)
         }
-        .padding(Space.m)
+        .padding(Space.l)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .glassCard()
+    }
+
+    /// Lists use the card's full width; a single choice lines up under the text.
+    @ViewBuilder private var extra: some View {
+        let indent = TourType.iconSize + Space.m
+        switch step {
+        case .welcome: TourOpeningChoice().padding(.leading, indent)
+        case .newLook: TourSoundBars().padding(.leading, indent)
+        case .tabs: TourModeChoice().padding(.leading, indent)
+        case .shortcuts: TourShortcuts().padding(.leading, indent)
+        case .permissions: TourPermissions(weather: model.activity.weather, calendar: model.activity.calendar)
+        case .features: TourFeatures()
+        case .drop, .done: EmptyView()
+        }
     }
 }
 
@@ -88,7 +104,7 @@ private struct TourOpeningChoice: View {
 
     var body: some View {
         HStack(spacing: Space.s) {
-            Text("Open the notch").font(Typo.captionStrong)
+            Text("Open the notch").font(TourType.row)
             SegmentedChoice(options: [true, false], selection: $openOnHover) {
                 $0 ? String(localized: "On hover") : String(localized: "On click")
             }
@@ -101,7 +117,7 @@ private struct TourModeChoice: View {
 
     var body: some View {
         HStack(spacing: Space.s) {
-            Text("Mode").font(Typo.captionStrong)
+            Text("Mode").font(TourType.row)
             SegmentedChoice(options: NotchMode.allCases, selection: $notchMode) { $0.title }
         }
     }
@@ -109,7 +125,7 @@ private struct TourModeChoice: View {
 
 private struct TourShortcuts: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.xs + 2) {
+        VStack(alignment: .leading, spacing: Space.s) {
             row(HotKey.palette.display, "Search clipboard, shelf and tabs")
             if Translator.isSupported {
                 row(HotKey.translate.display, "Translate the selected text")
@@ -120,11 +136,11 @@ private struct TourShortcuts: View {
     private func row(_ keys: String, _ title: LocalizedStringKey) -> some View {
         HStack(spacing: Space.s) {
             Text(keys)
-                .font(Typo.number(11, weight: .medium))
+                .font(Typo.number(13, weight: .medium))
                 .padding(.horizontal, Space.s)
-                .frame(minWidth: 44, minHeight: 20)
-                .background(Palette.control, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-            Text(title).font(Typo.captionStrong)
+                .frame(minWidth: 52, minHeight: 26)
+                .background(Palette.control, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+            Text(title).font(TourType.row)
         }
     }
 }
@@ -159,20 +175,22 @@ private struct TourFeatures: View {
 
     private func row(_ symbol: String, _ title: LocalizedStringKey, isOn: Binding<Bool>) -> some View {
         HStack(spacing: Space.s) {
-            Image(systemName: symbol).font(Typo.icon(11)).frame(width: 16).foregroundStyle(.secondary)
-            Text(title).font(Typo.captionStrong).lineLimit(1)
+            Image(systemName: symbol).font(Typo.icon(13)).frame(width: 20).foregroundStyle(.secondary)
+            Text(title).font(TourType.row).lineLimit(1)
             Spacer(minLength: Space.s)
             Toggle(title, isOn: isOn)
                 .toggleStyle(GlassSwitchStyle())
                 .labelsHidden()
         }
-        .frame(minHeight: 26)
+        .frame(minHeight: 30)
     }
 }
 
-/// Each permission next to the feature it's for; macOS asks only when its button is pressed.
+/// Each permission next to the feature it's for, two to a row; macOS asks only when its
+/// button is pressed.
 private struct TourPermissions: View {
     let weather: WeatherStore
+    let calendar: CalendarStore
 
     @AppStorage(SettingsKey.hiddenTabs) private var hiddenTabs = SettingsDefault.hiddenTabs
     @AppStorage(PermissionGate.key) private var requested = ""
@@ -183,17 +201,23 @@ private struct TourPermissions: View {
     @State private var automation = PermissionGate.isGranted(.automation)
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.xs) {
-            row("location.fill", "Weather where you are", state: location == .authorizedAlways || location == .authorized ? .granted : .off) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.s), count: 2), alignment: .leading, spacing: Space.s) {
+            tile("location.fill", "Weather where you are", state: location == .authorizedAlways || location == .authorized ? .granted : .off) {
                 weather.useCurrentLocation()
             }
-            row("keyboard", "Volume keys, translating the selection", state: accessibility ? .granted : .off) {
+            tile("calendar", "Show my next event", state: calendar.access == .granted ? .granted : .off) {
+                // Once refused, macOS won't ask again: open its settings instead.
+                if calendar.access == .denied { PrivacyPane.open("Privacy_Calendars") } else { calendar.requestAccess() }
+            }
+            tile("keyboard", "Volume keys, translating the selection", state: accessibility ? .granted : .off) {
                 // The system prompt links to Privacy & Security → Accessibility.
-                SystemPromptWatcher.expectPrompt()
-                            let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
+                let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
                 accessibility = AXIsProcessTrustedWithOptions(options)
             }
-            row("music.note", "Control Music and Spotify", state: automation ? .granted : isOn(.automation) ? .asked : .off) {
+            tile("waveform", "Sound bars follow the music", state: isOn(.systemAudio) ? .asked : .off) {
+                SystemAudioMeter.shared.requestAccess()
+            }
+            tile("music.note", "Control Music and Spotify", state: automation ? .granted : isOn(.automation) ? .asked : .off) {
                 PermissionGate.markRequested(.automation)
                 // macOS can only ask while the player is running; otherwise it asks the first time one plays.
                 let running = PlayerApp.scriptable.filter { NSRunningApplication.runningApplications(withBundleIdentifier: $0.bundleID).isEmpty == false }
@@ -201,17 +225,16 @@ private struct TourPermissions: View {
                     for app in running { _ = PermissionGate.automationStatus(for: app.bundleID, ask: true) }
                 }
             }
-            row("headphones", "Headphone connect alerts", state: bluetooth ? .granted : isOn(.bluetooth) ? .asked : .off) {
+            tile("headphones", "Headphone connect alerts", state: bluetooth ? .granted : isOn(.bluetooth) ? .asked : .off) {
                 PermissionGate.markRequested(.bluetooth)
             }
-            row("photo.on.rectangle", "Peek new screenshots and downloads", state: isOn(.folders) ? .asked : .off) {
+            tile("photo.on.rectangle", "Screenshots and downloads", state: isOn(.folders) ? .asked : .off) {
                 PermissionGate.markRequested(.folders)
             }
-            row("person.crop.square", "Mirror tab, a camera check before calls", state: camera == .authorized ? .granted : .off) {
+            tile("person.crop.square", "Mirror tab (camera)", state: camera == .authorized ? .granted : .off) {
                 hiddenTabs = AppearanceLogic.showing(.mirror, hidden: hiddenTabs)
                 Task {
-                    SystemPromptWatcher.expectPrompt()
-                        _ = await AVCaptureDevice.requestAccess(for: .video)
+                    _ = await AVCaptureDevice.requestAccess(for: .video)
                     camera = AVCaptureDevice.authorizationStatus(for: .video)
                 }
             }
@@ -228,25 +251,66 @@ private struct TourPermissions: View {
         }
     }
 
-    private enum RowState { case off, asked, granted }
-
     private func isOn(_ kind: PermissionKind) -> Bool {
-        requested.split(separator: ",").contains(Substring(kind.rawValue))
+        LayoutLogic.contains(kind.rawValue, in: requested)
     }
 
-    private func row(_ symbol: String, _ title: LocalizedStringKey, state: RowState, allow: @escaping () -> Void) -> some View {
-        let allow = { SystemPromptWatcher.expectPrompt(); allow() }
-        return HStack(spacing: Space.s) {
-            Image(systemName: symbol).font(Typo.icon(11)).frame(width: 16).foregroundStyle(.secondary)
-            Text(title).font(Typo.captionStrong).lineLimit(1)
-            Spacer(minLength: Space.s)
+    private func tile(_ symbol: String, _ title: LocalizedStringKey, state: TourPermissionTile.Status, allow: @escaping () -> Void) -> some View {
+        TourPermissionTile(symbol: symbol, title: title, state: state) {
+            SystemPromptWatcher.expectPrompt()
+            allow()
+        }
+    }
+}
+
+/// The new look's one permission: the sound bars, for people who saw the earlier tour.
+private struct TourSoundBars: View {
+    @AppStorage(PermissionGate.key) private var requested = ""
+
+    var body: some View {
+        TourPermissionTile(
+            symbol: "waveform",
+            title: "Sound bars follow the music",
+            state: LayoutLogic.contains(PermissionKind.systemAudio.rawValue, in: requested) ? .asked : .off
+        ) {
+            SystemPromptWatcher.expectPrompt()
+            SystemAudioMeter.shared.requestAccess()
+        }
+        .frame(maxWidth: 300)
+    }
+}
+
+/// A feature and its permission: Allow…, or a green tick once it's on.
+private struct TourPermissionTile: View {
+    enum Status { case off, asked, granted }
+
+    let symbol: String
+    let title: LocalizedStringKey
+    let state: Status
+    let allow: () -> Void
+
+    var body: some View {
+        HStack(spacing: Space.s) {
+            Image(systemName: symbol)
+                .font(Typo.icon(13))
+                .frame(width: 20)
+                .foregroundStyle(.secondary)
+            Text(title)
+                .font(Font.system(size: 12.5, weight: .medium))
+                .lineLimit(2)
+                .minimumScaleFactor(0.85)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: Space.xs)
             switch state {
             case .granted: GrantedBadge()
             case .asked: GrantedBadge(text: "On")
             case .off: PillButton(title: "Allow…", action: allow)
             }
         }
-        .frame(minHeight: 26)
+        .padding(.leading, Space.s + 2)
+        .padding(.trailing, Space.xs + 2)
+        .frame(maxWidth: .infinity, minHeight: 42, alignment: .leading)
+        .background(Palette.control.opacity(0.6), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }
 

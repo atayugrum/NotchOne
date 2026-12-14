@@ -146,7 +146,7 @@ final class WeatherStore {
                 return nil
             case .granted:
                 guard let coordinate = await location.current() else {
-                    if snapshot == nil { status = .failed("Couldn't find where this Mac is right now.") }
+                    if snapshot == nil { status = .failed(String(localized: "Couldn't find where this Mac is right now.")) }
                     return nil
                 }
                 return (nil, coordinate)
@@ -156,7 +156,7 @@ final class WeatherStore {
 
     private static func message(for error: any Error) -> String {
         if let error = error as? WeatherError, let text = error.errorDescription { return text }
-        if (error as? URLError)?.code == .notConnectedToInternet { return "You're offline." }
-        return "Couldn't load the weather."
+        if (error as? URLError)?.code == .notConnectedToInternet { return String(localized: "You're offline.") }
+        return String(localized: "Couldn't load the weather.")
     }
 }

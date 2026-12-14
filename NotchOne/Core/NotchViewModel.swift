@@ -72,15 +72,28 @@ final class NotchViewModel {
     @ObservationIgnored var onStateChange: (() -> Void)?
     var selectedTab: NotchTab = .home {
         didSet {
-            guard let from = barTabs.firstIndex(of: oldValue), let to = barTabs.firstIndex(of: selectedTab) else { return }
-            tabMovesForward = to >= from
+            tabMovesForward = Self.movesForward(from: oldValue, to: selectedTab, in: tabs)
+            if selectedTab != .displays { isEditingDisplays = false }
         }
     }
-    /// The last tab change went right in the dock, so the new card slides in from the right.
+    /// The Displays tab shows its settings instead of the sliders.
+    var isEditingDisplays = false
+    /// The last tab change went right along the dots, so the new page slides in from the right.
     private(set) var tabMovesForward = true
 
+    static func movesForward(from: NotchTab, to: NotchTab, in tabs: [NotchTab]) -> Bool {
+        guard let from = tabs.firstIndex(of: from), let to = tabs.firstIndex(of: to) else { return true }
+        return to >= from
+    }
+
+    /// Goes to a visible tab, sliding the right way: the direction is set first, so the
+    /// page leaving already slides the new way, then the tab changes on the next turn.
     func selectTab(_ tab: NotchTab) {
-        withAnimation(Motion.tab) { selectedTab = tab }
+        guard tabs.contains(tab), tab != selectedTab else { return }
+        tabMovesForward = Self.movesForward(from: selectedTab, to: tab, in: tabs)
+        DispatchQueue.main.async { [weak self] in
+            withAnimation(Motion.tab) { self?.selectedTab = tab }
+        }
     }
     /// Visible tabs in the user's order.
     private(set) var tabs: [NotchTab] = NotchTab.allCases
@@ -118,8 +131,6 @@ final class NotchViewModel {
     var tourStep: OnboardingStep? { tourSteps.indices.contains(tourIndex) ? tourSteps[tourIndex] : nil }
     /// Files dropped on Convert, waiting for a format.
     var convertURLs: [URL] = []
-    /// Home is being rearranged.
-    var isEditingHome = false
     /// A pop-up menu (a picker, More tabs) is open; it may reach past the notch's edge.
     var isMenuOpen = false
     /// Full or compact (Settings → Appearance).

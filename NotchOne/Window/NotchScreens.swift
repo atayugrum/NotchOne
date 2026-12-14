@@ -62,14 +62,21 @@ final class NotchScreens {
         observers.append(center.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self, NotchDisplays.current != self.mode else { return }
-                self.removeAll()
-                self.mode = NotchDisplays.current
-                self.reconcile()
-                // The choice was made in Settings, which went with the old windows.
-                self.active?.openSettings(.general)
+                // After the Settings click that changed it has finished: that click's window
+                // is about to go.
+                DispatchQueue.main.async { self.switchMode() }
             }
         })
         reconcile()
+    }
+
+    private func switchMode() {
+        guard NotchDisplays.current != mode else { return }
+        removeAll()
+        mode = NotchDisplays.current
+        reconcile()
+        // The choice was made in Settings, which went with the old windows.
+        active?.openSettings(.displays)
     }
 
     func stop() {
@@ -113,13 +120,18 @@ final class NotchScreens {
             // Primary first, so a change of primary also remakes the windows.
             let wanted = [primary] + displays.filter { $0 != primary }
             guard wanted != layout else { return }
-            removeAll()
-            layout = wanted
-            for display in wanted {
+            if layout.first != primary { removeAll() }
+            // Only the displays that came or went change; the others (and an open notch
+            // on them) are left alone.
+            for display in layout where !wanted.contains(display) {
+                controllers.removeValue(forKey: "display-\(display)")?.stop()
+            }
+            for display in wanted where controllers["display-\(display)"] == nil {
                 add("display-\(display)", NotchWindowController(activity: activity, isPrimary: display == primary) {
                     Self.screen(display)
                 })
             }
+            layout = wanted
         }
     }
 

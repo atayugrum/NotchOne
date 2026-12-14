@@ -104,7 +104,7 @@ enum LiveActivityLogic {
         case .progress(let id, let label, let fraction):
             let key = "job:" + id
             var item = list.first { $0.id == key } ?? LiveActivity(
-                id: key, source: .job, title: "Job", status: .running(fraction: nil), startedAt: now
+                id: key, source: .job, title: String(localized: "Job"), status: .running(fraction: nil), startedAt: now
             )
             if !label.isEmpty { item.title = label }
             item.status = .running(fraction: fraction)

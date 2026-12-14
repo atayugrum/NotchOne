@@ -2,12 +2,44 @@ import ApplicationServices
 import SwiftUI
 
 /// Displays tab: brightness and volume of each external monitor (DDC/CI, or
-/// dimming the picture when the connection has no DDC).
+/// dimming the picture when the connection has no DDC), and their settings in place.
 struct DisplaysPanel: View {
+    let model: NotchViewModel
     private let controller = DisplayController.shared
-    @State private var trusted = AXIsProcessTrusted()
+    @State private var trusted = DisplayControl.keysAllowed
+    @AppStorage(DisplayControl.enabledKey) private var enabled = false
 
     var body: some View {
+        Group {
+            if !enabled {
+                off
+            } else if model.isEditingDisplays {
+                DisplayInputsEditor(model: model, controller: controller)
+            } else {
+                monitors
+            }
+        }
+        .onAppear {
+            if enabled { controller.start() }
+            trusted = DisplayControl.keysAllowed
+        }
+    }
+
+    /// Shown while a monitor is plugged in but control is off: it starts only on a press.
+    private var off: some View {
+        CardMessage(
+            symbol: "display.2",
+            tint: .mint,
+            title: "Control your monitors from the notch",
+            detail: "Brightness, volume and inputs over the monitor's own cable (DDC/CI). Off until you turn it on."
+        ) {
+            PillButton(title: "Turn on", symbol: "power", tint: .mint) {
+                withAnimation(Motion.quick) { DisplayControl.setEnabled(true) }
+            }
+        }
+    }
+
+    private var monitors: some View {
         VStack(alignment: .leading, spacing: Space.s) {
             if controller.displays.isEmpty {
                 CardMessage(symbol: "display.trianglebadge.exclamationmark", tint: .mint, title: "No external displays")
@@ -23,26 +55,32 @@ struct DisplaysPanel: View {
                 }
                 .frame(maxHeight: .infinity, alignment: .top)
             }
-            if let notice = controller.notice {
-                Label(notice, systemImage: "exclamationmark.triangle")
-                    .font(Typo.micro)
-                    .foregroundStyle(.orange)
-                    .lineLimit(1)
-            } else if !trusted {
-                KeysHint()
+            HStack(spacing: Space.s) {
+                if let notice = controller.notice {
+                    Label(notice, systemImage: "exclamationmark.triangle")
+                        .font(Typo.micro)
+                        .foregroundStyle(.orange)
+                        .lineLimit(1)
+                } else if !trusted {
+                    KeysHint()
+                }
+                Spacer(minLength: 0)
+                IconButton(symbol: "slider.horizontal.3", size: 12, frame: 24, label: "Edit inputs") {
+                    withAnimation(Motion.quick) { model.isEditingDisplays = true }
+                }
+                .foregroundStyle(.secondary)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .onAppear {
-            controller.start()
-            trusted = AXIsProcessTrusted()
-        }
     }
 }
 
 private struct DisplayColumn: View {
     let display: ManagedDisplay
     let controller: DisplayController
+    @AppStorage(DisplayControl.disconnectConfirmedKey) private var disconnectConfirmed = false
+    /// The first Disconnect only explains itself; a second press within a few seconds does it.
+    @State private var confirmingDisconnect = false
 
     var body: some View {
         Group {
@@ -76,7 +114,7 @@ private struct DisplayColumn: View {
             Spacer(minLength: 0)
             HStack(spacing: Space.m) {
                 if display.hasDDC {
-                    // One button per machine on the other inputs: PS5, PC…
+                    // One button per machine on the other inputs (a PC, a console…).
                     ForEach(controller.otherInputs(of: display)) { port in
                         RoundAction(symbol: InputPortLabel.symbol(for: port.name), title: port.name, tint: .blue, isOn: true) {
                             Task { await controller.switchAway(to: port.code, on: display.id) }
@@ -90,11 +128,28 @@ private struct DisplayColumn: View {
                         tint: .orange, isOn: display.isMuted
                     ) { _ = controller.toggleMute(on: display.id) }
                 }
-                RoundAction(symbol: "eject.fill", title: String(localized: "Disconnect")) {
-                    controller.disconnect(display.id)
-                }
+                RoundAction(
+                    symbol: confirmingDisconnect ? "checkmark" : "eject.fill",
+                    title: confirmingDisconnect ? String(localized: "Confirm") : String(localized: "Disconnect"),
+                    tint: .orange, isOn: confirmingDisconnect
+                ) { disconnect() }
             }
         }
+    }
+
+    private func disconnect() {
+        guard disconnectConfirmed || confirmingDisconnect else {
+            withAnimation(Motion.quick) { confirmingDisconnect = true }
+            controller.tell(String(localized: "Its windows move to your other displays; NotchOne brings it back when you quit. Press again to disconnect."))
+            Task {
+                try? await Task.sleep(for: .seconds(5))
+                withAnimation(Motion.quick) { confirmingDisconnect = false }
+            }
+            return
+        }
+        confirmingDisconnect = false
+        disconnectConfirmed = true
+        controller.disconnect(display.id)
     }
 
     /// Out of the layout: greyed, with the way back.

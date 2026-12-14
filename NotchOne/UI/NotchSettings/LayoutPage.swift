@@ -2,7 +2,6 @@ import SwiftUI
 
 /// Settings → Layout: what goes where, in every state of the notch.
 struct LayoutPage: View {
-    let editHome: () -> Void
     @AppStorage(SettingsKey.tabOrder) private var tabOrder = SettingsDefault.tabOrder
     @AppStorage(SettingsKey.hiddenTabs) private var hiddenTabs = SettingsDefault.hiddenTabs
     @AppStorage(SettingsKey.hiddenHeaderItems) private var hiddenHeader = ""
@@ -13,14 +12,9 @@ struct LayoutPage: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.l) {
-            SettingsGroup(title: "Home") {
-                SettingsRow(title: "Template and boxes", detail: "Choose them on Home itself.") {
-                    PillButton(title: "Edit Home", symbol: "slider.horizontal.3") { editHome() }
-                }
-            }
             tabsGroup
 
-            SettingsGroup(title: "Top bar") {
+            SettingsGroup(title: "Bottom bar") {
                 ForEach(Array(HeaderItem.allCases.enumerated()), id: \.element) { index, item in
                     if index > 0 { RowDivider() }
                     ToggleRow(title: .verbatim(item.title), isOn: shown(item.rawValue, hiddenIn: $hiddenHeader))

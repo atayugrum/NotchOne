@@ -123,96 +123,6 @@ struct LevelBar: View {
 
 // MARK: - Tabs
 
-/// Glass segmented control; the selection slides between tabs.
-struct TabBar: View {
-    let tabs: [NotchTab]
-    @Binding var selection: NotchTab
-    /// More tabs than this, and the rest go into a "More" menu at the end.
-    var maxVisible = 6
-    @Namespace private var namespace
-
-    private var split: (shown: [NotchTab], more: [NotchTab]) {
-        guard tabs.count > maxVisible else { return (tabs, []) }
-        return (Array(tabs.prefix(maxVisible - 1)), Array(tabs.dropFirst(maxVisible - 1)))
-    }
-
-    var body: some View {
-        let split = split
-        HStack(spacing: 2) {
-            ForEach(split.shown) { tab in
-                let isSelected = selection == tab
-                Button {
-                    withAnimation(Motion.tab) { selection = tab }
-                } label: {
-                    HStack(spacing: Space.xs) {
-                        Image(systemName: tab.symbol)
-                            .font(Typo.icon(12))
-                        if isSelected {
-                            Text(tab.title)
-                                .font(Typo.captionStrong)
-                                .lineLimit(1)
-                                .fixedSize()
-                                .transition(.opacity)
-                        }
-                    }
-                    .padding(.horizontal, isSelected ? Space.s + 2 : 0)
-                    .frame(minWidth: 32, minHeight: 24)
-                        .background {
-                            if isSelected {
-                                Capsule()
-                                    .fill(.white.opacity(0.18))
-                                    .matchedGeometryEffect(id: "selection", in: namespace)
-                            }
-                        }
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(isSelected ? .white : .secondary)
-                .help(tab.title)
-                .accessibilityLabel(tab.title)
-            }
-            if !split.more.isEmpty {
-                moreMenu(split.more)
-            }
-        }
-        .padding(2)
-        .glassCard(radius: 14)
-    }
-
-    /// Shows the selected tab's symbol when the selection is one of the extra tabs.
-    private func moreMenu(_ more: [NotchTab]) -> some View {
-        let selected = more.first { $0 == selection }
-        return Menu {
-            ForEach(more) { tab in
-                Button {
-                    withAnimation(Motion.tab) { selection = tab }
-                } label: {
-                    Label(tab.title, systemImage: tab.symbol)
-                }
-            }
-        } label: {
-            Image(systemName: selected?.symbol ?? "ellipsis")
-                .font(Typo.icon(12))
-                .frame(width: 32, height: 24)
-                .background {
-                    if selected != nil {
-                        Capsule()
-                            .fill(.white.opacity(0.18))
-                            .matchedGeometryEffect(id: "selection", in: namespace)
-                    }
-                }
-                .contentShape(Capsule())
-        }
-        .menuStyle(.button)
-        .buttonStyle(.plain)
-        .menuIndicator(.hidden)
-        .fixedSize()
-        .foregroundStyle(selected != nil ? .white : .secondary)
-        .help("More tabs")
-        .accessibilityLabel("More tabs")
-    }
-}
-
 // MARK: - Artwork
 
 struct ArtworkView: View {
@@ -260,42 +170,6 @@ struct CardGlyph: View {
             .foregroundStyle(isActive ? .white : tint)
             .frame(width: Self.size, height: Self.size)
             .background(isActive ? AnyShapeStyle(tint.gradient) : AnyShapeStyle(.white.opacity(0.1)), in: Circle())
-    }
-}
-
-/// Glyph, title over detail, and an optional control on the right; vertically centred.
-struct CardRow<Leading: View, Accessory: View>: View {
-    let title: String
-    let detail: String
-    var numeric = false
-    /// Placeholder: the title steps back so it doesn't read as live content.
-    var isQuiet = false
-    @ViewBuilder let leading: Leading
-    @ViewBuilder let accessory: Accessory
-
-    var body: some View {
-        HStack(spacing: Space.s + 2) {
-            leading
-            VStack(alignment: .leading, spacing: 1) {
-                Text(title)
-                    .font(numeric ? Typo.number(15) : Typo.title)
-                    .foregroundStyle(isQuiet ? .secondary : .primary)
-                    .contentTransition(.numericText())
-                Text(detail)
-                    .font(Typo.caption)
-                    .foregroundStyle(isQuiet ? .tertiary : .secondary)
-            }
-            .lineLimit(1)
-            .truncationMode(.tail)
-            Spacer(minLength: 0)
-            accessory
-        }
-    }
-}
-
-extension CardRow where Accessory == EmptyView {
-    init(title: String, detail: String, numeric: Bool = false, isQuiet: Bool = false, @ViewBuilder leading: () -> Leading) {
-        self.init(title: title, detail: detail, numeric: numeric, isQuiet: isQuiet, leading: leading, accessory: { EmptyView() })
     }
 }
 

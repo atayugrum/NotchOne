@@ -140,7 +140,7 @@ final class DropActionRunner {
                 shelf.add(outputs)
                 live.handle(.finish(id: id, label: Self.summary(done, inputs: urls, outputs: outputs), success: true, seconds: seconds))
             case .failure(let error):
-                live.handle(.finish(id: id, label: "\(label): \(error.localizedDescription)", success: false, seconds: seconds))
+                live.handle(.finish(id: id, label: String(localized: "\(label): \(error.localizedDescription)", comment: "A failed file action and why"), success: false, seconds: seconds))
             }
         }
     }

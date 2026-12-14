@@ -103,6 +103,5 @@ struct KeyboardLightTests {
         let tabs = AppearanceLogic.tabs(order: SettingsDefault.tabOrder, hidden: SettingsDefault.hiddenTabs)
         #expect(!tabs.contains(.mirror))
         #expect(tabs.contains(.home))
-        #expect(!HomeLogic.defaultSlots.contains(.system))
     }
 }

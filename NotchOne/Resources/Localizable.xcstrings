@@ -332,6 +332,16 @@
         }
       }
     },
+    "A new look": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni bir görünüm"
+          }
+        }
+      }
+    },
     "A small Now Playing and battery card under the notch while your Mac is locked. Uses a private macOS feature; turn it off if anything looks wrong.": {
       "localizations": {
         "tr": {
@@ -368,6 +378,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Erişilebilirlik"
+          }
+        }
+      }
+    },
+    "Add an input": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giriş ekle"
           }
         }
       }
@@ -605,12 +625,62 @@
         }
       }
     },
+    "Bottom bar": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alt çubuk"
+          }
+        }
+      }
+    },
+    "Brightness and volume keys": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parlaklık ve ses tuşları"
+          }
+        }
+      }
+    },
+    "Brightness, volume and inputs of your monitors, from the notch and the keyboard.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monitörlerinin parlaklığı, sesi ve girişleri; notch'tan ve klavyeden."
+          }
+        }
+      }
+    },
+    "Brightness, volume and inputs over the monitor's own cable (DDC/CI). Off until you turn it on.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parlaklık, ses ve girişler monitörün kendi kablosu üzerinden (DDC/CI). Sen açana kadar kapalıdır."
+          }
+        }
+      }
+    },
     "Browsers, video players": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Tarayıcılar, video oynatıcılar"
+          }
+        }
+      }
+    },
+    "Calendars": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Takvimler"
           }
         }
       }
@@ -628,12 +698,32 @@
         }
       }
     },
+    "Choose an input under “Quick switch goes to” first.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önce “Hızlı geçiş hedefi” için bir giriş seç."
+          }
+        }
+      }
+    },
     "Choose them on Home itself.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Bunları doğrudan Home'da seç."
+          }
+        }
+      }
+    },
+    "Choose…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seç…"
           }
         }
       }
@@ -718,12 +808,42 @@
         }
       }
     },
+    "Confirm": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onayla"
+          }
+        }
+      }
+    },
     "Connected": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Bağlandı"
+          }
+        }
+      }
+    },
+    "Control external displays": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harici ekranları yönet"
+          }
+        }
+      }
+    },
+    "Control your monitors from the notch": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monitörlerini notch'tan yönet"
           }
         }
       }
@@ -754,6 +874,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "RGB olarak kopyala"
+          }
+        }
+      }
+    },
+    "Couldn't find where this Mac is right now.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Mac'in şu an nerede olduğu bulunamadı."
+          }
+        }
+      }
+    },
+    "Couldn't load the weather.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hava durumu yüklenemedi."
           }
         }
       }
@@ -1398,12 +1538,32 @@
         }
       }
     },
+    "Each icon at the bottom is a page. Click one, swipe sideways or turn the mouse wheel to move between them. Reorder or hide pages in Settings → Layout.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alttaki her simge bir sayfa. Aralarında geçmek için birine tıkla, yana kaydır ya da fare tekerleğini çevir. Sayfaları Ayarlar → Düzen'den sırala ya da gizle."
+          }
+        }
+      }
+    },
     "Edit Home": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Home'u düzenle"
+          }
+        }
+      }
+    },
+    "Edit inputs": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Girişleri düzenle"
           }
         }
       }
@@ -1498,6 +1658,16 @@
         }
       }
     },
+    "Five levels of what your Mac plays, only while the bars are shown; nothing is recorded": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac'inin çaldığı sesten beş seviye, yalnızca çubuklar görünürken; hiçbir şey kaydedilmez"
+          }
+        }
+      }
+    },
     "Focus": {
       "localizations": {
         "tr": {
@@ -1544,6 +1714,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sis"
+          }
+        }
+      }
+    },
+    "For one the monitor didn't list.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monitörün listelemediği bir giriş için."
           }
         }
       }
@@ -1744,22 +1924,22 @@
         }
       }
     },
+    "Hide this input": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu girişi gizle"
+          }
+        }
+      }
+    },
     "Home": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ana Sayfa"
-          }
-        }
-      }
-    },
-    "Home sums everything up. Reorder or hide tabs in Settings → Layout, or switch to a smaller compact notch.": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Home her şeyi özetler. Sekmeleri Ayarlar → Düzen'den sırala veya gizle; istersen daha küçük kompakt notch'a geç."
           }
         }
       }
@@ -1814,6 +1994,26 @@
         }
       }
     },
+    "Inputs": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Girişler"
+          }
+        }
+      }
+    },
+    "Inputs can be named on a monitor that answers DDC.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Girişler yalnızca DDC'ye yanıt veren bir monitörde adlandırılabilir."
+          }
+        }
+      }
+    },
     "Install": {
       "localizations": {
         "tr": {
@@ -1850,6 +2050,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tek bir PDF'e"
+          }
+        }
+      }
+    },
+    "Its windows move to your other displays; NotchOne brings it back when you quit. Press again to disconnect.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pencereleri diğer ekranlarına taşınır; NotchOne'dan çıkınca geri gelir. Bağlantıyı kesmek için tekrar bas."
           }
         }
       }
@@ -2117,6 +2327,16 @@
         }
       }
     },
+    "Mark the input this Mac is on; the others get a button on the tab.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Mac'in bağlı olduğu girişi işaretle; diğerleri sekmede düğme olur."
+          }
+        }
+      }
+    },
     "Meeting mode": {
       "localizations": {
         "tr": {
@@ -2237,12 +2457,12 @@
         }
       }
     },
-    "Mirror tab, a camera check before calls": {
+    "Mirror tab (camera)": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ayna sekmesi, görüşmeden önce kamera kontrolü"
+            "value": "Ayna sekmesi (kamera)"
           }
         }
       }
@@ -2253,6 +2473,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mod"
+          }
+        }
+      }
+    },
+    "Monitors": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monitörler"
+          }
+        }
+      }
+    },
+    "More settings…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diğer ayarlar…"
           }
         }
       }
@@ -2343,6 +2583,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sessize al"
+          }
+        }
+      }
+    },
+    "Name each input after what's plugged into it. Hide the ones you don't use.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her girişe, ona bağlı cihazın adını ver. Kullanmadıklarını gizle."
+          }
+        }
+      }
+    },
+    "Need Accessibility to reach the monitor under the pointer.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İmlecin altındaki monitöre ulaşmak için Erişilebilirlik izni gerekir."
           }
         }
       }
@@ -2443,6 +2703,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eşleşme yok"
+          }
+        }
+      }
+    },
+    "No more boxes: with nothing playing, Home shows today and big buttons for what you use most. The sound bars beside the closed notch move with your music, and Settings → Displays can control your external monitors.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kutular yok: bir şey çalmıyorken Ana sayfa bugünü ve en çok kullandıkların için büyük düğmeleri gösterir. Kapalı notch'un yanındaki ses çubukları müziğinle oynar; Ayarlar → Ekranlar'dan harici monitörlerini de yönetebilirsin."
           }
         }
       }
@@ -2730,6 +3000,16 @@
         }
       }
     },
+    "One click or ⌃⌥P hands the monitor to that input, and back.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tek tık ya da ⌃⌥P monitörü o girişe verir ve geri alır."
+          }
+        }
+      }
+    },
     "Only for the Mirror tab; nothing is recorded": {
       "localizations": {
         "tr": {
@@ -2746,6 +3026,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yalnızca hava durumu için ve yalnızca “Konumumu kullan”ı seçtikten sonra"
+          }
+        }
+      }
+    },
+    "Only to move the sound bars with what your Mac plays; nothing is recorded": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca ses çubuklarını Mac'inin çaldığı sesle oynatmak için; hiçbir şey kaydedilmez"
+          }
+        }
+      }
+    },
+    "Only to show your next event on Home": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca sıradaki etkinliğini Ana Sayfa'da göstermek için"
           }
         }
       }
@@ -2950,16 +3250,6 @@
         }
       }
     },
-    "Peek new screenshots and downloads": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yeni ekran görüntülerini ve indirmeleri göster"
-          }
-        }
-      }
-    },
     "Permissions": {
       "localizations": {
         "tr": {
@@ -3096,6 +3386,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gizlilik"
+          }
+        }
+      }
+    },
+    "Quick switch and back": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hızlı geçiş ve geri dönüş"
+          }
+        }
+      }
+    },
+    "Quick switch goes to": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hızlı geçiş hedefi"
           }
         }
       }
@@ -3320,6 +3630,16 @@
         }
       }
     },
+    "Screenshots and downloads": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekran görüntüleri ve indirmeler"
+          }
+        }
+      }
+    },
     "Search": {
       "localizations": {
         "tr": {
@@ -3410,12 +3730,12 @@
         }
       }
     },
-    "Settings are behind the gear, and the tour is in Settings → About if you want to see it again.": {
+    "Settings are behind the gear at the bottom right, and the tour is in Settings → About if you want to see it again.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ayarlar dişli simgesinde. Turu yeniden görmek istersen Ayarlar → Hakkında'da."
+            "value": "Ayarlar sağ alttaki dişlide. Turu tekrar görmek istersen Ayarlar → Hakkında'da."
           }
         }
       }
@@ -3556,6 +3876,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hava durumunu göster"
+          }
+        }
+      }
+    },
+    "Show this input": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu girişi göster"
           }
         }
       }
@@ -3720,6 +4050,16 @@
         }
       }
     },
+    "Sound bars": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses çubukları"
+          }
+        }
+      }
+    },
     "Sound output": {
       "localizations": {
         "tr": {
@@ -3825,6 +4165,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sistem ve aygıtlar"
+          }
+        }
+      }
+    },
+    "System Audio Recording": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sistem Sesi Kaydı"
           }
         }
       }
@@ -3991,6 +4341,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Çentik kapalıyken bile her uygulamada çalışır."
+          }
+        }
+      }
+    },
+    "This Mac can't talk to monitors over DDC, so brightness dims the picture instead.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Mac monitörlerle DDC üzerinden konuşamıyor; parlaklık görüntüyü karartarak ayarlanır."
+          }
+        }
+      }
+    },
+    "This Mac is on this input": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Mac bu girişte"
           }
         }
       }
@@ -4325,6 +4695,16 @@
         }
       }
     },
+    "Uses DDC/CI. A monitor that doesn't answer it is dimmed in software instead.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DDC/CI kullanır. Yanıt vermeyen bir monitör yazılımla karartılır."
+          }
+        }
+      }
+    },
     "Version %@": {
       "localizations": {
         "tr": {
@@ -4491,6 +4871,16 @@
         }
       }
     },
+    "You're offline.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İnternet bağlantın yok."
+          }
+        }
+      }
+    },
     "Your area, rounded to about 1 km, to Open-Meteo": {
       "localizations": {
         "tr": {
@@ -4507,16 +4897,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mac uyuyabilir"
-          }
-        }
-      }
-    },
-    "Your notch now shows what's playing, the weather, your devices and running jobs. The weather and the battery stay on the right.": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Çentiğiniz artık çalan müziği, hava durumunu, aygıtlarınızı ve çalışan işleri gösteriyor. Hava durumu ve pil sağda kalır."
           }
         }
       }
@@ -4642,6 +5022,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bugün"
+          }
+        }
+      }
+    },
+    "Your notch now shows what's playing, your next event, the weather, your devices and running jobs. Open it and Home puts what matters right now up front.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notch'un artık çalan müziği, sıradaki etkinliğini, havayı, cihazlarını ve süren işleri gösteriyor. Açtığında Ana sayfa o an önemli olanı öne çıkarır."
           }
         }
       }
@@ -4868,16 +5258,6 @@
         }
       }
     },
-    "Name each input after what's plugged into it.": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Her girişe, ona bağlı cihazın adını ver."
-          }
-        }
-      }
-    },
     "No DDC on this connection: brightness dims the picture instead.": {
       "localizations": {
         "tr": {
@@ -4998,32 +5378,12 @@
         }
       }
     },
-    "Switch to the console / back to the Mac": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Konsola geç / Mac'e dön"
-          }
-        }
-      }
-    },
     "That's the only display left on, so it stays connected.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Açık kalan tek ekran bu, bağlı kalıyor."
-          }
-        }
-      }
-    },
-    "The console is on": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Konsolun girişi"
           }
         }
       }

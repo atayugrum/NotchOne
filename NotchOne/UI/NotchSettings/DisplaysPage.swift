@@ -1,97 +1,176 @@
 import AppKit
+import ApplicationServices
 import SwiftUI
 
-/// Settings → Displays: monitor shortcuts, input names and which input is the Mac's and
-/// the console's. Only while monitor control is on.
+/// Settings → Displays: the switch for monitor control, then monitor shortcuts, input
+/// names, which input is the Mac's and where the quick switch goes.
 struct DisplaysPage: View {
     private let controller = DisplayController.shared
     private let shortcuts = DisplayShortcuts.shared
     @AppStorage(ShortcutLogic.targetKey) private var target = ""
+    @AppStorage(DisplayControl.enabledKey) private var enabled = false
+    @AppStorage(NotchDisplays.key) private var notchDisplays = NotchDisplays.fallback
+    @AppStorage(SettingsKey.showOnDisplaysWithoutNotch)
+    private var showOnDisplaysWithoutNotch = SettingsDefault.showOnDisplaysWithoutNotch
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.l) {
-            SettingsGroup(
-                title: "Shortcuts",
-                footer: "Work in any app. Press a combination with ⌃, ⌥ or ⌘; Delete clears it, Esc keeps the old one."
-            ) {
-                shortcutRow(.consoleToggle, title: consoleTitle)
-                RowDivider()
-                shortcutRow(.connectionToggle, title: "Disconnect or connect the display")
-                if let display = shortcuts.inputTarget() {
-                    ForEach(controller.inputPorts(of: display)) { port in
-                        RowDivider()
-                        shortcutRow(.input(port.code), title: "Switch to \(port.name)")
-                    }
-                }
-                RowDivider()
-                SettingsRow(title: "Display for these", detail: "The one the disconnect and input shortcuts act on.") {
-                    PillMenu(
-                        value: controller.displays.first { $0.uuid == target }?.name ?? String(localized: "Under the pointer"),
-                        options: controller.displays.map { (id: $0.uuid, name: $0.name) },
-                        extra: (id: "", name: String(localized: "Under the pointer"))
-                    ) { target = $0; shortcuts.registerAll() }
+            SettingsGroup(title: "Notch") {
+                ChoiceRow(title: "Show the notch on", options: NotchDisplays.allCases, selection: $notchDisplays) { $0.title }
+                if notchDisplays == .main {
+                    RowDivider()
+                    ToggleRow(title: "Show a notch on displays without one", isOn: $showOnDisplaysWithoutNotch)
                 }
             }
-            ForEach(controller.displays.filter(\.hasDDC)) { display in
-                InputsGroup(display: display, controller: controller)
+            SettingsGroup(title: "Monitors", footer: footer) {
+                ToggleRow(
+                    title: "Control external displays",
+                    detail: "Brightness, volume and inputs of your monitors, from the notch and the keyboard.",
+                    isOn: Binding(get: { enabled }, set: { DisplayControl.setEnabled($0) })
+                )
+            }
+            if enabled {
+                if !DisplayControl.keysAllowed {
+                    SettingsGroup {
+                        SettingsRow(title: "Brightness and volume keys", detail: "Need Accessibility to reach the monitor under the pointer.") {
+                            Button("Allow…") {
+                                if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+                                    NSWorkspace.shared.open(url)
+                                }
+                            }
+                            .buttonStyle(.plain)
+                            .font(Typo.captionStrong)
+                            .foregroundStyle(.orange)
+                        }
+                    }
+                }
+                shortcutsGroup
+                ForEach(controller.displays.filter(\.hasDDC)) { display in
+                    InputsGroup(display: display, controller: controller)
+                }
             }
         }
         .onAppear { shortcuts.registerAll() }
     }
 
-    private var consoleTitle: LocalizedStringKey {
+    private var footer: LocalizedStringKey {
+        DDCChannel.isSupported
+            ? "Uses DDC/CI. A monitor that doesn't answer it is dimmed in software instead."
+            : "This Mac can't talk to monitors over DDC, so brightness dims the picture instead."
+    }
+
+    private var shortcutsGroup: some View {
+        SettingsGroup(
+            title: "Shortcuts",
+            footer: "Work in any app. Press a combination with ⌃, ⌥ or ⌘; Delete clears it, Esc keeps the old one."
+        ) {
+            SettingsRow(
+                title: quickSwitchTitle,
+                detail: controller.hasQuickSwitch ? takenDetail(.consoleToggle) : "Choose an input under “Quick switch goes to” first."
+            ) {
+                ShortcutRecorder(hotKey: shortcuts.hotKey(for: .consoleToggle)) { shortcuts.set($0, for: .consoleToggle) }
+            }
+            RowDivider()
+            shortcutRow(.connectionToggle, title: "Disconnect or connect the display")
+            if let display = shortcuts.inputTarget() {
+                ForEach(controller.inputPorts(of: display)) { port in
+                    RowDivider()
+                    shortcutRow(.input(port.code), title: "Switch to \(port.name)")
+                }
+            }
+            RowDivider()
+            SettingsRow(title: "Display for these", detail: "The one the disconnect and input shortcuts act on.") {
+                PillMenu(
+                    value: controller.displays.first { $0.uuid == target }?.name ?? String(localized: "Under the pointer"),
+                    options: controller.displays.map { (id: $0.uuid, name: $0.name) },
+                    extra: (id: "", name: String(localized: "Under the pointer"))
+                ) { target = $0; shortcuts.registerAll() }
+            }
+        }
+    }
+
+    private var quickSwitchTitle: LocalizedStringKey {
         guard let display = controller.displays.first(where: { controller.consoleInput(of: $0) != nil }),
-              let console = controller.consoleInput(of: display) else { return "Switch to the console / back to the Mac" }
+              let other = controller.consoleInput(of: display) else { return "Quick switch and back" }
         let mac = controller.inputPorts(of: display).first { $0.code == controller.macInput(of: display) }?.name ?? "Mac"
-        return "Switch to \(console.name) / back to \(mac)"
+        return "Switch to \(other.name) / back to \(mac)"
+    }
+
+    private func takenDetail(_ action: DisplayAction) -> LocalizedStringKey? {
+        shortcuts.taken.contains(action) ? "Another app already uses this combination." : nil
     }
 
     private func shortcutRow(_ action: DisplayAction, title: LocalizedStringKey) -> some View {
-        SettingsRow(title: title, detail: shortcuts.taken.contains(action) ? "Another app already uses this combination." : nil) {
+        SettingsRow(title: title, detail: takenDetail(action)) {
             ShortcutRecorder(hotKey: shortcuts.hotKey(for: action)) { shortcuts.set($0, for: action) }
         }
     }
 }
 
-/// Names of a monitor's inputs, and which one is this Mac's and the console's.
+/// Names of a monitor's inputs, which ones show, which one is this Mac's and where the
+/// quick switch goes.
 private struct InputsGroup: View {
     let display: ManagedDisplay
     let controller: DisplayController
     @State private var names: [UInt8: String] = [:]
 
     var body: some View {
-        let ports = controller.inputPorts(of: display)
-        SettingsGroup(title: "Inputs: \(display.name)", footer: "Name each input after what's plugged into it.") {
-            ForEach(ports) { port in
+        let all = controller.allInputPorts(of: display)
+        let shown = controller.inputPorts(of: display)
+        SettingsGroup(title: "Inputs: \(display.name)", footer: "Name each input after what's plugged into it. Hide the ones you don't use.") {
+            ForEach(all) { port in
+                let hidden = controller.isHidden(port, of: display)
                 SettingsRow(title: .verbatim(InputPortLabel.code(port.code))) {
                     TextField("Name", text: binding(for: port))
                         .textFieldStyle(.plain)
                         .font(Typo.body)
                         .multilineTextAlignment(.trailing)
-                        .frame(width: 140)
+                        .frame(width: 130)
+                        .foregroundStyle(hidden ? .tertiary : .primary)
                         .onSubmit { save(port) }
+                    Button {
+                        controller.setHidden(!hidden, port: port, of: display)
+                    } label: {
+                        Image(systemName: hidden ? "eye.slash" : "eye")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(hidden ? .tertiary : .secondary)
+                            .frame(width: 22, height: 22)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help(hidden ? String(localized: "Show this input") : String(localized: "Hide this input"))
+                }
+                RowDivider()
+            }
+            let missing = InputPortLabel.standardCodes.filter { code in !all.contains { $0.code == code } }
+            if !missing.isEmpty {
+                SettingsRow(title: "Add an input", detail: "For one the monitor didn't list.") {
+                    PillMenu(value: String(localized: "Choose…"), options: missing.map { (id: String($0), name: InputPortLabel.code($0)) }) { id in
+                        if let code = UInt8(id) { controller.addInput(code, to: display) }
+                    }
                 }
                 RowDivider()
             }
             SettingsRow(title: "This Mac is on") {
                 PillMenu(
-                    value: ports.first { $0.code == controller.macInput(of: display) }?.name ?? "–",
-                    options: ports.map { (id: String($0.code), name: $0.name) }
+                    value: shown.first { $0.code == controller.macInput(of: display) }?.name ?? "–",
+                    options: shown.map { (id: String($0.code), name: $0.name) }
                 ) { id in
                     if let code = UInt8(id) { controller.setMacInput(code, of: display) }
                 }
             }
             RowDivider()
-            SettingsRow(title: "The console is on") {
+            SettingsRow(title: "Quick switch goes to", detail: "One click or ⌃⌥P hands the monitor to that input, and back.") {
                 PillMenu(
                     value: controller.consoleInput(of: display)?.name ?? String(localized: "None"),
-                    options: ports.map { (id: String($0.code), name: $0.name) }
+                    options: shown.filter { $0.code != controller.macInput(of: display) }.map { (id: String($0.code), name: $0.name) },
+                    extra: (id: "none", name: String(localized: "None"))
                 ) { id in
-                    if let code = UInt8(id) { controller.setConsoleInput(code, of: display) }
+                    controller.setConsoleInput(UInt8(id), of: display)
                 }
             }
         }
-        .onDisappear { ports.forEach(save) }
+        .onDisappear { all.forEach(save) }
     }
 
     private func binding(for port: InputPort) -> Binding<String> {
@@ -102,32 +181,6 @@ private struct InputsGroup: View {
         guard let name = names[port.code], name != port.name else { return }
         controller.store.setPortName(name, code: port.code, uuid: display.uuid)
         controller.portsChanged()
-    }
-}
-
-/// "HDMI 1" for input 0x11: what the monitor itself calls the port.
-enum InputPortLabel {
-    /// A symbol for what's plugged into an input, guessed from the name you gave it.
-    static func symbol(for name: String) -> String {
-        let name = name.lowercased()
-        if ["ps", "xbox", "switch", "konsol", "console", "steam"].contains(where: name.contains) { return "gamecontroller.fill" }
-        if ["mac", "laptop", "notebook"].contains(where: name.contains) { return "laptopcomputer" }
-        if ["pc", "windows", "desktop", "bilgisayar"].contains(where: name.contains) { return "desktopcomputer" }
-        if ["tv", "apple tv", "chromecast", "fire"].contains(where: name.contains) { return "appletv.fill" }
-        return "rectangle.on.rectangle"
-    }
-
-    static func code(_ code: UInt8) -> String {
-        switch code {
-        case 0x01: "VGA 1"
-        case 0x03: "DVI 1"
-        case 0x0F: "DisplayPort 1"
-        case 0x10: "DisplayPort 2"
-        case 0x11: "HDMI 1"
-        case 0x12: "HDMI 2"
-        case 0x1B: "USB-C"
-        default: String(format: "Input 0x%02X", code)
-        }
     }
 }
 

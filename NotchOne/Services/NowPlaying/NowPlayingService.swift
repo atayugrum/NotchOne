@@ -172,8 +172,11 @@ final class NowPlayingService: PlayerControlling {
     private func publish() {
         var current = NowPlayingParser.select(infos.values)
         #if DEBUG
-        // `-debugTrack <title>` shows a sample track instead of what's playing (for screenshots).
-        if let title = UserDefaults.standard.string(forKey: "debugTrack") {
+        // `-debugTrack <title>` shows a sample track instead of what's playing (for screenshots);
+        // `-debugNoMedia YES` shows nothing playing.
+        if UserDefaults.standard.bool(forKey: "debugNoMedia") {
+            current = nil
+        } else if let title = UserDefaults.standard.string(forKey: "debugTrack") {
             current = NowPlayingInfo(
                 source: .system, title: title, artist: "NotchOne", album: "", duration: 200, position: 60,
                 isPlaying: true, updatedAt: Date()

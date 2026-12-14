@@ -126,9 +126,21 @@ struct PermissionGateTests {
         #expect(PermissionGate.allows(.folders, defaults))
     }
 
+    @Test func systemAudioWaitsForItsButton() {
+        let name = "notchone-test-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name)!
+        defer { defaults.removePersistentDomain(forName: name) }
+        // System Audio Recording can't be checked without listening, so the sound bars
+        // run their own loops until the button is pressed.
+        #expect(!PermissionGate.allows(.systemAudio, defaults))
+        PermissionGate.markRequested(.systemAudio, defaults)
+        #expect(PermissionGate.allows(.systemAudio, defaults))
+    }
+
     @Test func earlierUsersSeeOnlyTheStepsAddedSince() {
-        #expect(OnboardingLogic.steps(seenVersion: 1) == [.permissions, .features])
-        #expect(OnboardingLogic.steps(seenVersion: 2) == [.features])
+        #expect(OnboardingLogic.steps(seenVersion: 1) == [.newLook, .permissions, .features])
+        #expect(OnboardingLogic.steps(seenVersion: 2) == [.newLook, .features])
+        #expect(OnboardingLogic.steps(seenVersion: 3) == [.newLook])
     }
 
     @Test func grantingAccessibilityEndsTheFlowWithSettingsStillOpen() {

@@ -26,9 +26,15 @@ struct AppearanceTests {
         #expect(AppearanceLogic.tabs(order: "shelf", hidden: all) == [.shelf, .search])
     }
 
-    @Test func displaysTabOnlyWhenMonitorControlIsOn() {
+    @Test func displaysTabCanBeLeftOut() {
         #expect(!AppearanceLogic.tabs(order: "", hidden: "", unavailable: [.displays]).contains(.displays))
         #expect(AppearanceLogic.tabs(order: "", hidden: "", unavailable: []).last == .displays)
+    }
+
+    @Test func displaysShowsWithAMonitorOrOnceTurnedOn() {
+        #expect(!AppearanceLogic.showsDisplays(controlEnabled: false, hasExternalDisplay: false))
+        #expect(AppearanceLogic.showsDisplays(controlEnabled: false, hasExternalDisplay: true))
+        #expect(AppearanceLogic.showsDisplays(controlEnabled: true, hasExternalDisplay: false))
     }
 
     @Test func searchCantBeHiddenAndIsntInTheBar() {
@@ -91,12 +97,6 @@ struct RemovedTabsTests {
         #expect(NotchTab(rawValue: "claude") == nil)
         #expect(NotchTab(rawValue: "activity") == nil)
         #expect(NotchTab(rawValue: "timer") == nil)
-        // A saved Home with the removed Timer card still loads.
-        #expect(HomeCard(rawValue: "timer") == nil)
-    }
-
-    @Test func notificationsCardHasNoTab() {
-        #expect(HomeCard.activity.tab == nil)
     }
 }
 

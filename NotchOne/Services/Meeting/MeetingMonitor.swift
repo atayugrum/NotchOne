@@ -66,6 +66,11 @@ final class MeetingMonitor {
     func stop() {
         guard isRunning else { return }
         isRunning = false
+        // A mic muted by turning its volume down mustn't stay silent after NotchOne stops.
+        if let volume = volumeBeforeMute, let device = inputDevice, AudioInput.isMuted(device) {
+            AudioInput.setVolume(volume, device: device)
+        }
+        volumeBeforeMute = nil
         activity.onToggleMicMute = nil
         for (object, address, block) in audioListeners {
             var address = address
@@ -92,6 +97,7 @@ final class MeetingMonitor {
         case .volume:
             if muted {
                 AudioInput.setVolume(volumeBeforeMute ?? 0.75, device: device)
+                volumeBeforeMute = nil
             } else {
                 volumeBeforeMute = AudioInput.volume(device)
                 AudioInput.setVolume(0, device: device)

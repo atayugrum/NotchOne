@@ -15,6 +15,31 @@ struct DDCPacketTests {
         #expect(DDCPacket.getVCP(0x62) == body + [body.reduce(UInt8(0x6E ^ 0x51), ^)])
     }
 
+    @Test func capabilitiesRequestMatchesTheSpec() {
+        let body: [UInt8] = [0x83, 0xF3, 0x01, 0x20]
+        #expect(DDCPacket.capabilitiesRequest(offset: 0x0120) == body + [body.reduce(UInt8(0x6E ^ 0x51), ^)])
+    }
+
+    @Test func parsesACapabilitiesFragment() {
+        let data = Array("(vcp(10".utf8)
+        var reply: [UInt8] = [0x6E, 0x80 | UInt8(3 + data.count), 0xE3, 0x00, 0x20] + data
+        reply.append(reply.reduce(0x50, ^))
+        reply += [UInt8](repeating: 0, count: DDCPacket.capabilitiesReplyLength - reply.count)
+        #expect(DDCPacket.parseCapabilitiesReply(reply, offset: 0x20) == data)
+        // Wrong offset or a broken checksum: no fragment.
+        #expect(DDCPacket.parseCapabilitiesReply(reply, offset: 0) == nil)
+        var broken = reply
+        broken[5] ^= 0xFF
+        #expect(DDCPacket.parseCapabilitiesReply(broken, offset: 0x20) == nil)
+    }
+
+    @Test func anEmptyFragmentEndsTheCapabilities() {
+        var reply: [UInt8] = [0x6E, 0x83, 0xE3, 0x00, 0x40]
+        reply.append(reply.reduce(0x50, ^))
+        reply += [UInt8](repeating: 0, count: DDCPacket.capabilitiesReplyLength - reply.count)
+        #expect(DDCPacket.parseCapabilitiesReply(reply, offset: 0x40) == [])
+    }
+
     @Test func parsesAValidReply() {
         #expect(DDCPacket.parseReply(reply(code: 0x12, max: 100, current: 75), code: 0x12) == VCPValue(current: 75, maximum: 100))
     }
@@ -120,26 +145,61 @@ struct InputLogicTests {
         #expect(InputLogic.input(from: 0x0111) == 0x11)
     }
 
-    @Test func lenovoPortsAreNamedForThisSetup() {
-        let ports = InputLogic.defaultPorts(vendor: 12462, model: 26577)
-        #expect(ports.map(\.name) == ["PS5", "Mac", "PC"])
-        #expect(ports.map(\.code) == [0x11, 0x12, 0x0F])
-        #expect(InputLogic.defaultConsole(in: ports) == 0x11)
+    static let dell = "(prot(monitor)type(LCD)model(U2720Q)cmds(01 02 03 07 0C E3 F3)vcp(02 04 05 08 10 12 14(01 04 05 06 08 09 0B 0C) 16 18 1A 52 60( 0F 11 12 1B) AA(01 02 04) AC AE B2 B6 C6 C8 C9 D6(01 04 05) DC(00 03 05) DF E0 E1 E2(00 1D 02 04 0E 12 14 23 24 27) F0(0C) F1 F2 FD)mswhql(1)asset_eep(40)mccs_ver(2.1))"
+    static let lg = "(prot(monitor)type(LCD)model(27GL850)cmds(01 02 03 0C E3 F3)vcp(02 04 05 08 10 12 14(05 06 08 0B) 16 18 1A 52 60(11 12 0F 10) AC AE B2 B6 C0 C6 C8 C9 D6(01 04) DF 62 8D)mccs_ver(2.1)mswhql(1))"
+
+    @Test func readsTheInputsFromCapabilities() {
+        #expect(InputLogic.inputs(fromCapabilities: Self.dell) == [0x0F, 0x11, 0x12, 0x1B])
+        #expect(InputLogic.inputs(fromCapabilities: Self.lg) == [0x11, 0x12, 0x0F, 0x10])
     }
 
-    @Test func otherMonitorsGetGenericNamesAndNoConsole() {
-        let ports = InputLogic.defaultPorts(vendor: 1, model: 2)
-        #expect(ports.map(\.name) == ["HDMI 1", "HDMI 2", "DisplayPort"])
+    @Test func readsPackedAndLowercaseCapabilities() {
+        #expect(InputLogic.inputs(fromCapabilities: "(vcp(10 12 60(0f1112) 62))") == [0x0F, 0x11, 0x12])
+        #expect(InputLogic.inputs(fromCapabilities: "(VCP(10 60(11 11 12)))") == [0x11, 0x12])
+        // The Lenovo 27U-10 lists FF; it isn't an input.
+        #expect(InputLogic.inputs(fromCapabilities: "(vcp(60(11 12 0F FF 31)))") == [0x11, 0x12, 0x0F, 0x31])
+    }
+
+    @Test func ignoresSixtyOutsideTheVCPList() {
+        // 60 inside another code's values, or in vcpname, isn't the input list.
+        #expect(InputLogic.inputs(fromCapabilities: "(vcpname(60(Input))vcp(10 14(60 61) 62))").isEmpty)
+        #expect(InputLogic.inputs(fromCapabilities: "").isEmpty)
+        #expect(InputLogic.inputs(fromCapabilities: "(vcp(10 60(").isEmpty)
+    }
+
+    @Test func portsComeFromCapabilitiesWithTheMonitorsNames() {
+        let ports = InputLogic.defaultPorts(capabilities: [0x0F, 0x11, 0x1B], current: 0x11)
+        #expect(ports.map(\.code) == [0x0F, 0x11, 0x1B])
+        #expect(ports.map(\.name) == ["DisplayPort 1", "HDMI 1", "USB-C"])
+    }
+
+    @Test func withoutCapabilitiesTheCommonInputsAndTheCurrentOne() {
+        #expect(InputLogic.defaultPorts(capabilities: nil, current: nil).map(\.code) == [0x11, 0x12, 0x0F])
+        #expect(InputLogic.defaultPorts(capabilities: [], current: 0x1B).map(\.code) == [0x11, 0x12, 0x0F, 0x1B])
+        #expect(InputLogic.defaultPorts(capabilities: nil, current: 0x12).map(\.code) == [0x11, 0x12, 0x0F])
+    }
+
+    @Test func noMonitorGetsAConsoleByDefault() {
+        let ports = InputLogic.defaultPorts(capabilities: [0x11, 0x12, 0x0F], current: nil)
         #expect(InputLogic.defaultConsole(in: ports) == nil)
     }
 
     @Test func savedNamesWinAndBlankOnesAreIgnored() {
         let ports = InputLogic.ports(
-            defaults: InputLogic.defaultPorts(vendor: 1, model: 2),
+            defaults: InputLogic.defaultPorts(capabilities: nil, current: nil),
             names: ["17": "Xbox", "18": "  ", "27": "USB-C"]
         )
-        #expect(ports.map(\.name) == ["Xbox", "HDMI 2", "DisplayPort", "USB-C"])
+        #expect(ports.map(\.name) == ["Xbox", "HDMI 2", "DisplayPort 1", "USB-C"])
         #expect(InputLogic.defaultConsole(in: ports) == 0x11)
+    }
+
+    @Test func hiddenInputsAreLeftOut() {
+        let ports = InputLogic.ports(
+            defaults: InputLogic.defaultPorts(capabilities: [0x0F, 0x11, 0x12], current: nil),
+            names: [:],
+            hidden: [0x0F]
+        )
+        #expect(ports.map(\.code) == [0x11, 0x12])
     }
 }
 
@@ -185,6 +245,28 @@ struct DisplayStoreTests {
         #expect(store.consoleInput("A") == 0x11)
         #expect(store.macInput("B") == nil)
     }
+
+    @Test func noneIsAQuickSwitchChoiceOfItsOwn() {
+        let store = makeStore()
+        #expect(!store.consoleInputIsNone("A"))
+        store.setConsoleInput(nil, uuid: "A")
+        #expect(store.consoleInputIsNone("A"))
+        #expect(store.consoleInput("A") == nil)
+        store.setConsoleInput(0x11, uuid: "A")
+        #expect(!store.consoleInputIsNone("A"))
+        #expect(store.consoleInput("A") == 0x11)
+    }
+
+    @Test func keepsCapabilitiesAndHiddenInputsPerDisplay() {
+        let store = makeStore()
+        #expect(store.capabilityInputs("A") == nil)
+        store.setCapabilityInputs([0x0F, 0x11], uuid: "A")
+        #expect(store.capabilityInputs("A") == [0x0F, 0x11])
+        store.setHidden(true, code: 0x0F, uuid: "A")
+        #expect(store.hiddenInputs("A") == [0x0F])
+        store.setHidden(false, code: 0x0F, uuid: "A")
+        #expect(store.hiddenInputs("A").isEmpty)
+    }
 }
 
 struct ShortcutLogicTests {
@@ -206,6 +288,14 @@ struct ShortcutLogicTests {
     @Test func consoleToggleDefaultsToControlOptionP() {
         #expect(ShortcutLogic.resolve(.consoleToggle, saved: [:])?.display == "⌃⌥P")
         #expect(ShortcutLogic.resolve(.connectionToggle, saved: [:]) == nil)
+    }
+
+    @Test func theQuickSwitchShortcutWaitsForAnInput() {
+        #expect(ShortcutLogic.registered(.consoleToggle, saved: [:], hasQuickSwitch: false) == nil)
+        #expect(ShortcutLogic.registered(.consoleToggle, saved: [:], hasQuickSwitch: true)?.display == "⌃⌥P")
+        let key = HotKey(keyCode: 18, modifiers: 4096 | 2048, display: "⌃⌥1")
+        let saved = ShortcutLogic.decode(["input-17": ShortcutLogic.encode(key)])
+        #expect(ShortcutLogic.registered(.input(0x11), saved: saved, hasQuickSwitch: false) == key)
     }
 
     @Test func aClearedShortcutStaysCleared() {

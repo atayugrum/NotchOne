@@ -31,8 +31,6 @@ enum DisplayConnection {
         return nil
     }()
 
-    static var isAvailable: Bool { symbols != nil }
-
     /// `.forSession`: stays until logout, also if NotchOne crashes. NotchOne puts every
     /// display it took out back when it quits, and on its next launch after a crash.
     @discardableResult

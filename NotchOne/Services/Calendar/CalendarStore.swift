@@ -38,7 +38,8 @@ final class CalendarStore {
 
     init() {
         access = Self.currentAccess()
-        if access == .granted { startWatching() }
+        // Also while not allowed: a minute later it notices access given in System Settings.
+        startWatching()
     }
 
     func requestAccess() {
@@ -71,6 +72,13 @@ final class CalendarStore {
     }
 
     private func refresh() {
+        // Access can be taken away (or given) in System Settings at any time.
+        let current = Self.currentAccess()
+        if current != access { access = current }
+        guard current == .granted else {
+            next = nil
+            return
+        }
         let now = Date()
         let predicate = store.predicateForEvents(withStart: now.addingTimeInterval(-6 * 3600), end: now.addingTimeInterval(CalendarLogic.horizon), calendars: nil)
         let events = store.events(matching: predicate).map {

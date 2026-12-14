@@ -24,7 +24,7 @@ enum NotchLayout {
 
     /// The tour: the tab bar it points at, and room for a step's text and buttons.
     static func tourSize(base: CGSize) -> CGSize {
-        CGSize(width: max(base.width, 640), height: 380)
+        CGSize(width: max(base.width, 640), height: 400)
     }
 
     /// Extra height every tab gets over the chosen size: room for Home's quick actions,
@@ -151,14 +151,23 @@ enum ScreenGeometry {
 
 extension NSScreen {
     var notchMetrics: NotchMetrics {
-        ScreenGeometry.metrics(
+        let notched = hasHardwareNotch
+        return ScreenGeometry.metrics(
             screenFrame: frame,
-            safeTopInset: safeAreaInsets.top,
-            leftAuxWidth: auxiliaryTopLeftArea?.width,
-            rightAuxWidth: auxiliaryTopRightArea?.width,
+            safeTopInset: notched ? safeAreaInsets.top : 0,
+            leftAuxWidth: notched ? auxiliaryTopLeftArea?.width : nil,
+            rightAuxWidth: notched ? auxiliaryTopRightArea?.width : nil,
             menuBarHeight: frame.maxY - visibleFrame.maxY
         )
     }
 
-    var hasHardwareNotch: Bool { safeAreaInsets.top > 0 }
+    var hasHardwareNotch: Bool { safeAreaInsets.top > 0 && !Self.ignoresNotch }
+
+    #if DEBUG
+    /// `-debugNoNotch YES` treats every display as one without a notch (pill screenshots
+    /// on a MacBook).
+    private static var ignoresNotch: Bool { UserDefaults.standard.bool(forKey: "debugNoNotch") }
+    #else
+    private static let ignoresNotch = false
+    #endif
 }

@@ -38,6 +38,11 @@ final class DropCatcherPanel: NSPanel {
         contentView = catcher
     }
 
+    /// Stays on the notch, above the menu bar (see `NotchPanel`).
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
+        frameRect
+    }
+
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
 }

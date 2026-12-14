@@ -118,6 +118,7 @@ private struct CommandLineGroup: View {
 // MARK: - Privacy
 
 struct PrivacyPage: View {
+    let calendar: CalendarStore
     @State private var accessibilityTrusted = AXIsProcessTrusted()
     @State private var automationGranted = PermissionGate.isGranted(.automation)
     @State private var bluetoothGranted = PermissionGate.isGranted(.bluetooth)
@@ -155,6 +156,8 @@ struct PrivacyPage: View {
                 DataRow(symbol: "gauge.with.dots.needle.33percent", title: "System and devices", detail: "CPU, memory, network and batteries, read from macOS only while shown")
                 RowDivider()
                 DataRow(symbol: "bell", title: "Notifications", detail: "Read from macOS's banners if you turn them on, and kept in memory until NotchOne quits")
+                RowDivider()
+                DataRow(symbol: "waveform", title: "Sound bars", detail: "Five levels of what your Mac plays, only while the bars are shown; nothing is recorded")
             }
             SettingsGroup(title: "Permissions") {
                 SettingsRow(title: "Accessibility", detail: "Volume and brightness keys, translating the selection, and controlling players other than Music and Spotify") {
@@ -194,6 +197,14 @@ struct PrivacyPage: View {
                     }
                 }
                 RowDivider()
+                SettingsRow(title: "Calendars", detail: "Only to show your next event on Home") {
+                    switch calendar.access {
+                    case .granted: GrantedBadge()
+                    case .notAsked: PillButton(title: "Allow…") { calendar.requestAccess() }
+                    case .denied: PillButton(title: "Open…") { PrivacyPane.open("Privacy_Calendars") }
+                    }
+                }
+                RowDivider()
                 SettingsRow(title: "Location", detail: "Only for the weather, and only after you choose “Use my location”") {
                     PillButton(title: "Open…") { PrivacyPane.open("Privacy_LocationServices") }
                 }
@@ -208,6 +219,14 @@ struct PrivacyPage: View {
                 RowDivider()
                 SettingsRow(title: "Camera", detail: "Only for the Mirror tab; nothing is recorded") {
                     PillButton(title: "Open…") { PrivacyPane.open("Privacy_Camera") }
+                }
+                RowDivider()
+                SettingsRow(title: "System Audio Recording", detail: "Only to move the sound bars with what your Mac plays; nothing is recorded") {
+                    if isRequested(.systemAudio) {
+                        PillButton(title: "Open…") { PrivacyPane.open("Privacy_ScreenCapture") }
+                    } else {
+                        PillButton(title: "Allow…") { SystemAudioMeter.shared.requestAccess() }
+                    }
                 }
             }
         }

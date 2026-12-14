@@ -49,7 +49,7 @@ struct OpenNotchContent: View {
                         case .notes: NotesPanel(notes: activity.notes, model: model)
                         case .notifications: NotificationsPanel(live: activity.live)
                         case .mirror: MirrorPanel(activity: activity)
-                        case .displays: DisplaysPanel()
+                        case .displays: DisplaysPanel(model: model)
                         }
                     }
                     .id(model.selectedTab)
@@ -83,14 +83,16 @@ struct OpenNotchContent: View {
     private var bottomBar: some View {
         // Three columns: the sides share what the dots leave, so nothing runs into them.
         HStack(spacing: Space.s) {
-            Group {
+            // A ZStack, not a Group: on Home the column is empty, and an empty Group drops
+            // its frame, which pushed the icons off centre.
+            ZStack(alignment: .leading) {
+                Color.clear.frame(height: 0)
                 if model.selectedTab != .home {
                     ViewThatFits(in: .horizontal) {
                         HeaderStatus(model: model, clock: .time)
                         HeaderStatus(model: model, clock: .none)
                         Color.clear.frame(width: 0)
                     }
-                    .spotlight(.status, in: model)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

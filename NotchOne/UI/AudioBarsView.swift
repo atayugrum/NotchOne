@@ -69,6 +69,13 @@ final class AudioBarsNSView: NSView {
         }
     }
 
+    /// The levels stopped coming (the setting was turned off): back to the loops.
+    func soundStopped() {
+        guard followsSound else { return }
+        followsSound = false
+        updateAnimations()
+    }
+
     /// Band levels from the system audio, bass on the left.
     func show(levels: [Float]) {
         guard isPlaying else { return }

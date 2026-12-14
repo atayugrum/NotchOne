@@ -61,12 +61,16 @@ targets:
         NSCalendarsFullAccessUsageDescription: "NotchOne shows your next event in the notch. Your calendar stays on this Mac."
         NSCalendarsUsageDescription: "NotchOne shows your next event in the notch. Your calendar stays on this Mac."
         NSAudioCaptureUsageDescription: "NotchOne moves the sound bars beside the notch with the music you play. Nothing is recorded or kept."
+        NSMicrophoneUsageDescription: "NotchOne listens only to what your Mac plays, to move the sound bars beside the notch. Nothing is recorded or kept."
     entitlements:
       path: NotchOne/NotchOne.entitlements
       properties:
         com.apple.security.app-sandbox: false
         com.apple.security.automation.apple-events: true
         com.apple.security.device.camera: true
+        # The system audio tap behind the sound bars: without it the hardened runtime
+        # turns the tap's audio check down before macOS can ask.
+        com.apple.security.device.audio-input: true
         com.apple.security.personal-information.location: true
         com.apple.security.personal-information.calendars: true
     settings:

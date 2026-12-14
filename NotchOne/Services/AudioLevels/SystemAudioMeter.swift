@@ -3,8 +3,9 @@ import CoreAudio
 import os
 
 /// Listens to what the Mac is playing (a Core Audio process tap, macOS 14.2+) and hands
-/// out five band levels for the sound bars. Runs only while a playing bar is on screen.
-/// macOS asks once for "System Audio Recording"; nothing is recorded or kept.
+/// out five band levels for the sound bars. Runs only while a playing bar is on screen,
+/// and only after you pressed its Allow button (tour, Settings → General or Privacy):
+/// that's when macOS asks for "System Audio Recording". Nothing is recorded or kept.
 @MainActor
 final class SystemAudioMeter {
     static let shared = SystemAudioMeter()
@@ -14,17 +15,55 @@ final class SystemAudioMeter {
         UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true
     }
 
+    /// The setting is on and you've allowed it; until then the bars run their own loops.
+    static var isListening: Bool {
+        isEnabled && PermissionGate.allows(.systemAudio)
+    }
+
     /// Views that want levels, and whether each is showing music now.
     private let listeners = NSHashTable<AudioBarsNSView>.weakObjects()
     private var tap: AudioTap?
     private var stopTask: Task<Void, Never>?
+    private var wasEnabled = SystemAudioMeter.isListening
 
-    private init() {}
+    private init() {
+        // A new output (AirPods connecting, headphones out) moves the music: listen there.
+        var address = AudioObjectPropertyAddress(
+            mSelector: kAudioHardwarePropertyDefaultOutputDevice,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, .main) { _, _ in
+            MainActor.assumeIsolated { SystemAudioMeter.shared.outputChanged() }
+        }
+        // Settings → General → "Sound bars follow the music" takes effect at once.
+        NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { SystemAudioMeter.shared.settingChanged() }
+        }
+    }
+
+    private func outputChanged() {
+        guard tap != nil else { return }
+        stop()
+        if !listeners.allObjects.isEmpty { start() }
+    }
+
+    private func settingChanged() {
+        let enabled = Self.isListening
+        guard enabled != wasEnabled else { return }
+        wasEnabled = enabled
+        if enabled {
+            if !listeners.allObjects.isEmpty { start() }
+        } else {
+            stop()
+            for view in listeners.allObjects { view.soundStopped() }
+        }
+    }
 
     /// A bar view came on screen playing, or stopped.
     func update(_ view: AudioBarsNSView, active: Bool) {
         if active { listeners.add(view) } else { listeners.remove(view) }
-        if listeners.count > 0 {
+        if !listeners.allObjects.isEmpty {
             stopTask?.cancel()
             stopTask = nil
             start()
@@ -38,8 +77,22 @@ final class SystemAudioMeter {
         }
     }
 
+    /// The Allow button: turns the setting on and listens for a moment, which is when macOS
+    /// asks. With music playing the bars keep listening; otherwise it stops again.
+    func requestAccess() {
+        PermissionGate.markRequested(.systemAudio)
+        UserDefaults.standard.set(true, forKey: Self.enabledKey)
+        start()
+        guard listeners.allObjects.isEmpty, tap != nil, stopTask == nil else { return }
+        stopTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(8))
+            guard !Task.isCancelled, self?.listeners.allObjects.isEmpty == true else { return }
+            self?.stop()
+        }
+    }
+
     private func start() {
-        guard tap == nil, Self.isEnabled else { return }
+        guard tap == nil, Self.isListening else { return }
         guard #available(macOS 14.2, *) else { return }
         tap = AudioTap { [weak self] levels in
             self?.publish(levels)
@@ -48,12 +101,15 @@ final class SystemAudioMeter {
     }
 
     private func stop() {
+        stopTask?.cancel()
         stopTask = nil
         tap?.stop()
         tap = nil
     }
 
     private func publish(_ levels: [Float]) {
+        // A delivery queued just before the tap stopped mustn't wake the bars again.
+        guard tap != nil, Self.isListening else { return }
         for view in listeners.allObjects { view.show(levels: levels) }
     }
 }
@@ -164,7 +220,7 @@ private final class AudioTap: @unchecked Sendable {
         var device = AudioObjectID(kAudioObjectUnknown)
         var size = UInt32(MemoryLayout<AudioObjectID>.size)
         var address = AudioObjectPropertyAddress(
-            mSelector: kAudioHardwarePropertyDefaultSystemOutputDevice,
+            mSelector: kAudioHardwarePropertyDefaultOutputDevice,
             mScope: kAudioObjectPropertyScopeGlobal,
             mElement: kAudioObjectPropertyElementMain
         )

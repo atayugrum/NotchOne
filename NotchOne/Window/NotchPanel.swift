@@ -42,4 +42,10 @@ final class NotchPanel: NSPanel {
         onResignKey?()
     }
     override var canBecomeMain: Bool { false }
+
+    /// AppKit keeps windows below the menu bar, which pushes the notch down onto the windows
+    /// under it (seen on external displays). The notch belongs on the screen's top edge.
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
+        frameRect
+    }
 }

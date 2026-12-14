@@ -68,6 +68,8 @@
 	<string>NotchOne shows the weather where you are. Only your area, rounded to about 1 km, is sent to the weather service.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>NotchOne shows the weather where you are. Only your area, rounded to about 1 km, is sent to the weather service.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>NotchOne listens only to what your Mac plays, to move the sound bars beside the notch. Nothing is recorded or kept.</string>
 	<key>NotchOneUpdateFeed</key>
 	<string>https://notchone.one/update.json</string>
 </dict>

@@ -120,8 +120,6 @@ final class SwipeController {
     private let model: NotchViewModel
     /// The notch panel and the drop catcher over the closed notch.
     private let windows: () -> [NSWindow]
-    /// Screen y below which the open notch's header ends.
-    private let headerBottom: () -> CGFloat
     /// Screen y below which the open notch's page dots row is.
     private let barTop: () -> CGFloat
     private var lastWheelPage: Date?
@@ -133,12 +131,10 @@ final class SwipeController {
     init(
         model: NotchViewModel,
         windows: @escaping () -> [NSWindow],
-        headerBottom: @escaping () -> CGFloat,
         barTop: @escaping () -> CGFloat = { -.greatestFiniteMagnitude }
     ) {
         self.model = model
         self.windows = windows
-        self.headerBottom = headerBottom
         self.barTop = barTop
     }
 
@@ -164,7 +160,9 @@ final class SwipeController {
     /// of a turn that just did).
     private func wheelPage(_ event: NSEvent) -> Bool {
         guard let window = event.window, windows().contains(where: { $0 === window }),
-              model.settingsPage == nil, model.tourStep == nil,
+              model.settingsPage == nil, model.tourStep == nil, !model.showsCompact,
+              // The Displays tab's settings scroll.
+              !(model.selectedTab == .displays && model.isEditingDisplays),
               !event.hasPreciseScrollingDeltas,
               let action = SwipeLogic.wheelPage(
                   tab: model.selectedTab,
@@ -209,7 +207,8 @@ final class SwipeController {
         if event.phase.contains(.began) {
             accumulated = .zero
             fired = false
-            startedInHeader = NSEvent.mouseLocation.y >= headerBottom()
+            // The page dots row: a swipe there always turns the page.
+            startedInHeader = NSEvent.mouseLocation.y <= barTop()
         }
         guard !event.phase.contains(.ended), !event.phase.contains(.cancelled) else {
             accumulated = .zero
@@ -235,7 +234,7 @@ final class SwipeController {
         switch action {
         case .previousTab, .nextTab:
             if let tab = SwipeLogic.neighbour(of: model.selectedTab, in: model.barTabs, forward: action == .nextTab) {
-                withAnimation(Motion.tab) { model.selectedTab = tab }
+                model.selectTab(tab)
             }
         case .previousTrack:
             model.activity.player?.perform(.previous)

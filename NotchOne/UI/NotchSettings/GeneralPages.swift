@@ -6,10 +6,9 @@ struct GeneralPage: View {
     @AppStorage(SettingsKey.openOnHover) private var openOnHover = SettingsDefault.openOnHover
     @AppStorage(SettingsKey.openDelayMs) private var openDelayMs = SettingsDefault.openDelayMs
     @AppStorage(SettingsKey.closeDelayMs) private var closeDelayMs = SettingsDefault.closeDelayMs
-    @AppStorage(SettingsKey.showOnDisplaysWithoutNotch)
-    private var showOnDisplaysWithoutNotch = SettingsDefault.showOnDisplaysWithoutNotch
-    @AppStorage(NotchDisplays.key) private var notchDisplays = NotchDisplays.fallback
     @AppStorage(SystemAudioMeter.enabledKey) private var barsFollowAudio = true
+    /// Watched so the switch below turns on once System Audio Recording is allowed.
+    @AppStorage(PermissionGate.key) private var requestedPermissions = ""
     @AppStorage(SettingsKey.gesturesEnabled) private var gesturesEnabled = SettingsDefault.gesturesEnabled
     @AppStorage(SettingsKey.earPreview) private var earPreview = SettingsDefault.earPreview
     @AppStorage(SettingsKey.hideFromCapture) private var hideFromCapture = SettingsDefault.hideFromCapture
@@ -20,6 +19,16 @@ struct GeneralPage: View {
     @State private var language = AppLanguage.current()
     /// The language that's on screen now; a different choice needs a restart.
     @State private var runningLanguage = AppLanguage.current()
+
+    /// On only once it's allowed: turning it on is the Allow button, which is when macOS asks.
+    private var barsFollowAudioBinding: Binding<Bool> {
+        Binding(
+            get: { barsFollowAudio && LayoutLogic.contains(PermissionKind.systemAudio.rawValue, in: requestedPermissions) },
+            set: { on in
+                if on { SystemAudioMeter.shared.requestAccess() } else { barsFollowAudio = false }
+            }
+        )
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.l) {
@@ -45,16 +54,10 @@ struct GeneralPage: View {
                     Text(launchError).font(Typo.micro).foregroundStyle(.red).padding(.bottom, Space.s)
                 }
                 RowDivider()
-                ChoiceRow(title: "Show the notch on", options: NotchDisplays.allCases, selection: $notchDisplays) { $0.title }
-                if notchDisplays == .main {
-                    RowDivider()
-                    ToggleRow(title: "Show a notch on displays without one", isOn: $showOnDisplaysWithoutNotch)
-                }
-                RowDivider()
                 ToggleRow(
                     title: "Sound bars follow the music",
                     detail: "Listens to what the Mac plays to move the bars beside the notch. macOS asks once; nothing is recorded.",
-                    isOn: $barsFollowAudio
+                    isOn: barsFollowAudioBinding
                 )
                 RowDivider()
                 ToggleRow(

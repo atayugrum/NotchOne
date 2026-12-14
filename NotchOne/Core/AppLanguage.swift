@@ -40,7 +40,8 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/bin/sh")
         process.arguments = ["-c", "sleep 1; /usr/bin/open \"$0\"", Bundle.main.bundleURL.path]
-        try? process.run()
+        // Quit only if the new copy is on its way; otherwise stay rather than vanish.
+        guard (try? process.run()) != nil else { return }
         NSApp.terminate(nil)
     }
 }

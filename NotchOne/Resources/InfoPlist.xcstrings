@@ -240,6 +240,23 @@
           }
         }
       }
+    },
+    "NSMicrophoneUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne listens only to what your Mac plays, to move the sound bars beside the notch. Nothing is recorded or kept."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne yalnızca Mac'inin çaldığı sesi dinler, notch'un yanındaki ses çubuklarını oynatmak için. Hiçbir şey kaydedilmez ya da saklanmaz."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

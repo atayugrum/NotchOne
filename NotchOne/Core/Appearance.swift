@@ -82,11 +82,20 @@ enum AppearanceLogic {
         return result.filter { $0 == keep || $0 == .search }
     }
 
-    /// Tabs this version of macOS can't run.
+    /// Tabs this Mac can't use: Translate before macOS 15, Displays with no monitor to
+    /// control.
     static var unavailableTabs: Set<NotchTab> {
         var tabs: Set<NotchTab> = Translator.isSupported ? [] : [.translate]
-        if !DisplayControl.isEnabled { tabs.insert(.displays) }
+        if !showsDisplays(controlEnabled: DisplayControl.isEnabled, hasExternalDisplay: DisplayControl.hasExternalDisplay) {
+            tabs.insert(.displays)
+        }
         return tabs
+    }
+
+    /// The Displays tab shows once monitor control is on, or while a monitor is plugged in
+    /// (then it offers to turn control on), so nobody has to find it in Settings.
+    static func showsDisplays(controlEnabled: Bool, hasExternalDisplay: Bool) -> Bool {
+        controlEnabled || hasExternalDisplay
     }
 
     /// All tabs in the saved order, hidden ones included (for the Settings list).

@@ -88,11 +88,14 @@ enum ImageTools {
 enum PDFTools {
     /// Pixels per PDF point: about 200 dpi.
     private static let renderScale: CGFloat = 200.0 / 72.0
+    /// Longest side of a rendered page; a poster-sized page would otherwise need gigabytes.
+    private static let maxPixels: CGFloat = 8000
 
     /// Saves one page as an image, in the format of `destination`'s extension.
     static func render(_ page: PDFPage, to destination: URL) throws {
         let bounds = page.bounds(for: .mediaBox)
-        let width = Int(bounds.width * renderScale), height = Int(bounds.height * renderScale)
+        let scale = min(renderScale, maxPixels / max(bounds.width, bounds.height, 1))
+        let width = max(1, Int(bounds.width * scale)), height = max(1, Int(bounds.height * scale))
         guard let space = CGColorSpace(name: CGColorSpace.sRGB),
               let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
                                       space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
@@ -101,7 +104,7 @@ enum PDFTools {
         else { throw FileToolError.writeFailed }
         context.setFillColor(.white)
         context.fill(CGRect(x: 0, y: 0, width: width, height: height))
-        context.scaleBy(x: renderScale, y: renderScale)
+        context.scaleBy(x: scale, y: scale)
         page.draw(with: .mediaBox, to: context)
         guard let image = context.makeImage() else { throw FileToolError.writeFailed }
         CGImageDestinationAddImage(output, image, [kCGImageDestinationLossyCompressionQuality: 0.9] as CFDictionary)

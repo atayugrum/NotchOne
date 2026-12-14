@@ -100,7 +100,7 @@ struct NotchSettingsView: View {
 
     private var rail: some View {
         VStack(spacing: 1) {
-            ForEach(SettingsPage.allCases.filter { ($0 != .translate || Translator.isSupported) && ($0 != .displays || DisplayControl.isEnabled) }) { item in
+            ForEach(SettingsPage.allCases.filter { ($0 != .translate || Translator.isSupported) }) { item in
                 let isSelected = item == page
                 Button {
                     model.showSettingsPage(item)
@@ -130,11 +130,7 @@ struct NotchSettingsView: View {
         switch page {
         case .general: GeneralPage()
         case .appearance: AppearancePage()
-        case .layout: LayoutPage {
-            model.closeSettings()
-            model.show(.home)
-            model.isEditingHome = true
-        }
+        case .layout: LayoutPage()
         case .nowPlaying: NowPlayingPage()
         case .weather: WeatherPage(weather: model.activity.weather)
         case .translate: TranslatePage(store: model.activity.translate)
@@ -142,7 +138,7 @@ struct NotchSettingsView: View {
         case .clipboard: ClipboardPage()
         case .integrations: IntegrationsPage()
         case .displays: DisplaysPage()
-        case .privacy: PrivacyPage()
+        case .privacy: PrivacyPage(calendar: model.activity.calendar)
         case .about: AboutPage(updates: model.activity.updates, showTour: { model.startTour() })
         }
     }

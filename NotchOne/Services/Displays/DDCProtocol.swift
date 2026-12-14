@@ -1,11 +1,10 @@
 import Foundation
 
 /// MCCS VCP codes NotchOne reads and writes over DDC/CI.
-enum VCPCode: UInt8, Sendable, CaseIterable {
+enum VCPCode: UInt8, Sendable {
     case brightness = 0x10
     case input = 0x60
     case volume = 0x62
-    case mute = 0x8D
 }
 
 /// A VCP feature's current and maximum value, as the monitor reports them.
@@ -50,6 +49,29 @@ enum DDCPacket {
             current: UInt16(reply[8]) << 8 | UInt16(reply[9]),
             maximum: UInt16(reply[6]) << 8 | UInt16(reply[7])
         )
+    }
+
+    /// Capabilities Request: `83 F3 offH offL` asks for the capabilities string from `offset`.
+    static func capabilitiesRequest(offset: UInt16) -> [UInt8] {
+        withChecksum([0x83, 0xF3, UInt8(offset >> 8), UInt8(offset & 0xFF)])
+    }
+
+    /// Up to 32 bytes of string per reply, after `6E len E3 offH offL`, then the checksum.
+    static let capabilitiesReplyLength = 38
+
+    /// Parses a Capabilities Reply: `6E (80|n) E3 offH offL data… chk`, n = 3 + data. The
+    /// fragment's bytes, empty at the end of the string; nil when the reply is broken or
+    /// for another offset.
+    static func parseCapabilitiesReply(_ reply: [UInt8], offset: UInt16) -> [UInt8]? {
+        guard reply.count >= 6, reply[1] & 0x80 != 0 else { return nil }
+        let length = Int(reply[1] & 0x7F)
+        guard length >= 3, length <= 35, reply.count >= length + 3 else { return nil }
+        let checksum = reply[0..<(length + 2)].reduce(replyChecksumSeed, ^)
+        guard checksum == reply[length + 2],
+              reply[2] == 0xE3,
+              UInt16(reply[3]) << 8 | UInt16(reply[4]) == offset
+        else { return nil }
+        return Array(reply[5..<(length + 2)])
     }
 
     private static func withChecksum(_ body: [UInt8]) -> [UInt8] {

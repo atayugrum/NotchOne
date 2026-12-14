@@ -3,7 +3,7 @@ import Carbon.HIToolbox
 
 /// What a monitor shortcut does.
 enum DisplayAction: Hashable, Sendable {
-    /// "PS5'e geç" or, when the monitor is on the console, "Mac'e dön".
+    /// To the quick switch input or, when the monitor is there, back to the Mac.
     case consoleToggle
     /// Disconnects the shortcut display, or connects it again.
     case connectionToggle
@@ -34,7 +34,7 @@ enum ShortcutLogic {
     /// UUID of the display the connection and input shortcuts act on; empty: under the pointer.
     static let targetKey = "displayShortcutTarget"
 
-    /// ⌃⌥P for "PS5'e geç / Mac'e dön" until you pick another.
+    /// ⌃⌥P for the quick switch (to the chosen input and back) until you pick another.
     static let defaults: [DisplayAction: HotKey] = [
         .consoleToggle: HotKey(keyCode: UInt32(kVK_ANSI_P), modifiers: UInt32(controlKey | optionKey), display: "⌃⌥P"),
     ]
@@ -105,6 +105,13 @@ enum ShortcutLogic {
         if let choice = saved[action] { return choice }
         return defaults[action]
     }
+
+    /// What gets registered with macOS: the quick switch only once it has an input to go
+    /// to, so ⌃⌥P isn't taken from other apps for nothing.
+    static func registered(_ action: DisplayAction, saved: [DisplayAction: HotKey?], hasQuickSwitch: Bool) -> HotKey? {
+        if action == .consoleToggle, !hasQuickSwitch { return nil }
+        return resolve(action, saved: saved)
+    }
 }
 
 /// Registers the monitor shortcuts with `HotKeyCenter` and runs them.
@@ -142,8 +149,10 @@ final class DisplayShortcuts {
         registered = []
         taken = []
         guard DisplayControl.isEnabled, !suspended else { return }
+        let saved = self.saved
+        let hasQuickSwitch = DisplayController.shared.hasQuickSwitch
         for action in actions() {
-            guard let hotKey = hotKey(for: action) else { continue }
+            guard let hotKey = ShortcutLogic.registered(action, saved: saved, hasQuickSwitch: hasQuickSwitch) else { continue }
             if let id = HotKeyCenter.shared.register(hotKey, action: { [weak self] in self?.run(action) }) {
                 registered.append(id)
             } else {
@@ -175,7 +184,7 @@ final class DisplayShortcuts {
                 if display.isConnected { controller.disconnect(display.id) } else { controller.reconnect(display.uuid) }
             }
         case .input(let code):
-            if let display = inputTarget(), display.isConnected {
+            if let display = inputRunTarget(), display.isConnected {
                 Task { await controller.switchInput(code, on: display.id) }
             }
         }
@@ -197,7 +206,17 @@ final class DisplayShortcuts {
         return controller.displays.first { !$0.isConnected && !$0.isOnConsole } ?? controller.displayUnderPointer()
     }
 
-    /// The chosen display, else the first one that answers DDC.
+    /// Where an input shortcut goes: the chosen display, else the one under the pointer if
+    /// it answers DDC, else the first that does.
+    private func inputRunTarget() -> ManagedDisplay? {
+        let controller = DisplayController.shared
+        if let uuid = chosenUUID { return controller.displays.first { $0.uuid == uuid } }
+        if let under = controller.displayUnderPointer(), under.hasDDC { return under }
+        return controller.displays.first { $0.hasDDC }
+    }
+
+    /// The chosen display, else the first one that answers DDC (whose inputs the shortcut
+    /// list shows).
     func inputTarget() -> ManagedDisplay? {
         let displays = DisplayController.shared.displays
         if let uuid = chosenUUID, let chosen = displays.first(where: { $0.uuid == uuid }) { return chosen }

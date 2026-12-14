@@ -91,51 +91,6 @@ struct CompactModeTests {
 }
 
 struct HomeLayoutTests {
-    @Test func everyTemplateFillsItsRows() {
-        for template in HomeTemplate.allCases {
-            #expect(template.rows.allSatisfy { $0.reduce(0, +) == HomeLogic.rowUnits })
-            #expect(template.slotCount <= HomeLogic.maxSlots)
-        }
-    }
-
-    @Test func savedBoxesKeepTheirPlaces() {
-        let slots = HomeLogic.slots("weather,,bogus")
-        #expect(slots.count == HomeLogic.maxSlots)
-        #expect(slots[0] == .weather)
-        #expect(slots[1] == nil)
-        #expect(slots[2] == nil)
-        #expect(HomeLogic.slots(HomeLogic.encode(HomeLogic.defaultSlots)) == HomeLogic.defaultSlots)
-        #expect(HomeLogic.slots("") == HomeLogic.defaultSlots)
-    }
-
-    @Test func aCardChosenTwiceSwaps() {
-        let slots: [HomeCard?] = [.nowPlaying, .weather, nil]
-        #expect(HomeLogic.assign(.weather, to: 0, in: slots) == [.weather, .nowPlaying, nil])
-        #expect(HomeLogic.assign(.battery, to: 2, in: slots) == [.nowPlaying, .weather, .battery])
-        #expect(HomeLogic.assign(nil, to: 1, in: slots) == [.nowPlaying, nil, nil])
-    }
-
-    @Test func aBoxOffersOnlyCardsNotInOtherBoxes() {
-        let slots: [HomeCard?] = [.nowPlaying, .weather, .battery, .notes, .clipboard, .shelf]
-        let options = HomeLogic.options(forSlot: 0, in: slots, template: .feature)
-        #expect(options.contains(.nowPlaying))
-        #expect(!options.contains(.weather))
-        #expect(!options.contains(.clipboard))
-        // The feature template has five boxes, so the sixth doesn't count.
-        #expect(options.contains(.shelf))
-        #expect(options.contains(.system))
-    }
-
-    @Test func boxesShareTheRow() {
-        #expect(HomeLogic.width(span: 3, count: 2, in: 308, spacing: 8) == 150)
-        #expect(HomeLogic.width(span: 6, count: 1, in: 300, spacing: 8) == 300)
-    }
-
-    @Test func rowsKnowTheirFirstBox() {
-        #expect(HomeLogic.firstSlot(ofRow: 1, in: .feature) == 2)
-        #expect(HomeLogic.firstSlot(ofRow: 1, in: .even) == 3)
-    }
-
     @Test func movingPutsATabBeforeAnother() {
         #expect(LayoutLogic.move(3, before: 1, in: [1, 2, 3]) == [3, 1, 2])
         #expect(LayoutLogic.move(1, before: 9, in: [1, 2]) == [1, 2])

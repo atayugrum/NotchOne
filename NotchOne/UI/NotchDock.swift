@@ -22,14 +22,14 @@ extension NotchTab {
 
 // MARK: - Page dots
 
-/// Ada's way between tabs: a dot per tab, the open one a coloured pill with its name.
-/// A dot shows its icon under the pointer; click it, or swipe sideways, to go there.
+/// The way between tabs: an icon per tab, the open one a coloured pill with its name.
+/// Click one, swipe sideways or turn the mouse wheel to go there.
 struct PageDots: View {
     let model: NotchViewModel
     @Namespace private var namespace
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 2) {
             ForEach(model.barTabs) { tab in
                 PageDot(tab: tab, isSelected: model.selectedTab == tab, namespace: namespace) {
                     model.selectTab(tab)
@@ -49,31 +49,31 @@ private struct PageDot: View {
 
     var body: some View {
         Button(action: action) {
-            ZStack {
+            HStack(spacing: Space.xs) {
+                Image(systemName: tab.symbol)
+                    .font(.system(size: 11, weight: .semibold))
+                    .frame(width: 14)
                 if isSelected {
-                    HStack(spacing: Space.xs) {
-                        Image(systemName: tab.symbol).font(.system(size: 10, weight: .semibold))
-                        Text(tab.title).font(.system(size: 11, weight: .semibold)).lineLimit(1).fixedSize()
-                    }
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, Space.s + 1)
-                    .frame(height: 20)
-                    .background(tab.tint.opacity(0.7), in: Capsule())
-                    .matchedGeometryEffect(id: "page", in: namespace)
-                } else if isHovering {
-                    Image(systemName: tab.symbol)
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .frame(width: 20, height: 20)
-                        .background(.white.opacity(0.2), in: Circle())
-                        .transition(.scale.combined(with: .opacity))
-                } else {
-                    Circle()
-                        .fill(.white.opacity(0.35))
-                        .frame(width: 6, height: 6)
+                    Text(tab.title)
+                        .font(.system(size: 11, weight: .semibold))
+                        .lineLimit(1)
+                        .fixedSize()
+                        .transition(.opacity)
                 }
             }
-            .frame(minWidth: 14, minHeight: 22)
+            .foregroundStyle(.white.opacity(isSelected ? 1 : isHovering ? 0.9 : 0.5))
+            .padding(.horizontal, isSelected ? Space.s + 1 : 4)
+            .frame(height: 20)
+            .background {
+                if isSelected {
+                    Capsule()
+                        .fill(tab.tint.opacity(0.7))
+                        .matchedGeometryEffect(id: "page", in: namespace)
+                } else if isHovering {
+                    Capsule().fill(.white.opacity(0.14))
+                }
+            }
+            .frame(minHeight: 22)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

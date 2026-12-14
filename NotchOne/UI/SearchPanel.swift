@@ -79,9 +79,6 @@ struct SearchPanel: View {
         case .playPause: activity.player?.perform(.playPause)
         case .nextTrack: activity.player?.perform(.next)
         case .clearClipboard: activity.clipboard.clear()
-        case .editHome:
-            model.show(.home)
-            model.isEditingHome = true
         case .settings: model.openSettings(.general)
         }
     }

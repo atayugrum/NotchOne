@@ -2,14 +2,56 @@ import AppKit
 import CoreGraphics
 import Observation
 
-/// Monitor control (DDC/CI, gamma fallback). Personal for now: off unless turned on with
-/// `defaults write com.atayug.notchone displayControlEnabled -bool true`.
+/// Monitor control (DDC/CI, gamma fallback). Off until turned on in Settings → Displays:
+/// it talks to the monitors and takes the brightness and volume keys for them.
 enum DisplayControl {
     static let enabledKey = "displayControlEnabled"
     /// Software brightness per display UUID, for displays without DDC.
     static let softwareBrightnessKey = "displaySoftwareBrightness"
+    /// The first Disconnect was confirmed, so later ones go straight away.
+    static let disconnectConfirmedKey = "displayDisconnectConfirmed"
 
     static var isEnabled: Bool { UserDefaults.standard.bool(forKey: enabledKey) }
+
+    /// A display other than the Mac's own screen is connected.
+    static var hasExternalDisplay: Bool {
+        var count: UInt32 = 0
+        guard CGGetOnlineDisplayList(0, nil, &count) == .success, count > 0 else { return false }
+        var ids = [CGDirectDisplayID](repeating: 0, count: Int(count))
+        guard CGGetOnlineDisplayList(count, &ids, &count) == .success else { return false }
+        return ids.prefix(Int(count)).contains { CGDisplayIsBuiltin($0) == 0 }
+    }
+
+    /// The brightness and volume keys work (Accessibility is allowed).
+    static var keysAllowed: Bool {
+        #if DEBUG
+        // The sample monitors are for screenshots, where the hint would only be in the way.
+        if UserDefaults.standard.bool(forKey: "debugDisplays") { return true }
+        #endif
+        return AXIsProcessTrusted()
+    }
+
+    /// Turns monitor control on or off and starts or stops everything that goes with it.
+    @MainActor
+    static func setEnabled(_ enabled: Bool) {
+        guard enabled != isEnabled else { return }
+        UserDefaults.standard.set(enabled, forKey: enabledKey)
+        apply()
+    }
+
+    /// Brings the running parts in line with the setting (at launch, and on a change).
+    @MainActor
+    static func apply() {
+        let controller = DisplayController.shared
+        if isEnabled {
+            controller.start()
+        } else {
+            // Nothing stays out of the layout or dimmed once it's off.
+            controller.reconnectAll()
+            controller.stop()
+        }
+        DisplayShortcuts.shared.registerAll()
+    }
 }
 
 enum DisplayFeature: CaseIterable, Sendable {
@@ -71,8 +113,11 @@ final class DisplayController {
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var observers: [(NotificationCenter, NSObjectProtocol)] = []
     @ObservationIgnored private var pendingRefresh: Task<Void, Never>?
-    @ObservationIgnored private var pendingSave: Task<Void, Never>?
+    @ObservationIgnored private var pendingSaves: [String: Task<Void, Never>] = [:]
     @ObservationIgnored private var pendingChecks: [CGDirectDisplayID: Task<Void, Never>] = [:]
+    /// Monitors asked for their capabilities this launch (a failed read is tried again
+    /// on the next launch, not on every refresh).
+    @ObservationIgnored private var askedCapabilities: Set<String> = []
 
     private init() {}
 
@@ -100,7 +145,10 @@ final class DisplayController {
         observers.forEach { $0.0.removeObserver($0.1) }
         observers = []
         pendingRefresh?.cancel()
+        generation += 1
         GammaDimmer.resetAll()
+        displays = []
+        ports = [:]
     }
 
     // MARK: - Discovery
@@ -117,6 +165,13 @@ final class DisplayController {
     func refresh() {
         generation += 1
         let current = generation
+        #if DEBUG
+        // `-debugDisplays YES`: two made-up monitors for screenshots; nothing talks DDC.
+        if UserDefaults.standard.bool(forKey: "debugDisplays") {
+            displays = Self.sampleDisplays
+            return
+        }
+        #endif
         GammaDimmer.resetAll()
         let ids = Self.externalDisplays()
         // A display macOS brought back by itself (wake, replugged) is connected again.
@@ -128,8 +183,11 @@ final class DisplayController {
             let endpoints = await Task.detached(priority: .userInitiated) { DDCChannel.endpoints() }.value
             guard current == generation else { return }
             var ports: [CGDirectDisplayID: DDCPort] = [:]
+            // Each endpoint goes to one display: two identical monitors (same serial, often 0)
+            // mustn't end up driving the same one.
+            var unused = endpoints
             displays = ids.map { id in
-                let endpoint = endpoints.first { $0.matches(id) }
+                let endpoint = unused.firstIndex { $0.matches(id) }.map { unused.remove(at: $0) }
                 if let endpoint { ports[id] = DDCPort(endpoint: endpoint) }
                 let uuid = Self.uuid(of: id)
                 // Keep showing the last known levels while the monitor is asked again.
@@ -155,6 +213,10 @@ final class DisplayController {
             self.ports = ports
             displays.filter { $0.usesSoftwareBrightness && !$0.probing }.forEach(applySoftwareBrightness)
             for (id, port) in ports { await probe(id, port: port, generation: current) }
+            guard current == generation else { return }
+            // Whether the quick switch has somewhere to go may have changed.
+            DisplayShortcuts.shared.registerAll()
+            for (id, port) in ports { await readCapabilities(id, port: port, generation: current) }
         }
     }
 
@@ -189,6 +251,19 @@ final class DisplayController {
             applySoftwareBrightness(display)
         }
         displays[index] = display
+    }
+
+    /// Asks a monitor which inputs it has, once; the answer is kept per display.
+    private func readCapabilities(_ id: CGDirectDisplayID, port: DDCPort, generation probeGeneration: Int) async {
+        guard let display = display(id), display.hasDDC,
+              store.capabilityInputs(display.uuid) == nil,
+              !askedCapabilities.contains(display.uuid) else { return }
+        askedCapabilities.insert(display.uuid)
+        guard let text = await port.capabilities() else { return }
+        let inputs = InputLogic.inputs(fromCapabilities: text)
+        guard !inputs.isEmpty, probeGeneration == generation else { return }
+        store.setCapabilityInputs(inputs, uuid: display.uuid)
+        portsChanged()
     }
 
     // MARK: - Changing levels
@@ -269,14 +344,58 @@ final class DisplayController {
         GammaDimmer.apply(display.levels[.brightness] ?? 1, to: display.id)
     }
 
+    #if DEBUG
+    /// A monitor on HDMI with a console and a PC on its other inputs, and one without DDC.
+    /// Name the inputs with `-displayPortNames '{ sample-main = { 17 = PS5; … }; }'`.
+    private static let sampleDisplays: [ManagedDisplay] = [
+        ManagedDisplay(
+            id: 9001, uuid: "sample-main", name: "LG UltraFine", probing: false, hasDDC: true,
+            levels: [.brightness: 0.7, .volume: 0.35], maxima: [.brightness: 100, .volume: 100], input: InputLogic.hdmi2
+        ),
+        ManagedDisplay(
+            id: 9002, uuid: "sample-side", name: "DELL P2422H", probing: false, hasDDC: false,
+            levels: [.brightness: 0.85], maxima: [:]
+        ),
+    ]
+    #endif
+
     // MARK: - Inputs
 
+    /// The inputs to show and switch between (hidden ones left out).
     func inputPorts(of display: ManagedDisplay) -> [InputPort] {
+        allInputPorts(of: display).filter { !store.hiddenInputs(display.uuid).contains($0.code) }
+    }
+
+    /// Every input, hidden ones too (for Settings).
+    func allInputPorts(of display: ManagedDisplay) -> [InputPort] {
         _ = portsVersion
         return InputLogic.ports(
-            defaults: InputLogic.defaultPorts(vendor: display.vendor, model: display.model),
+            defaults: InputLogic.defaultPorts(capabilities: store.capabilityInputs(display.uuid), current: display.input),
             names: store.portNames(display.uuid)
         )
+    }
+
+    func isHidden(_ port: InputPort, of display: ManagedDisplay) -> Bool {
+        _ = portsVersion
+        return store.hiddenInputs(display.uuid).contains(port.code)
+    }
+
+    func setHidden(_ hidden: Bool, port: InputPort, of display: ManagedDisplay) {
+        store.setHidden(hidden, code: port.code, uuid: display.uuid)
+        portsChanged()
+    }
+
+    /// Adds an input the monitor didn't report, under its usual name.
+    func addInput(_ code: UInt8, to display: ManagedDisplay) {
+        store.setPortName(InputPortLabel.code(code), code: code, uuid: display.uuid)
+        store.setHidden(false, code: code, uuid: display.uuid)
+        portsChanged()
+    }
+
+    /// A display has an input the quick switch goes to (or is there now).
+    var hasQuickSwitch: Bool {
+        displays.contains { !$0.isConnected && $0.isOnConsole }
+            || displays.contains { $0.hasDDC && consoleInput(of: $0) != nil }
     }
 
     /// The input this Mac is plugged into: chosen in Settings, else the port named "Mac",
@@ -292,7 +411,7 @@ final class DisplayController {
         portsChanged()
     }
 
-    func setConsoleInput(_ code: UInt8, of display: ManagedDisplay) {
+    func setConsoleInput(_ code: UInt8?, of display: ManagedDisplay) {
         store.setConsoleInput(code, uuid: display.uuid)
         portsChanged()
     }
@@ -302,9 +421,13 @@ final class DisplayController {
         DisplayShortcuts.shared.registerAll()
     }
 
+    /// Where the quick switch goes: the input chosen in Settings, else one named after a
+    /// console; never this Mac's own input.
     func consoleInput(of display: ManagedDisplay) -> InputPort? {
+        guard !store.consoleInputIsNone(display.uuid) else { return nil }
         let ports = inputPorts(of: display)
-        guard let code = store.consoleInput(display.uuid) ?? InputLogic.defaultConsole(in: ports) else { return nil }
+        guard let code = store.consoleInput(display.uuid) ?? InputLogic.defaultConsole(in: ports),
+              code != macInput(of: display) else { return nil }
         return ports.first { $0.code == code }
     }
 
@@ -368,24 +491,28 @@ final class DisplayController {
     /// On quit, and on launch after a crash: nothing stays out of the layout.
     func reconnectAll() {
         for saved in store.disconnected {
-            if let id = DisplayConnection.displayID(forUUID: saved.uuid) ?? Optional(saved.id) {
-                DisplayConnection.setEnabled(true, display: id)
+            guard let id = DisplayConnection.displayID(forUUID: saved.uuid) else {
+                // Unplugged since: nothing to put back.
+                store.removeDisconnected(saved.uuid)
+                continue
             }
-            store.removeDisconnected(saved.uuid)
+            // Kept when macOS says no, so the next try (a display change, the next launch)
+            // still knows to bring it back.
+            if DisplayConnection.setEnabled(true, display: id) { store.removeDisconnected(saved.uuid) }
         }
     }
 
     // MARK: - Console
 
-    /// "PS5'e geç": the monitor switches to the console's input, then leaves the macOS
-    /// layout (in that order: DDC needs the Mac's link to still be up).
+    /// Quick switch: the monitor goes to the chosen input, then leaves the macOS layout
+    /// (in that order: DDC needs the Mac's link to still be up).
     func switchToConsole(_ id: CGDirectDisplayID) async {
         guard let display = display(id), let console = consoleInput(of: display) else { return }
         await switchAway(to: console.code, on: id)
     }
 
-    /// "PC'ye geç", "PS5'e geç": the monitor goes to that input, and this Mac lets go of it
-    /// so the windows move to the displays still here. "Mac'e dön" brings it back.
+    /// The monitor goes to another input (a PC, a console), and this Mac lets go of it so
+    /// the windows move to the displays still here. "Back to Mac" brings it back.
     func switchAway(to code: UInt8, on id: CGDirectDisplayID) async {
         guard let display = display(id), display.isConnected else { return }
         guard ConnectionGuard.canDisconnect(id, active: DisplayConnection.activeDisplays()) else {
@@ -403,7 +530,7 @@ final class DisplayController {
         return inputPorts(of: display).filter { $0.code != mac && $0.code != display.input }
     }
 
-    /// "Mac'e dön": the display joins the layout again, then the monitor goes back to the
+    /// "Back to Mac": the display joins the layout again, then the monitor goes back to the
     /// Mac's input once it answers DDC.
     func returnToMac(_ uuid: String) async {
         guard reconnect(uuid) else { return }
@@ -418,7 +545,8 @@ final class DisplayController {
         }
     }
 
-    /// One shortcut for both: back to the Mac if a display is on the console, else to the console.
+    /// One shortcut for both: back to the Mac if a display was handed over, else to the
+    /// quick switch input.
     func toggleConsole() async {
         if let away = displays.first(where: { !$0.isConnected && $0.isOnConsole }) {
             await returnToMac(away.uuid)
@@ -439,7 +567,7 @@ final class DisplayController {
         return nil
     }
 
-    private func tell(_ message: String) {
+    func tell(_ message: String) {
         notice = message
         noticeTask?.cancel()
         noticeTask = Task { [weak self] in
@@ -508,8 +636,8 @@ final class DisplayController {
 
     /// Saved once the slider or key settles: every write wakes all UserDefaults observers.
     private func saveSoftwareBrightness(_ level: Float, uuid: String) {
-        pendingSave?.cancel()
-        pendingSave = Task {
+        pendingSaves[uuid]?.cancel()
+        pendingSaves[uuid] = Task {
             try? await Task.sleep(for: .milliseconds(600))
             guard !Task.isCancelled else { return }
             Self.persistSoftwareBrightness(level, uuid: uuid)

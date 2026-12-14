@@ -15,6 +15,8 @@ enum PermissionKind: String, CaseIterable, Sendable {
     case automation
     /// Watching Desktop and Downloads for new screenshots and downloads.
     case folders
+    /// System Audio Recording: the sound bars follow what the Mac plays.
+    case systemAudio
 }
 
 enum PermissionGate {
@@ -38,14 +40,15 @@ enum PermissionGate {
         requested(defaults).contains(kind) || isGranted(kind)
     }
 
-    /// Whether macOS already allows it, without asking. Folders can't be checked without
-    /// touching them, so they count as granted only once requested.
+    /// Whether macOS already allows it, without asking. Folders and system audio can't be
+    /// checked without touching them, so they count as granted only once requested.
     static func isGranted(_ kind: PermissionKind) -> Bool {
         switch kind {
         case .accessibility: AXIsProcessTrusted()
         case .bluetooth: CBManager.authorization == .allowedAlways
         case .automation: AutomationCheck.shared.granted()
-        case .folders: false
+        // Neither can be checked without touching them.
+        case .folders, .systemAudio: false
         }
     }
 

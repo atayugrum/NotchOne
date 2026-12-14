@@ -3,11 +3,11 @@
 <img src="website/images/icon.png" width="96" alt="NotchOne icon">
 
 A free notch app for macOS: the notch (or a drawn notch on displays without one) becomes
-a small glass panel for what's playing, the weather, files, the clipboard, translation, calls, notifications and
-more. Pure Swift and SwiftUI with no third-party packages; no accounts, no analytics, and it
+a small glass panel for what's playing, the weather, files, the clipboard, translation, calls, notifications, your
+external monitors and more. Pure Swift and SwiftUI with no third-party packages; no accounts, no analytics, and it
 idles at 0% CPU. In English and Turkish.
 
-<img src="website/images/screens/notch-home.png" width="720" alt="Home in the notch: what's playing, weather, battery and device batteries">
+<img src="website/images/screens/notch-home.webp" width="720" alt="Home in the notch: the time, the forecast and quick actions">
 
 
 ## Install
@@ -26,36 +26,40 @@ On a display with a notch it grows out of the notch; on one without, it can be a
 
 | | |
 |---|---|
-| <img src="website/images/screens/notch-home.png" width="400" alt="Home"> | <img src="website/images/screens/notch-nowplaying.png" width="400" alt="Now Playing"> |
+| <img src="website/images/screens/notch-home.webp" width="400" alt="Home"> | <img src="website/images/screens/notch-nowplaying.webp" width="400" alt="Now Playing"> |
 | Home | Now Playing |
-| <img src="website/images/screens/notch-weather.png" width="400" alt="Weather"> | <img src="website/images/screens/notch-system.png" width="400" alt="System and device batteries"> |
+| <img src="website/images/screens/notch-weather.webp" width="400" alt="Weather"> | <img src="website/images/screens/notch-system.webp" width="400" alt="System and device batteries"> |
 | Weather | System and device batteries |
-| <img src="website/images/screens/notch-translate.png" width="400" alt="Translate"> | <img src="website/images/screens/notch-drop.png" width="400" alt="Drop a file"> |
+| <img src="website/images/screens/notch-translate.webp" width="400" alt="Translate"> | <img src="website/images/screens/notch-drop.webp" width="400" alt="Drop a file"> |
 | Translate | Drop a file |
-| <img src="website/images/screens/notch-notes.png" width="400" alt="Notes"> | <img src="website/images/screens/notch-compact.png" width="400" alt="Compact mode"> |
+| <img src="website/images/screens/notch-notes.webp" width="400" alt="Notes"> | <img src="website/images/screens/notch-compact.webp" width="400" alt="Compact mode"> |
 | Notes | Compact mode |
-| <img src="website/images/screens/notch-notification.png" width="400" alt="A notification under the notch"> | <img src="website/images/screens/notch-notifications.png" width="400" alt="Notifications tab"> |
+| <img src="website/images/screens/notch-notification.webp" width="400" alt="A notification under the notch"> | <img src="website/images/screens/notch-notifications.webp" width="400" alt="Notifications tab"> |
 | A notification | Notifications tab |
-| <img src="website/images/screens/notch-settings.png" width="400" alt="Settings in the notch"> | <img src="website/images/screens/notch-tour.png" width="400" alt="The tour"> |
+| <img src="website/images/screens/notch-settings.webp" width="400" alt="Settings in the notch"> | <img src="website/images/screens/notch-tour.webp" width="400" alt="The tour"> |
 | Settings in the notch | The tour |
+| <img src="website/images/screens/notch-displays.webp" width="400" alt="Displays tab"> | <img src="website/images/screens/notch-displays-settings.webp" width="400" alt="Display settings"> |
+| Displays | Display settings |
 
 <details>
 <summary><b>Pill</b> (displays without a notch)</summary>
 
 | | |
 |---|---|
-| <img src="website/images/screens/pill-home.png" width="400" alt="Home"> | <img src="website/images/screens/pill-nowplaying.png" width="400" alt="Now Playing"> |
+| <img src="website/images/screens/pill-home.webp" width="400" alt="Home"> | <img src="website/images/screens/pill-nowplaying.webp" width="400" alt="Now Playing"> |
 | Home | Now Playing |
-| <img src="website/images/screens/pill-weather.png" width="400" alt="Weather"> | <img src="website/images/screens/pill-system.png" width="400" alt="System and device batteries"> |
+| <img src="website/images/screens/pill-weather.webp" width="400" alt="Weather"> | <img src="website/images/screens/pill-system.webp" width="400" alt="System and device batteries"> |
 | Weather | System and device batteries |
-| <img src="website/images/screens/pill-translate.png" width="400" alt="Translate"> | <img src="website/images/screens/pill-drop.png" width="400" alt="Drop a file"> |
+| <img src="website/images/screens/pill-translate.webp" width="400" alt="Translate"> | <img src="website/images/screens/pill-drop.webp" width="400" alt="Drop a file"> |
 | Translate | Drop a file |
-| <img src="website/images/screens/pill-notes.png" width="400" alt="Notes"> | <img src="website/images/screens/pill-compact.png" width="400" alt="Compact mode"> |
+| <img src="website/images/screens/pill-notes.webp" width="400" alt="Notes"> | <img src="website/images/screens/pill-compact.webp" width="400" alt="Compact mode"> |
 | Notes | Compact mode |
-| <img src="website/images/screens/pill-notification.png" width="400" alt="A notification under the notch"> | <img src="website/images/screens/pill-notifications.png" width="400" alt="Notifications tab"> |
+| <img src="website/images/screens/pill-notification.webp" width="400" alt="A notification under the notch"> | <img src="website/images/screens/pill-notifications.webp" width="400" alt="Notifications tab"> |
 | A notification | Notifications tab |
-| <img src="website/images/screens/pill-settings.png" width="400" alt="Settings in the notch"> | <img src="website/images/screens/pill-tour.png" width="400" alt="The tour"> |
+| <img src="website/images/screens/pill-settings.webp" width="400" alt="Settings in the notch"> | <img src="website/images/screens/pill-tour.webp" width="400" alt="The tour"> |
 | Settings in the notch | The tour |
+| <img src="website/images/screens/pill-displays.webp" width="400" alt="Displays tab"> | <img src="website/images/screens/pill-displays-settings.webp" width="400" alt="Display settings"> |
+| Displays | Display settings |
 
 </details>
 
@@ -68,7 +72,7 @@ Trackpad: swipe sideways on the tab bar to switch tabs, on Now Playing to skip t
 swipe down on the closed notch to open it.
 
 **Tabs**
-- **Home:** choose a template, then what goes in each box: music, weather, battery, notifications, clipboard, shelf and more. Compact mode (Settings → Appearance) shows one short row instead.
+- **Home:** what's playing when something is; otherwise the time, the forecast, your next event and big buttons for what you use most (Keep Awake, Lock, Search, Clipboard, Shelf, a monitor's other input). Compact mode (Settings → Appearance) shows one short row instead.
 - **Weather:** now, hourly and 5 days, from Open-Meteo. Your area is rounded to about 1 km, or type a city.
 - **Search** (⌃⌥K): clipboard history, shelf files and tabs.
 - **Translate** (⌃⌥T translates the selection in any app): on-device with Apple's Translation, between any languages macOS supports.
@@ -78,8 +82,9 @@ swipe down on the closed notch to open it.
 - **System:** CPU, memory and network with a minute of history, free disk space, and the battery of AirPods (left, right, case), Magic Keyboard, Mouse and Trackpad. It measures only while it's on screen.
 - **Notes:** one quick scratchpad that saves as you type, in Application Support.
 - **Mirror** (optional): a camera preview before calls.
+- **Displays** (opt-in, Settings → Displays): brightness and volume of external monitors over DDC/CI (or dimming the picture when the connection has no DDC), their inputs read from the monitor, and one click to hand a monitor to a console or PC and take it back. Disconnect a monitor without unplugging it.
 
-**In the closed notch:** volume, brightness and keyboard light popups (instead of the
+**In the closed notch:** sound bars that move with what's playing, volume, brightness and keyboard light popups (instead of the
 system ones), battery and charging, Bluetooth devices, new screenshots and
 downloads (drag the thumbnail into any app), meeting mode with which app has the camera or
 microphone, and a moon while a Focus is on (opt-in).
@@ -94,6 +99,7 @@ are saved next to the original and land on the shelf.
 |---|---|
 | ⌃⌥T | Translate the selected text, on-device |
 | ⌃⌥K | Search clipboard, shelf and tabs, and run commands; ⌘1–9 switches tabs there |
+| ⌃⌥P | Hand a monitor to its quick switch input and back (once one is chosen in Settings → Displays) |
 
 **Lock screen (experimental):** a Now Playing and battery card under the notch while the Mac
 is locked. Off by default (Settings → General); uses a private macOS feature.
@@ -128,6 +134,7 @@ needs them:
 | Accessibility | Volume/brightness keys, reading the selection for ⌃⌥T, controlling other players |
 | Automation | Reading and controlling Music and Spotify |
 | Camera | Mirror tab |
+| System Audio Recording | Sound bars beside the notch (five levels of what your Mac plays; nothing is recorded) |
 | Desktop & Downloads folders | Screenshot and download peeks |
 | Focus Status | Focus moon (opt-in) |
 | Bluetooth | Headphone connect/disconnect alerts |

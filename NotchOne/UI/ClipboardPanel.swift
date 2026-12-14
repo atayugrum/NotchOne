@@ -133,7 +133,7 @@ private struct ClipboardCard: View {
                         .resizable()
                         .frame(width: 28, height: 28)
                 }
-                Text(urls.count == 1 ? urls[0].lastPathComponent : "\(urls.count) files")
+                Text(urls.count == 1 ? urls[0].lastPathComponent : String(localized: "\(urls.count) files"))
                     .font(.system(size: 11))
                     .lineLimit(3)
             }

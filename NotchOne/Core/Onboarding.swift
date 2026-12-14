@@ -1,15 +1,15 @@
 import Foundation
 
-/// The header item a tour step points at. The rest of the header dims.
+/// The bottom-bar item a tour step points at. The rest of the bar dims.
 enum SpotlightTarget: Equatable, Sendable {
     case tabBar
     case actions
-    case status
 }
 
 /// One page of the first-launch tour (and of the `?` tutorial).
 enum OnboardingStep: String, CaseIterable, Identifiable, Sendable {
     case welcome
+    case newLook
     case tabs
     case drop
     case shortcuts
@@ -28,13 +28,15 @@ enum OnboardingStep: String, CaseIterable, Identifiable, Sendable {
         case .permissions: 2
         // Version 3: things that start off, so nobody has to find them in Settings.
         case .features: 3
+        // Version 4: the Ada design (tab icons, Home's today and quick actions, sound bars).
+        case .newLook: 4
         }
     }
 
     var target: SpotlightTarget? {
         switch self {
-        case .welcome: .status
-        case .tabs: .tabBar
+        case .welcome: nil
+        case .newLook, .tabs: .tabBar
         case .done: .actions
         case .drop, .shortcuts, .permissions, .features: nil
         }
@@ -43,6 +45,7 @@ enum OnboardingStep: String, CaseIterable, Identifiable, Sendable {
     var symbol: String {
         switch self {
         case .welcome: "sparkles"
+        case .newLook: "wand.and.stars"
         case .tabs: "square.grid.2x2"
         case .drop: "tray.and.arrow.down"
         case .shortcuts: "command"
@@ -55,6 +58,7 @@ enum OnboardingStep: String, CaseIterable, Identifiable, Sendable {
     var title: String {
         switch self {
         case .welcome: String(localized: "Welcome to NotchOne")
+        case .newLook: String(localized: "A new look")
         case .tabs: String(localized: "Everything has a tab")
         case .drop: String(localized: "Drop files on the notch")
         case .shortcuts: String(localized: "Keyboard shortcuts")
@@ -67,9 +71,11 @@ enum OnboardingStep: String, CaseIterable, Identifiable, Sendable {
     var message: String {
         switch self {
         case .welcome:
-            String(localized: "Your notch now shows what's playing, the weather, your devices and running jobs. The weather and the battery stay on the right.")
+            String(localized: "Your notch now shows what's playing, your next event, the weather, your devices and running jobs. Open it and Home puts what matters right now up front.")
+        case .newLook:
+            String(localized: "No more boxes: with nothing playing, Home shows today and big buttons for what you use most. The sound bars beside the closed notch move with your music, and Settings → Displays can control your external monitors.")
         case .tabs:
-            String(localized: "Home sums everything up. Reorder or hide tabs in Settings → Layout, or switch to a smaller compact notch.")
+            String(localized: "Each icon at the bottom is a page. Click one, swipe sideways or turn the mouse wheel to move between them. Reorder or hide pages in Settings → Layout.")
         case .drop:
             String(localized: "Drag files onto the notch to keep them on the Shelf, send them with AirDrop, or convert and compress images and PDFs.")
         case .shortcuts:
@@ -79,14 +85,14 @@ enum OnboardingStep: String, CaseIterable, Identifiable, Sendable {
         case .features:
             String(localized: "These start off. You can change them any time in Settings.")
         case .done:
-            String(localized: "Settings are behind the gear, and the tour is in Settings → About if you want to see it again.")
+            String(localized: "Settings are behind the gear at the bottom right, and the tour is in Settings → About if you want to see it again.")
         }
     }
 }
 
 enum OnboardingLogic {
     /// Bump when steps are added; give the new steps this `since`.
-    static let currentVersion = 3
+    static let currentVersion = 4
 
     static func steps(seenVersion: Int) -> [OnboardingStep] {
         OnboardingStep.allCases.filter { $0.since > seenVersion }

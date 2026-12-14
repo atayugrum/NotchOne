@@ -42,7 +42,6 @@ final class DDCPort: @unchecked Sendable {
     /// At most ~8 writes a second per monitor, whatever the input rate.
     static let minimumInterval: TimeInterval = 0.12
 
-    let name: String
     private let channel: DDCChannel
     private let queue: DispatchQueue
     private let lock = NSLock()
@@ -51,7 +50,6 @@ final class DDCPort: @unchecked Sendable {
     private var lastWrite: Date?
 
     init(endpoint: DDCChannel.Endpoint) {
-        name = endpoint.name
         channel = endpoint.channel
         queue = DispatchQueue(label: "com.atayug.notchone.ddc.\(endpoint.serial)", qos: .userInitiated)
     }
@@ -63,6 +61,12 @@ final class DDCPort: @unchecked Sendable {
                 if let value { lock.withLock { coalescer.remember(code.rawValue, value: value.current) } }
                 continuation.resume(returning: value)
             }
+        }
+    }
+
+    func capabilities() async -> String? {
+        await withCheckedContinuation { continuation in
+            queue.async { [self] in continuation.resume(returning: channel.capabilities()) }
         }
     }
 

@@ -58,6 +58,42 @@ final class DDCChannel: @unchecked Sendable {
         return nil
     }
 
+    /// The monitor's capabilities string (MCCS), read 32 bytes at a time; nil if it
+    /// doesn't answer. Slow (a second or two): read once per monitor and keep it.
+    func capabilities() -> String? {
+        var bytes: [UInt8] = []
+        var offset: UInt16 = 0
+        for _ in 0..<Self.maxCapabilityFragments {
+            guard let fragment = capabilityFragment(at: offset) else { break }
+            if fragment.isEmpty { break }
+            bytes += fragment
+            offset += UInt16(fragment.count)
+            if fragment.contains(0) { break }
+        }
+        let text = String(decoding: bytes.prefix { $0 != 0 }, as: UTF8.self)
+        return text.isEmpty ? nil : text
+    }
+
+    private static let maxCapabilityFragments = 48
+
+    private func capabilityFragment(at offset: UInt16) -> [UInt8]? {
+        var request = DDCPacket.capabilitiesRequest(offset: offset)
+        for _ in 0..<3 {
+            usleep(10_000)
+            guard transfer(symbols.write, &request) else { usleep(40_000); continue }
+            usleep(50_000)
+            var reply = [UInt8](repeating: 0, count: DDCPacket.capabilitiesReplyLength)
+            if transfer(symbols.read, &reply), let fragment = DDCPacket.parseCapabilitiesReply(reply, offset: offset) {
+                return fragment
+            }
+            usleep(30_000)
+        }
+        return nil
+    }
+
+    /// False on Macs without IOAVService (Intel): no DDC there, only software dimming.
+    static var isSupported: Bool { symbols != nil }
+
     @discardableResult
     func write(_ code: UInt8, value: UInt16) -> Bool {
         var packet = DDCPacket.setVCP(code, value: value)

@@ -135,7 +135,10 @@ final class NotificationMirror {
 
     private func readBanners() {
         guard let pid = observedPID else { return }
-        let windows: [AXUIElement] = Self.value(AXUIElementCreateApplication(pid), kAXWindowsAttribute) ?? []
+        let app = AXUIElementCreateApplication(pid)
+        // Notification Center hanging mustn't freeze the notch for the default 6 s.
+        AXUIElementSetMessagingTimeout(app, 0.5)
+        let windows: [AXUIElement] = Self.value(app, kAXWindowsAttribute) ?? []
         let banners = windows.flatMap { Self.banners(in: $0, depth: 0) }
         // Opening Notification Center lists old notifications the same way: those are left alone.
         guard banners.count <= NotificationBannerLogic.maxBannersAtOnce else { return }
@@ -156,7 +159,6 @@ final class NotificationMirror {
     private func show(_ element: AXUIElement, hide: Bool) {
         let id: String = Self.value(element, kAXIdentifierAttribute) ?? ""
         guard !seen.contains(id) else { return }
-        if hide { Self.moveOffScreen(element) }
         let children: [AXUIElement] = Self.value(element, kAXChildrenAttribute) ?? []
         let text = { (name: String) -> String? in
             children.first { Self.value($0, kAXIdentifierAttribute) == name }.flatMap { Self.value($0, kAXValueAttribute) }
@@ -165,6 +167,9 @@ final class NotificationMirror {
             id: id, description: Self.value(element, kAXDescriptionAttribute),
             title: text("title"), subtitle: text("subtitle"), body: text("body")
         ) else { return }
+        // Only now that the banner could be read: hiding one first would lose it for good
+        // if a macOS update changed what it's made of.
+        if hide { Self.moveOffScreen(element) }
         seen = (seen + [id]).suffix(50)
         let app = NSWorkspace.shared.runningApplications.first { $0.localizedName == banner.app }
         activity.live.show(banner, appPID: app?.processIdentifier, appBundleID: app?.bundleIdentifier)

@@ -1,62 +1,75 @@
 import SwiftUI
 
-/// Home in the "Ada" style: no boxes, one thing large (what's playing, a live activity,
-/// or the time) and a quiet line of status under it.
+/// Home in the "Ada" style: no boxes. Always today at a glance (the time, the next event)
+/// and big buttons for what you reach for most; what's playing or a live activity takes
+/// the weather's row instead of the whole page, so Home never turns into the player.
 struct IslandHome: View {
     let model: NotchViewModel
 
-    private var activity: ActivityState { model.activity }
-
     var body: some View {
         VStack(alignment: .leading, spacing: Space.m) {
-            hero
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            IslandToday(model: model)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             IslandStatusLine(model: model)
         }
         .padding(.horizontal, Space.xs)
     }
+}
 
-    @ViewBuilder
-    private var hero: some View {
-        if let info = activity.nowPlaying {
-            IslandMusic(activity: activity, info: info) { model.selectTab(.nowPlaying) }
-        } else if let top = activity.live.top {
-            IslandLive(item: top, count: activity.live.items.count)
-        } else {
-            IslandToday(model: model)
-        }
+/// What fills the row between the time and the buttons.
+private enum TodayRow {
+    case music(NowPlayingInfo)
+    case live(LiveActivity, count: Int)
+    case hours(WeatherSnapshot)
+    case none
+
+    @MainActor
+    static func current(_ activity: ActivityState) -> TodayRow {
+        if let info = activity.nowPlaying { return .music(info) }
+        if let top = activity.live.top { return .live(top, count: activity.live.items.count) }
+        if let snapshot = activity.weather.snapshot, !snapshot.hours.isEmpty { return .hours(snapshot) }
+        return .none
+    }
+
+    var showsWeather: Bool {
+        if case .hours = self { true } else { false }
     }
 }
 
-// MARK: - Heroes
+// MARK: - Rows
 
+/// What's playing in one row: the cover, the song, play and next, and a thin bar.
+/// The cover and the song open the player.
 private struct IslandMusic: View {
     let activity: ActivityState
     let info: NowPlayingInfo
     let open: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.m) {
-            HStack(spacing: Space.l) {
-                ArtworkView(image: activity.artwork, size: 64, cornerRadius: 16, glow: activity.accent?.color)
+        VStack(alignment: .leading, spacing: Space.xs + 2) {
+            HStack(spacing: Space.m) {
+                ArtworkView(image: activity.artwork, size: 40, cornerRadius: 10, glow: nil)
                     .opensPlayer(activity)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 1) {
                     Text(info.title)
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(.system(size: 14, weight: .semibold))
                     Text(info.artist.isEmpty ? (AppInfo.name(for: info.appBundleID) ?? "") : info.artist)
-                        .font(.system(size: 13))
+                        .font(.system(size: 12))
                         .foregroundStyle(.secondary)
                 }
                 .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
                 .onTapGesture(perform: open)
-                Spacer(minLength: Space.s)
-                HStack(spacing: 2) {
-                    IconButton(symbol: info.isPlaying ? "pause.fill" : "play.fill", size: 22, frame: 40,
+                HStack(spacing: 0) {
+                    IconButton(symbol: "backward.fill", size: 13, frame: 30, label: "Previous") {
+                        activity.player?.perform(.previous)
+                    }
+                    IconButton(symbol: info.isPlaying ? "pause.fill" : "play.fill", size: 18, frame: 34,
                                label: info.isPlaying ? "Pause" : "Play") {
                         activity.player?.perform(.playPause)
                     }
-                    IconButton(symbol: "forward.fill", size: 16, frame: 36, label: "Next") {
+                    IconButton(symbol: "forward.fill", size: 13, frame: 30, label: "Next") {
                         activity.player?.perform(.next)
                     }
                 }
@@ -97,13 +110,13 @@ private struct IslandLive: View {
     let count: Int
 
     var body: some View {
-        HStack(spacing: Space.l) {
+        HStack(spacing: Space.m) {
             LiveLeading(item: item)
-                .frame(width: 44, height: 44)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.title).font(.system(size: 18, weight: .semibold))
+                .frame(width: 40, height: 40)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(item.title).font(.system(size: 14, weight: .semibold))
                 Text(count > 1 ? String(localized: "+\(count - 1) more") : LiveStyle.subtitle(for: item))
-                    .font(.system(size: 13))
+                    .font(.system(size: 12))
                     .foregroundStyle(.secondary)
             }
             .lineLimit(1)
@@ -111,8 +124,8 @@ private struct IslandLive: View {
     }
 }
 
-/// Nothing playing: today at a glance (the time, the next event, the coming hours) and
-/// big buttons for what you reach for most.
+/// Today at a glance (the time, the next event), one row for what's going on (music, a
+/// live activity, or the coming hours) and big buttons for what you reach for most.
 private struct IslandToday: View {
     let model: NotchViewModel
     @AppStorage(SettingsKey.weatherUnit) private var unit = SettingsDefault.weatherUnit
@@ -134,11 +147,19 @@ private struct IslandToday: View {
                 Spacer(minLength: Space.l)
                 NextEvent(calendar: activity.calendar)
             }
-            if let snapshot = activity.weather.snapshot, !snapshot.hours.isEmpty {
+            switch TodayRow.current(activity) {
+            case .music(let info):
+                IslandMusic(activity: activity, info: info) { model.selectTab(.nowPlaying) }
+            case .live(let item, let count):
+                IslandLive(item: item, count: count)
+            case .hours(let snapshot):
                 HourStrip(snapshot: snapshot, unit: unit)
                     .contentShape(Rectangle())
                     .onTapGesture { model.selectTab(.weather) }
+            case .none:
+                EmptyView()
             }
+            Spacer(minLength: 0)
             QuickActions(model: model)
         }
     }
@@ -240,20 +261,27 @@ private struct QuickActions: View {
             button("magnifyingglass", String(localized: "Search")) {
                 if let openSearch = model.openSearch { openSearch() } else { model.show(.search) }
             }
-            button("doc.on.clipboard", String(localized: "Clipboard")) { model.selectTab(.clipboard) }
-            button("tray.full", String(localized: "Shelf")) { model.selectTab(.shelf) }
+            if model.tabs.contains(.clipboard) {
+                button("doc.on.clipboard", String(localized: "Clipboard")) { model.selectTab(.clipboard) }
+            }
+            if model.tabs.contains(.shelf) {
+                button("tray.full", String(localized: "Shelf")) { model.selectTab(.shelf) }
+            }
         }
     }
 
-    /// "PS5" while the monitor shows the Mac, "Mac" while it shows the console.
+    /// The quick switch: the other input's name while the monitor shows the Mac, "Back to
+    /// Mac" while it's handed over.
     private var consoleAction: (symbol: String, title: String, isOn: Bool)? {
         guard DisplayControl.isEnabled else { return nil }
         let controller = DisplayController.shared
-        guard let display = controller.displays.first(where: { controller.consoleInput(of: $0) != nil }),
-              let console = controller.consoleInput(of: display) else { return nil }
-        return display.isOnConsole
-            ? ("laptopcomputer", String(localized: "Back to Mac"), true)
-            : ("gamecontroller.fill", console.name, false)
+        if let away = controller.displays.first(where: { !$0.isConnected && $0.isOnConsole }) {
+            let mac = controller.inputPorts(of: away).first { $0.code == controller.macInput(of: away) }?.name ?? "Mac"
+            return ("laptopcomputer", String(localized: "Back to \(mac)"), true)
+        }
+        guard let display = controller.displays.first(where: { $0.hasDDC && controller.consoleInput(of: $0) != nil }),
+              let other = controller.consoleInput(of: display) else { return nil }
+        return (InputPortLabel.symbol(for: other.name), other.name, false)
     }
 
     private func button(_ symbol: String, _ title: String, isOn: Bool = false, tint: Color = .white, action: @escaping () -> Void) -> some View {
@@ -297,18 +325,17 @@ private struct QuickActionButton: View {
 
 // MARK: - Status line
 
-/// Weather, battery, Keep Awake and the time in one quiet line, like the Ada mock-up.
+/// Weather (while its row is taken), battery and devices in one quiet line, like the Ada
+/// mock-up. The time is always at the top.
 private struct IslandStatusLine: View {
     let model: NotchViewModel
     @AppStorage(SettingsKey.weatherUnit) private var unit = SettingsDefault.weatherUnit
 
     private var activity: ActivityState { model.activity }
-    /// The clock hero already shows the time and weather.
-    private var heroIsClock: Bool { activity.nowPlaying == nil && activity.live.top == nil }
 
     var body: some View {
         HStack(spacing: Space.l) {
-            if !heroIsClock, let snapshot = activity.weather.badgeSnapshot() {
+            if !TodayRow.current(activity).showsWeather, let snapshot = activity.weather.badgeSnapshot() {
                 item(snapshot.condition.symbol(isDay: snapshot.isDay), multicolor: true) {
                     Text(WeatherLogic.format(snapshot.temperature, unit: unit)) +
                         Text(activity.weather.placeName.map { " \($0)" } ?? "")
@@ -322,17 +349,7 @@ private struct IslandStatusLine: View {
             ForEach(activity.devices.devices.prefix(2)) { device in
                 item(device.symbol) { Text(device.lowest.map { "\(device.name) \($0)%" } ?? device.name) }
             }
-            if activity.keepAwake.isOn, !heroIsClock {
-                item("cup.and.saucer.fill", tint: .green) { Text("Awake") }
-            }
             Spacer(minLength: 0)
-            if !heroIsClock {
-                TimelineView(.everyMinute) { context in
-                    Text(context.date, format: .dateTime.hour().minute())
-                        .font(Typo.number(12, weight: .medium))
-                        .foregroundStyle(.secondary)
-                }
-            }
         }
         .font(.system(size: 12, weight: .medium))
         .foregroundStyle(.secondary)
