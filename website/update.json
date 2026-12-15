@@ -1,9 +1,9 @@
 {
-  "tag_name": "v1.2.1",
+  "tag_name": "v1.2.2",
   "minimum_system_version": "14.0",
   "html_url": "https://notchone.one/",
   "assets": [
-    { "name": "NotchOne-1.2.1.zip", "browser_download_url": "https://notchone.one/downloads/NotchOne-1.2.1.zip" },
-    { "name": "NotchOne-1.2.1.dmg", "browser_download_url": "https://notchone.one/downloads/NotchOne-1.2.1.dmg" }
+    { "name": "NotchOne-1.2.2.zip", "browser_download_url": "https://notchone.one/downloads/NotchOne-1.2.2.zip" },
+    { "name": "NotchOne-1.2.2.dmg", "browser_download_url": "https://notchone.one/downloads/NotchOne-1.2.2.dmg" }
   ]
 }
