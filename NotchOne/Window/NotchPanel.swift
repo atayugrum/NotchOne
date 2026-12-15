@@ -29,6 +29,17 @@ final class NotchPanel: NSPanel {
     /// Called when the panel loses keyboard focus (a click elsewhere).
     var onResignKey: (() -> Void)?
     var onBecomeKey: (() -> Void)?
+    /// Called when the first responder changes (a text field starts or stops editing).
+    var onFirstResponderChange: (() -> Void)?
+
+    /// A text field (or its field editor) is being edited in this panel.
+    var isEditingText: Bool { isKeyWindow && firstResponder is NSText }
+
+    override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
+        let changed = super.makeFirstResponder(responder)
+        onFirstResponderChange?()
+        return changed
+    }
 
     override func becomeKey() {
         super.becomeKey()

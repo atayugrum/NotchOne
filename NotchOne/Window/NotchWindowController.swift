@@ -187,8 +187,17 @@ final class NotchWindowController {
         self.dropCatcher = catcher
         hover.start()
 
-        panel.onResignKey = { [weak model] in model?.isKeyFocused = false }
-        panel.onBecomeKey = { [weak model] in model?.isKeyFocused = true }
+        panel.onResignKey = { [weak model, weak panel] in
+            model?.isKeyFocused = false
+            model?.isTyping = panel?.isEditingText ?? false
+        }
+        panel.onBecomeKey = { [weak model, weak panel] in
+            model?.isKeyFocused = true
+            model?.isTyping = panel?.isEditingText ?? false
+        }
+        panel.onFirstResponderChange = { [weak model, weak panel] in
+            model?.isTyping = panel?.isEditingText ?? false
+        }
 
         let swipes = SwipeController(
             model: model,

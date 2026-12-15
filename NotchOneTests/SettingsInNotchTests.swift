@@ -64,6 +64,21 @@ struct SettingsInNotchTests {
         #expect(!model.isPinnedOpen)
     }
 
+    @Test func focusAloneDoesNotKeepSettingsOpenButTypingDoes() {
+        let model = makeModel()
+        model.openSettings(.general)
+        // The pointer has visited the notch and left: the hold from the menu is over.
+        model.release()
+        // A click on a toggle gives the panel focus: leaving should still close it.
+        model.isKeyFocused = true
+        #expect(!model.isPinnedOpen)
+        // Typing in the city search keeps it open.
+        model.isTyping = true
+        #expect(model.isPinnedOpen)
+        model.isTyping = false
+        #expect(!model.isPinnedOpen)
+    }
+
     @Test func everyPageHasATitleAndARealSymbol() {
         for page in SettingsPage.allCases {
             #expect(!page.title.isEmpty)

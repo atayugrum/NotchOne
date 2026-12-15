@@ -141,8 +141,12 @@ final class NotchViewModel {
     var showsCompact: Bool {
         mode == .compact && !isExpanded && !isDropTargeted && convertURLs.isEmpty && settingsPage == nil && tourStep == nil
     }
-    /// The panel has keyboard focus (typing in a tab).
+    /// The panel has keyboard focus (a click in Settings or a tab you type into).
     var isKeyFocused = false
+    /// A text field in the notch is being edited. Only this keeps the notch open after the
+    /// pointer leaves: a click on a Settings toggle gives the panel focus too, but no reason
+    /// to stay.
+    var isTyping = false
     /// The panel may take keyboard focus: Settings (city search) or a tab you type into.
     var wantsKeyboard: Bool {
         isOpen && (settingsPage != nil || (!showsCompact && selectedTab.takesTyping))
@@ -156,9 +160,9 @@ final class NotchViewModel {
     /// cursor has visited the notch and left again.
     private(set) var isHeld = false
     @ObservationIgnored var heldWasHovered = false
-    /// Kept open regardless of hover while held, typing or in a menu. A menu only keeps an
+    /// Kept open regardless of hover while held, typing in a field or in a menu. A menu only keeps an
     /// open notch open: the menu bar's own menu mustn't open it.
-    var isPinnedOpen: Bool { isHeld || isKeyFocused || (isMenuOpen && isOpen) }
+    var isPinnedOpen: Bool { isHeld || isTyping || (isMenuOpen && isOpen) }
     /// Files being dragged over the notch (empty when there's no drag).
     private(set) var dragURLs: [URL] = []
     var isDropTargeted: Bool { !dragURLs.isEmpty }
