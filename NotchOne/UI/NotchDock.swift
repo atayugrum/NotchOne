@@ -27,11 +27,18 @@ extension NotchTab {
 struct PageDots: View {
     let model: NotchViewModel
     @Namespace private var namespace
+    @AppStorage(SettingsKey.tintMode) private var tintMode = SettingsDefault.tintMode
+    @AppStorage(SettingsKey.tintColor) private var tintColor = SettingsDefault.tintColor
 
     var body: some View {
         HStack(spacing: 2) {
             ForEach(model.barTabs) { tab in
-                PageDot(tab: tab, isSelected: model.selectedTab == tab, namespace: namespace) {
+                PageDot(
+                    tab: tab,
+                    tint: NotchTint.single(mode: tintMode, hex: tintColor)?.color ?? tab.tint,
+                    isSelected: model.selectedTab == tab,
+                    namespace: namespace
+                ) {
                     model.selectTab(tab)
                 }
             }
@@ -42,6 +49,7 @@ struct PageDots: View {
 
 private struct PageDot: View {
     let tab: NotchTab
+    let tint: Color
     let isSelected: Bool
     let namespace: Namespace.ID
     let action: () -> Void
@@ -67,7 +75,7 @@ private struct PageDot: View {
             .background {
                 if isSelected {
                     Capsule()
-                        .fill(tab.tint.opacity(0.7))
+                        .fill(tint.opacity(0.7))
                         .matchedGeometryEffect(id: "page", in: namespace)
                 } else if isHovering {
                     Capsule().fill(.white.opacity(0.14))

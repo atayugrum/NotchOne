@@ -7,7 +7,7 @@ import SwiftUI
 struct GlassPanel<S: Shape>: View {
     let shape: S
     let style: NotchStyle
-    /// 0...1, see `AppearanceLogic.glassDarkness`.
+    /// 0...1, see `AppearanceLogic.glass(strength:)`.
     let strength: Double
     /// Height of the solid band at the top. 0 for none.
     let neckHeight: CGFloat
@@ -26,11 +26,15 @@ struct GlassPanel<S: Shape>: View {
                     shape.fill(.black)
                 } else if reduceTransparency {
                     shape.fill(Palette.solid)
-                    accentWash
+                    accentWash(1)
                 } else {
+                    let look = AppearanceLogic.glass(strength: strength)
                     Color.clear
-                        .notchGlass(darkness: AppearanceLogic.glassDarkness(strength: strength), in: shape)
-                    accentWash
+                        .notchGlass(darkness: look.darkness, in: shape)
+                    // Less glass: a frosted surface over it, so the slider goes from frosted to
+                    // clear rather than from dark to light.
+                    shape.fill(Palette.frost.opacity(look.frost))
+                    accentWash(look.wash)
                 }
                 if style == .glass, neckHeight > 0 {
                     shape.fill(neckGradient(height: proxy.size.height))
@@ -39,18 +43,19 @@ struct GlassPanel<S: Shape>: View {
         }
     }
 
+    /// `amount` scales the wash: 1 as designed, less for more glass.
     @ViewBuilder
-    private var accentWash: some View {
+    private func accentWash(_ amount: Double) -> some View {
         if let accent {
             shape.fill(
                 LinearGradient(
-                    colors: [accent.opacity(0.16), accent.opacity(0.36)],
+                    colors: [accent.opacity(0.16 * amount), accent.opacity(0.36 * amount)],
                     startPoint: .top,
                     endPoint: .bottom
                 )
             )
             // Keeps white text readable on a light album colour.
-            shape.fill(.black.opacity(0.14))
+            shape.fill(.black.opacity(0.14 * amount))
         }
     }
 

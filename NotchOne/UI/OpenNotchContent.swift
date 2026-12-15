@@ -41,7 +41,15 @@ struct OpenNotchContent: View {
                         case .home: IslandHome(model: model)
                         case .nowPlaying: NowPlayingPanel(activity: activity, glow: accent)
                         case .weather: WeatherPanel(weather: activity.weather)
-                        case .shelf: ShelfView(shelf: activity.shelf, isDropTargeted: model.isDropTargeted)
+                        case .shelf: ShelfView(shelf: activity.shelf, isDropTargeted: model.isDropTargeted) {
+                            FilePicker.chooseFiles { [weak model] urls in
+                                activity.shelf.add(urls)
+                                // The notch closed when the pointer went to the dialog: bring the
+                                // shelf back to show what was added.
+                                model?.show(.shelf)
+                                model?.hold()
+                            }
+                        }
                         case .clipboard: ClipboardPanel(clipboard: activity.clipboard, notes: activity.notes, translate: activity.translate, model: model)
                         case .search: SearchPanel(model: model)
                         case .translate: TranslatePanel(store: activity.translate, model: model)

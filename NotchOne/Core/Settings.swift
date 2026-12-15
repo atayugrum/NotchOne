@@ -16,6 +16,8 @@ enum SettingsKey {
     static let notchStyle = "notchStyle"
     static let glassStrength = "glassStrength"
     static let albumTint = "albumTint"
+    static let tintMode = "tintMode"
+    static let tintColor = "tintColor"
     static let notchOutline = "notchOutline"
     static let panelSize = "panelSize"
     static let tabOrder = "tabOrder"
@@ -71,6 +73,8 @@ enum SettingsDefault {
     static let notchStyle = NotchStyle.glass
     static let glassStrength = 0.6
     static let albumTint = true
+    static let tintMode = TintMode.byTab
+    static let tintColor = NotchTint.presets[0]
     static let notchOutline = NotchOutline.notch
     static let panelSize = PanelSize.regular
     static let tabOrder = AppearanceLogic.encode(NotchTab.allCases)

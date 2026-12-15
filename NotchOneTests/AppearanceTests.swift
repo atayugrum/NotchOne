@@ -3,10 +3,35 @@ import Testing
 @testable import NotchOne
 
 struct AppearanceTests {
-    @Test func defaultStrengthGivesAboutFortyPercentTint() {
-        #expect(abs(AppearanceLogic.glassDarkness(strength: 0.6) - 0.42) < 0.001)
-        #expect(AppearanceLogic.glassDarkness(strength: -1) == AppearanceLogic.glassDarkness(strength: 0))
-        #expect(AppearanceLogic.glassDarkness(strength: 2) == AppearanceLogic.glassDarkness(strength: 1))
+    @Test func defaultGlassLooksAsBefore() {
+        // 0.6 is the default: about 40% dark tint and no frost.
+        let look = AppearanceLogic.glass(strength: 0.6)
+        #expect(abs(look.darkness - 0.42) < 0.001)
+        #expect(look.frost == 0)
+        #expect(look.wash == 1)
+    }
+
+    @Test func lessGlassFrostsInsteadOfDarkening() {
+        let least = AppearanceLogic.glass(strength: 0)
+        let some = AppearanceLogic.glass(strength: 0.3)
+        // The slider's low end turns the glass into a frosted surface, not a darker glass.
+        #expect(least.frost >= 0.85)
+        #expect(least.frost > some.frost && some.frost > 0)
+        #expect(least.darkness == AppearanceLogic.glass(strength: 0.6).darkness)
+    }
+
+    @Test func moreGlassIsClearer() {
+        let most = AppearanceLogic.glass(strength: 1)
+        #expect(most.frost == 0)
+        #expect(most.darkness < AppearanceLogic.glass(strength: 0.6).darkness)
+        #expect(most.wash < 1)
+        // Still dark enough for white text.
+        #expect(most.darkness >= 0.19)
+    }
+
+    @Test func glassStrengthIsClamped() {
+        #expect(AppearanceLogic.glass(strength: -1) == AppearanceLogic.glass(strength: 0))
+        #expect(AppearanceLogic.glass(strength: 2) == AppearanceLogic.glass(strength: 1))
     }
 
     @Test func realNotchIsNeverAPill() {

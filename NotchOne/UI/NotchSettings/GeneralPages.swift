@@ -142,6 +142,8 @@ struct AppearancePage: View {
     @AppStorage(SettingsKey.notchStyle) private var style = SettingsDefault.notchStyle
     @AppStorage(SettingsKey.glassStrength) private var glassStrength = SettingsDefault.glassStrength
     @AppStorage(SettingsKey.albumTint) private var albumTint = SettingsDefault.albumTint
+    @AppStorage(SettingsKey.tintMode) private var tintMode = SettingsDefault.tintMode
+    @AppStorage(SettingsKey.tintColor) private var tintColor = SettingsDefault.tintColor
     @AppStorage(SettingsKey.notchOutline) private var outline = SettingsDefault.notchOutline
     @AppStorage(SettingsKey.panelSize) private var panelSize = SettingsDefault.panelSize
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
@@ -170,7 +172,24 @@ struct AppearancePage: View {
                 ChoiceRow(title: "Look", options: NotchStyle.allCases, selection: $style) { $0.title }
                 if style == .glass {
                     RowDivider()
-                    SliderRow(title: "Glass", value: $glassStrength, range: 0...1) { $0 < 0.34 ? String(localized: "Darker") : $0 > 0.66 ? String(localized: "Clearer") : String(localized: "Balanced") }
+                    SliderRow(title: "Glass", value: $glassStrength, range: 0...1) { $0 < 0.34 ? String(localized: "Less glass") : $0 > 0.7 ? String(localized: "More glass") : String(localized: "Balanced") }
+                }
+                RowDivider()
+                ChoiceRow(
+                    title: "Colour",
+                    detail: tintMode == .byTab ? "Each tab has its own colour." : nil,
+                    options: TintMode.allCases,
+                    selection: $tintMode
+                ) { $0.title }
+                if tintMode == .single {
+                    RowDivider()
+                    SettingsRow(title: "Pick a colour") {
+                        ColourSwatches(selection: $tintColor)
+                    }
+                    RowDivider()
+                    HueRow(hex: $tintColor)
+                }
+                if style == .glass {
                     RowDivider()
                     ToggleRow(title: "Tint with the album colour", isOn: $albumTint)
                 }

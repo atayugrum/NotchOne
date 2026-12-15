@@ -45,12 +45,35 @@ enum PanelSize: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
+/// The open notch's glass at one point of the Glass slider.
+struct GlassLook: Equatable, Sendable {
+    /// Opacity of the black tint over the glass.
+    var darkness: Double
+    /// Opacity of the frosted surface over the glass: 0 is plain glass.
+    var frost: Double
+    /// How strongly the tab or album colour is washed over the glass: 1 as always, less
+    /// for more glass, so what's behind shows through.
+    var wash: Double = 1
+}
+
 /// Pure rules behind the appearance settings, kept out of views so they can be tested.
 enum AppearanceLogic {
-    /// Opacity of the dark tint over the glass. Strength 0 is nearly solid, 1 is the clearest
-    /// that still keeps white text readable; the default (0.6) gives about 40%.
-    static func glassDarkness(strength: Double) -> Double {
-        0.75 - 0.55 * min(1, max(0, strength))
+    /// How much glass the open notch is (Settings → Appearance → Glass): 0 is a frosted,
+    /// almost solid surface, 1 the clearest glass that still keeps white text readable.
+    /// The default (0.6) looks as it always has: plain glass with about 40% dark tint.
+    static func glass(strength: Double) -> GlassLook {
+        let s = min(1, max(0, strength))
+        let pivot = 0.6
+        let base = 0.42
+        if s <= pivot {
+            // Less glass: a frosted layer comes in over the glass; the tint stays put.
+            let frost = 0.9 * pow((pivot - s) / pivot, 0.8)
+            return GlassLook(darkness: base, frost: frost)
+        }
+        // More glass: the tint lightens so more of what's behind shows through. (Liquid
+        // Glass's clear variant looked darker over a bright desktop, so it isn't used.)
+        let t = (s - pivot) / (1 - pivot)
+        return GlassLook(darkness: base - 0.22 * t, frost: 0, wash: 1 - 0.6 * t)
     }
 
     /// Real notches can't be drawn as a pill: the camera cutout would show.

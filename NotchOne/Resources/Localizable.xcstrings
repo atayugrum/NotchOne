@@ -392,12 +392,42 @@
         }
       }
     },
+    "Add files to the Shelf": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rafa dosya ekle"
+          }
+        }
+      }
+    },
     "Add to Notes": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Notlara ekle"
+          }
+        }
+      }
+    },
+    "Add to Shelf": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rafa ekle"
+          }
+        }
+      }
+    },
+    "Add…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekle…"
           }
         }
       }
@@ -708,6 +738,16 @@
         }
       }
     },
+    "Choose files or folders to keep on the Shelf.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rafta tutmak istediğiniz dosyaları veya klasörleri seçin."
+          }
+        }
+      }
+    },
     "Choose them on Home itself.": {
       "localizations": {
         "tr": {
@@ -784,6 +824,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kapalı notch"
+          }
+        }
+      }
+    },
+    "Colour": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renk"
           }
         }
       }
@@ -1068,16 +1118,6 @@
         }
       }
     },
-    "Clearer": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Şeffaf"
-          }
-        }
-      }
-    },
     "Click to copy": {
       "localizations": {
         "tr": {
@@ -1348,12 +1388,12 @@
         }
       }
     },
-    "Darker": {
+    "Custom": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Koyu"
+            "value": "Özel"
           }
         }
       }
@@ -1544,6 +1584,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Alttaki her simge bir sayfa. Aralarında geçmek için birine tıkla, yana kaydır ya da fare tekerleğini çevir. Sayfaları Ayarlar → Düzen'den sırala ya da gizle."
+          }
+        }
+      }
+    },
+    "Each tab has its own colour.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her sekmenin kendi rengi var."
           }
         }
       }
@@ -1944,6 +1994,16 @@
         }
       }
     },
+    "Hue": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renk tonu"
+          }
+        }
+      }
+    },
     "Image": {
       "localizations": {
         "tr": {
@@ -2227,6 +2287,16 @@
         }
       }
     },
+    "Less glass": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az cam"
+          }
+        }
+      }
+    },
     "Link": {
       "localizations": {
         "tr": {
@@ -2483,6 +2553,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Monitörler"
+          }
+        }
+      }
+    },
+    "More glass": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çok cam"
           }
         }
       }
@@ -3010,6 +3090,16 @@
         }
       }
     },
+    "One colour": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tek renk"
+          }
+        }
+      }
+    },
     "Only for the Mirror tab; nothing is recorded": {
       "localizations": {
         "tr": {
@@ -3190,6 +3280,16 @@
         }
       }
     },
+    "or click to choose them": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ya da seçmek için tıklayın"
+          }
+        }
+      }
+    },
     "PDFs merged": {
       "localizations": {
         "tr": {
@@ -3250,6 +3350,16 @@
         }
       }
     },
+    "Per tab": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sekmeye göre"
+          }
+        }
+      }
+    },
     "Permissions": {
       "localizations": {
         "tr": {
@@ -3266,6 +3376,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fotoğraf, küçük dosya"
+          }
+        }
+      }
+    },
+    "Pick a colour": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renk seçin"
           }
         }
       }

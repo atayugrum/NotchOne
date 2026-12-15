@@ -256,3 +256,93 @@ extension LocalizedStringKey {
         "\(text)"
     }
 }
+
+/// The preset colours as dots; the chosen one has a ring.
+struct ColourSwatches: View {
+    @Binding var selection: String
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(NotchTint.presets, id: \.self) { hex in
+                let isOn = hex.caseInsensitiveCompare(selection) == .orderedSame
+                Button {
+                    selection = hex
+                } label: {
+                    Circle()
+                        .fill(NotchTint.parse(hex)?.color ?? .gray)
+                        .frame(width: 18, height: 18)
+                        .padding(3)
+                        .overlay(Circle().strokeBorder(.white.opacity(isOn ? 0.9 : 0), lineWidth: 2))
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(hex)
+                .accessibilityAddTraits(isOn ? .isSelected : [])
+            }
+        }
+    }
+}
+
+/// Any colour: a hue slider over a rainbow, with the colour it makes beside it.
+struct HueRow: View {
+    @Binding var hex: String
+
+    private var hue: Binding<Double> {
+        Binding(
+            get: { NotchTint.parse(hex).map(NotchTint.hue(of:)) ?? 0 },
+            set: { hex = NotchTint.hex(NotchTint.colour(hue: $0)) }
+        )
+    }
+
+    var body: some View {
+        SettingsRow(title: "Custom") {
+            HStack(spacing: Space.s) {
+                HueSlider(hue: hue)
+                Circle()
+                    .fill(NotchTint.parse(hex)?.color ?? .gray)
+                    .frame(width: 18, height: 18)
+                    .frame(minWidth: 50, alignment: .trailing)
+            }
+        }
+    }
+}
+
+/// A rainbow track with a knob. The system slider fills its left side with the accent
+/// colour, which hid the rainbow.
+private struct HueSlider: View {
+    @Binding var hue: Double
+    private let knob: CGFloat = 14
+
+    var body: some View {
+        GeometryReader { proxy in
+            let travel = max(1, proxy.size.width - knob)
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(LinearGradient(
+                        colors: stride(from: 0.0, through: 1.0, by: 1.0 / 12).map { NotchTint.colour(hue: $0).color },
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    ))
+                    .frame(height: 6)
+                Circle()
+                    .fill(.white)
+                    .frame(width: knob, height: knob)
+                    .shadow(color: .black.opacity(0.35), radius: 1.5, y: 0.5)
+                    .offset(x: hue * travel)
+            }
+            .frame(maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 0).onChanged { drag in
+                hue = min(1, max(0, (drag.location.x - knob / 2) / travel))
+            })
+        }
+        .frame(width: 160, height: 18)
+        .accessibilityElement()
+        .accessibilityLabel("Hue")
+        .accessibilityValue("\(Int((hue * 360).rounded()))°")
+        .accessibilityAdjustableAction { direction in
+            let step = direction == .increment ? 1.0 / 36 : -1.0 / 36
+            hue = min(1, max(0, hue + step))
+        }
+    }
+}

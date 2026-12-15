@@ -6,6 +6,8 @@ struct NotchRootView: View {
     @AppStorage(SettingsKey.notchStyle) private var style = SettingsDefault.notchStyle
     @AppStorage(SettingsKey.glassStrength) private var glassStrength = SettingsDefault.glassStrength
     @AppStorage(SettingsKey.albumTint) private var albumTint = SettingsDefault.albumTint
+    @AppStorage(SettingsKey.tintMode) private var tintMode = SettingsDefault.tintMode
+    @AppStorage(SettingsKey.tintColor) private var tintColor = SettingsDefault.tintColor
 
     private enum NotchRadius {
         static let closedTop: CGFloat = 6
@@ -91,14 +93,18 @@ struct NotchRootView: View {
     }
 
     /// The open tab's colour (the album's on Now Playing) washed over the glass, so each
-    /// tab has its own feel; Settings and compact keep the album colour or graphite.
-    /// Glass style only.
+    /// tab has its own feel, or the one colour chosen in Settings for every tab. Settings
+    /// and compact keep the album colour, the chosen colour or graphite. Glass style only.
     private var accent: Color? {
         guard style == .glass else { return nil }
         let album = albumTint && model.activity.nowPlaying != nil ? model.activity.accent?.color : nil
+        let chosen = NotchTint.single(mode: tintMode, hex: tintColor)?.color
         if model.isOpen, model.settingsPage == nil, !model.showsCompact, model.tourStep == nil {
-            return model.selectedTab == .nowPlaying ? album ?? NotchTab.nowPlaying.tint : model.selectedTab.tint
+            let tab = model.selectedTab
+            let own = chosen ?? tab.tint
+            return tab == .nowPlaying ? album ?? own : own
         }
+        if let chosen { return album ?? chosen }
         guard albumTint else { return nil }
         return album ?? AccentColor.graphite.color
     }

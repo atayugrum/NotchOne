@@ -4,21 +4,34 @@ import UniformTypeIdentifiers
 struct ShelfView: View {
     let shelf: ShelfStore
     let isDropTargeted: Bool
+    /// Opens the Open dialog, for adding files without dragging them.
+    let addFiles: () -> Void
 
     var body: some View {
         if shelf.items.isEmpty && shelf.pending.isEmpty {
-            RoundedRectangle(cornerRadius: Radius.m, style: .continuous)
-                .strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
-                .foregroundStyle(isDropTargeted ? .white : .white.opacity(0.3))
-                .glassCard(highlighted: isDropTargeted)
-                .overlay {
-                    HStack(spacing: Space.s + 2) {
-                        CardGlyph(symbol: "tray.and.arrow.down", tint: .teal, isActive: isDropTargeted)
-                        Text("Drop files here to keep them handy")
-                            .font(Typo.title)
-                            .foregroundStyle(isDropTargeted ? .primary : .secondary)
+            // The whole empty shelf is a button: click it to choose files instead of dragging.
+            Button(action: addFiles) {
+                RoundedRectangle(cornerRadius: Radius.m, style: .continuous)
+                    .strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+                    .foregroundStyle(isDropTargeted ? .white : .white.opacity(0.3))
+                    .glassCard(highlighted: isDropTargeted)
+                    .overlay {
+                        HStack(spacing: Space.s + 2) {
+                            CardGlyph(symbol: "tray.and.arrow.down", tint: .teal, isActive: isDropTargeted)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Drop files here to keep them handy")
+                                    .font(Typo.title)
+                                    .foregroundStyle(isDropTargeted ? .primary : .secondary)
+                                Text("or click to choose them")
+                                    .font(Typo.micro)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
                     }
-                }
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Add files to the Shelf")
         } else {
             HStack(alignment: .top, spacing: 10) {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -35,6 +48,7 @@ struct ShelfView: View {
                     .animation(Motion.tab, value: shelf.pending)
                 }
                 VStack(alignment: .trailing, spacing: 6) {
+                    PillButton(title: "Add…", symbol: "plus", action: addFiles)
                     PillButton(title: "AirDrop", symbol: "airplayaudio", isEnabled: shelf.canAirDrop) { shelf.airDropAll() }
                     PillButton(title: "Clear", symbol: "trash") { shelf.clear() }
                 }

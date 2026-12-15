@@ -16,6 +16,10 @@ struct LocalizationTests {
         #expect(tr.localizedString(forKey: "weather.clear", value: nil, table: nil) == "Açık")
         #expect(tr.localizedString(forKey: "weather.now", value: nil, table: nil) == "Şimdi")
         #expect(tr.localizedString(forKey: "weather.today", value: nil, table: nil) == "Bugün")
+        // Colour, glass and Shelf settings added in 1.2.2.
+        #expect(tr.localizedString(forKey: "One colour", value: nil, table: nil) == "Tek renk")
+        #expect(tr.localizedString(forKey: "More glass", value: nil, table: nil) == "Çok cam")
+        #expect(tr.localizedString(forKey: "Add to Shelf", value: nil, table: nil) == "Rafa ekle")
     }
 
     @Test func permissionPromptsAreTranslated() throws {

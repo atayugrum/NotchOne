@@ -50,6 +50,8 @@ enum Motion {
 enum Palette {
     /// Solid surface used for Classic and for Reduce Transparency.
     static let solid = Color(white: 0.07)
+    /// The frosted surface laid over the glass when the Glass slider asks for less glass.
+    static let frost = Color(white: 0.13)
     static let control = Color.white.opacity(0.1)
     static let track = Color.white.opacity(0.18)
 }
