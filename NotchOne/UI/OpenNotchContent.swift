@@ -60,7 +60,10 @@ struct OpenNotchContent: View {
                     ))
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            // minHeight 0: a tab taller than its room is cut off above the bottom bar. Without
+            // it the frame grows to the tab, and the whole page slides down off the notch.
+            .frame(minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
             // A tab taller than its room stops above the bottom bar instead of running into it
             // (a little slack keeps artwork glows whole).
             .clipShape(Rectangle().inset(by: -6))

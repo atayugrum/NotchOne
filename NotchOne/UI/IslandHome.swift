@@ -7,7 +7,9 @@ struct IslandHome: View {
     let model: NotchViewModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.m) {
+        // Measured to fit the smallest size (Compact) with a song playing: every gap
+        // counts, since a taller Home pushes the page dots off the bottom.
+        VStack(alignment: .leading, spacing: Space.s) {
             IslandToday(model: model)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             IslandStatusLine(model: model)
@@ -46,7 +48,7 @@ private struct IslandMusic: View {
     let open: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.xs + 2) {
+        VStack(alignment: .leading, spacing: Space.xs) {
             HStack(spacing: Space.m) {
                 ArtworkView(image: activity.artwork, size: 40, cornerRadius: 10, glow: nil)
                     .opensPlayer(activity)
@@ -133,34 +135,45 @@ private struct IslandToday: View {
     private var activity: ActivityState { model.activity }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.m) {
-            HStack(alignment: .top) {
-                TimelineView(.everyMinute) { context in
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(context.date, format: .dateTime.hour().minute())
-                            .font(.system(size: 34, weight: .semibold, design: .rounded).monospacedDigit())
-                        Text(context.date, format: .dateTime.weekday(.wide).day().month(.wide))
-                            .font(.system(size: 12))
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                Spacer(minLength: Space.l)
-                NextEvent(calendar: activity.calendar)
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: Space.s) {
+                header
+                row
             }
-            switch TodayRow.current(activity) {
-            case .music(let info):
-                IslandMusic(activity: activity, info: info) { model.selectTab(.nowPlaying) }
-            case .live(let item, let count):
-                IslandLive(item: item, count: count)
-            case .hours(let snapshot):
-                HourStrip(snapshot: snapshot, unit: unit)
-                    .contentShape(Rectangle())
-                    .onTapGesture { model.selectTab(.weather) }
-            case .none:
-                EmptyView()
-            }
-            Spacer(minLength: 0)
+            // The buttons sit at the bottom; the spare room goes above them.
+            Spacer(minLength: Space.s)
             QuickActions(model: model)
+        }
+    }
+
+    private var header: some View {
+        HStack(alignment: .top) {
+            TimelineView(.everyMinute) { context in
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(context.date, format: .dateTime.hour().minute())
+                        .font(.system(size: 34, weight: .semibold, design: .rounded).monospacedDigit())
+                    Text(context.date, format: .dateTime.weekday(.wide).day().month(.wide))
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Spacer(minLength: Space.l)
+            NextEvent(calendar: activity.calendar)
+        }
+    }
+
+    @ViewBuilder private var row: some View {
+        switch TodayRow.current(activity) {
+        case .music(let info):
+            IslandMusic(activity: activity, info: info) { model.selectTab(.nowPlaying) }
+        case .live(let item, let count):
+            IslandLive(item: item, count: count)
+        case .hours(let snapshot):
+            HourStrip(snapshot: snapshot, unit: unit)
+                .contentShape(Rectangle())
+                .onTapGesture { model.selectTab(.weather) }
+        case .none:
+            EmptyView()
         }
     }
 }
