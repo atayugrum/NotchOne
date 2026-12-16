@@ -375,3 +375,30 @@ a.fb-link:hover { box-shadow: 0 0 0 1px rgb(255 190 110 / .5) inset; }
 .fb-link > div { flex: 1; min-width: 0; font-size: 14px; color: var(--muted); }
 .fb-link a { color: var(--muted); overflow-wrap: anywhere; }
 .fb-copy { flex: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--fg); background: rgb(255 255 255 / .1); border: 0; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+
+/* Pasha */
+.pasha { position: relative; max-width: 1120px; margin: 0 auto; padding: 110px 16px 20px; text-align: center; }
+.pasha .pill-tag { margin: 0 auto 18px; }
+.pasha .big { margin-bottom: 18px; }
+.pasha-lead { max-width: 640px; margin: 0 auto 34px; font-size: 18px; color: rgb(255 244 228 / .9); }
+.pasha-garden { margin: 0 auto 30px; max-width: 900px; }
+.pasha-garden img { display: block; width: 100%; height: auto; filter: drop-shadow(0 24px 48px rgb(0 0 0 / .45)); }
+.pasha-garden figcaption { margin-top: 10px; color: var(--muted); font-size: 14px; }
+.pasha-bento { text-align: left; }
+.pasha-bento .art img { width: auto; max-width: 92%; object-fit: contain; }
+.art-pasha-help { gap: 14px; }
+.art-pasha-help .bubble { position: relative; padding: 8px 14px; border-radius: 14px; background: #fff; color: #1b120c; font-size: 14px; font-weight: 600; animation: bob 3s ease-in-out infinite; }
+.art-pasha-help .bubble::after { content: ""; position: absolute; left: -7px; top: 50%; translate: 0 -50%; border: 7px solid transparent; border-right-color: #fff; border-left: 0; }
+.art-pasha-pet span { font-size: 30px; color: #ff6680; animation: pasha-heart 2.4s ease-out infinite; }
+.art-pasha-pet span:nth-child(2) { font-size: 40px; animation-delay: .25s; }
+.art-pasha-pet span:nth-child(3) { animation-delay: .5s; }
+@keyframes pasha-heart { 0% { opacity: 0; transform: translateY(24px) scale(.5); } 30% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-26px) scale(1.05); } }
+/* He walks across the top of his section. */
+.pasha-walk { position: absolute; inset: 40px 0 auto; height: 72px; overflow: hidden; pointer-events: none; }
+.pasha-walk i { position: absolute; bottom: 0; left: -80px; width: 72px; height: 72px; background: url(images/pasha/walk.webp) 0 0 / 400% 100% no-repeat; animation: pasha-steps .5s steps(4) infinite, pasha-cross 16s linear infinite; }
+@keyframes pasha-steps { to { background-position: 133.333% 0; } }
+@keyframes pasha-cross { from { left: -80px; } to { left: calc(100% + 10px); } }
+@media (prefers-reduced-motion: reduce) {
+  .pasha-walk i { animation: none; left: 12%; }
+  .art-pasha-pet span, .art-pasha-help .bubble { animation: none; }
+}

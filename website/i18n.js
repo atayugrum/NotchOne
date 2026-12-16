@@ -26,6 +26,16 @@
       "ch.compact.name": "Compact", "ch.compact.title": "Just one row", "ch.compact.text": "Compact mode keeps the notch small when you want less on screen.",
       "ch.settings.name": "Settings", "ch.settings.title": "Settings, right there", "ch.settings.text": "Everything is set up inside the notch, so you never leave what you're doing.",
       "ch.tour.name": "Tour", "ch.tour.title": "A short tour to start", "ch.tour.text": "The first launch shows you around, and each permission waits for your click.",
+      "nav.pasha": "Pasha", "pasha.tag": "New in 1.3", "pasha.title": "Meet Pasha.",
+      "pasha.lead": "A golden retriever who lives in your notch. He floats down on a balloon to wander your screen, naps when you step away, and tells you when a meeting's about to start. Optional, and as quiet as you like.",
+      "pasha.gardenSrc": "images/pasha/garden-en.webp", "pasha.gardenAlt": "Pasha's garden in the open notch: his house, toy box, bed and bowls",
+      "pasha.gardenCaption": "His own tab: a garden with his house, bed, bowls and toy box. Day, night, rain and snow follow your weather.",
+      "pasha.home": "In the notch or on your screen", "pasha.homeText": "He sits beside the notch or roams the bottom of your screen, and floats between the two on a balloon. Now and then he pops in for a nap by himself.",
+      "pasha.play": "Throw him a toy", "pasha.playText": "A ball, a frisbee, his rubber duck: wherever it lands, he runs after it and brings it back.",
+      "pasha.help": "Helpful, not needy", "pasha.helpBubble": "Your meeting starts soon", "pasha.helpText": "He carries new screenshots and downloads to the Shelf, reminds you of meetings, suggests a break after an hour, and only asks for food or a game now and then.",
+      "pasha.weather": "Dressed for the weather", "pasha.weatherText": "A raincoat in the rain, a beanie in the cold, sunglasses in the sun.",
+      "pasha.tricks": "Tricks", "pasha.tricksText": "Shake paw, roll over, spin, beg, lie down, speak.",
+      "pasha.pet": "Pick him up, pet him", "pasha.petText": "Drag him anywhere and let go, rub the pointer over him to pet him, or drop files on him for the Shelf. Turn him on in Settings → Appearance.",
       "more.title": "And it doesn't stop there.", "more.search": "Search", "more.searchText": "Looks through your clipboard, shelf and tabs.", "search.demo": "invoice.pdf",
       "more.noteBubble": "New message", "more.note": "Notifications", "more.noteText": "Every notification shows in the notch, and you can read it later in its own tab.",
       "more.battery": "Device batteries", "more.batteryText": "AirPods, keyboard and mouse, and a warning when one runs low.",
@@ -62,6 +72,16 @@
       "ch.compact.name": "Kompakt", "ch.compact.title": "Tek satır yeter", "ch.compact.text": "Ekranda daha az şey istediğinde kompakt mod notch'u küçük tutar.",
       "ch.settings.name": "Ayarlar", "ch.settings.title": "Ayarlar da burada", "ch.settings.text": "Her şey notch'un içinden ayarlanır, yaptığın işi bırakmana gerek kalmaz.",
       "ch.tour.name": "Tur", "ch.tour.title": "Başlangıçta kısa bir tur", "ch.tour.text": "İlk açılışta her şeyi gösterir, her izin de senin tıklamanı bekler.",
+      "nav.pasha": "Pasha", "pasha.tag": "1.3 ile yeni", "pasha.title": "Pasha'yla tanışın.",
+      "pasha.lead": "Notch'unda yaşayan bir golden retriever. Ekranında gezmek için balonla süzülüp iner, sen uzaklaşınca uyuklar, toplantın başlamak üzereyken haber verir. İsteğe bağlı ve istediğin kadar sessiz.",
+      "pasha.gardenSrc": "images/pasha/garden-tr.webp", "pasha.gardenAlt": "Açık notch'ta Pasha'nın bahçesi: kulübesi, oyuncak kutusu, yatağı ve kapları",
+      "pasha.gardenCaption": "Kendi sekmesi: kulübesi, yatağı, kapları ve oyuncak kutusuyla bir bahçe. Gündüz, gece, yağmur ve kar senin havana göre.",
+      "pasha.home": "Notch'ta ya da ekranında", "pasha.homeText": "Notch'un yanında oturur ya da ekranının altında gezer; ikisi arasında balonla süzülür. Ara sıra kendi kendine notch'a girip şekerleme yapar.",
+      "pasha.play": "Ona oyuncak at", "pasha.playText": "Top, frizbi, lastik ördeği: nereye düşerse düşsün koşup geri getirir.",
+      "pasha.help": "Yardımsever, yapışkan değil", "pasha.helpBubble": "Toplantın başlamak üzere", "pasha.helpText": "Yeni ekran görüntülerini ve indirmeleri Rafa taşır, toplantıları hatırlatır, bir saatin sonunda mola önerir; mama ya da oyun ancak ara sıra ister.",
+      "pasha.weather": "Havaya göre giyinir", "pasha.weatherText": "Yağmurda yağmurluk, soğukta bere, güneşte gözlük.",
+      "pasha.tricks": "Numaralar", "pasha.tricksText": "Pati ver, yuvarlan, dön, yalvar, yat, havla.",
+      "pasha.pet": "Kucağına al, sev", "pasha.petText": "İstediğin yere sürükleyip bırak, üstünde fareyi gezdirerek sev ya da Rafa koyması için üstüne dosya bırak. Ayarlar → Görünüm'den aç.",
       "more.title": "Bununla da bitmiyor.", "more.search": "Arama", "more.searchText": "Panonda, rafında ve sekmelerinde arar.", "search.demo": "fatura.pdf",
       "more.noteBubble": "Yeni mesaj", "more.note": "Bildirimler", "more.noteText": "Her bildirim notch'ta görünür, sonra kendi sekmesinden okuyabilirsin.",
       "more.battery": "Cihaz pilleri", "more.batteryText": "AirPods, klavye ve fare; pil azaldığında da uyarı.",
@@ -95,6 +115,8 @@
     });
     document.querySelectorAll("[data-i18n-href]").forEach((node) => node.setAttribute("href", text(node.dataset.i18nHref)));
     document.querySelectorAll("[data-i18n-label]").forEach((node) => node.setAttribute("aria-label", text(node.dataset.i18nLabel)));
+    document.querySelectorAll("[data-i18n-src]").forEach((node) => node.setAttribute("src", text(node.dataset.i18nSrc)));
+    document.querySelectorAll("[data-i18n-alt]").forEach((node) => node.setAttribute("alt", text(node.dataset.i18nAlt)));
     document.querySelectorAll("[data-lang]").forEach((button) => button.setAttribute("aria-pressed", button.dataset.lang === current));
     document.querySelectorAll(".lang").forEach((group) => group.classList.toggle("is-tr", current === "tr"));
   }
