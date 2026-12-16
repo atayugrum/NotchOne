@@ -167,7 +167,9 @@ private struct TourFeatures: View {
                     let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
                     _ = AXIsProcessTrustedWithOptions(options)
                 }
-            row("moon", "Show when a Focus is on", isOn: $focus)
+            if FocusMonitor.isAvailable {
+                row("moon", "Show when a Focus is on", isOn: $focus)
+            }
             row("lock.rectangle", "Music and battery on the lock screen", isOn: $lockScreen)
             row("eye.slash", "Hide from screen sharing", isOn: $hideFromCapture)
         }

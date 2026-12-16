@@ -68,7 +68,16 @@ final class ServiceCoordinator {
         bluetooth = nil
     }
 
+    /// Starting a service can write a setting (Pasha notes the day you met), and that write
+    /// calls back here at once. Applying again inside `toggle(&…)` would touch the property
+    /// being set and trap, so a nested call only asks for one more pass.
+    private let settingsRunner = ReentrySafeRunner()
+
     private func applySettings() {
+        settingsRunner.run { applySettingsOnce() }
+    }
+
+    private func applySettingsOnce() {
         toggle(
             &nowPlaying,
             enabled: Self.isOn(SettingsKey.nowPlayingEnabled, SettingsDefault.nowPlayingEnabled),
@@ -145,7 +154,7 @@ final class ServiceCoordinator {
         )
         toggle(
             &focus,
-            enabled: Self.isOn(SettingsKey.focusIndicatorEnabled, SettingsDefault.focusIndicatorEnabled),
+            enabled: FocusMonitor.isAvailable && Self.isOn(SettingsKey.focusIndicatorEnabled, SettingsDefault.focusIndicatorEnabled),
             make: { FocusMonitor(activity: $0) },
             start: { $0.start() },
             stop: { $0.stop() }

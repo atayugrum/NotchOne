@@ -42,16 +42,20 @@ struct IntegrationsPage: View {
                 }
             }
             SettingsGroup(
-                title: "Calls and Focus",
-                footer: "Meeting mode needs no camera or microphone permission. The Focus moon asks for Focus Status access when turned on."
+                title: FocusMonitor.isAvailable ? LocalizedStringKey("Calls and Focus") : LocalizedStringKey("Calls"),
+                footer: FocusMonitor.isAvailable
+                    ? LocalizedStringKey("Meeting mode needs no camera or microphone permission. The Focus moon asks for Focus Status access when turned on.")
+                    : LocalizedStringKey("Meeting mode needs no camera or microphone permission.")
             ) {
                 ToggleRow(
                     title: "Meeting mode",
                     detail: "Shows when the camera or microphone is in use, with a mute for every app",
                     isOn: $meetingModeEnabled
                 )
-                RowDivider()
-                ToggleRow(title: "Show when a Focus is on", isOn: $focusIndicatorEnabled)
+                if FocusMonitor.isAvailable {
+                    RowDivider()
+                    ToggleRow(title: "Show when a Focus is on", isOn: $focusIndicatorEnabled)
+                }
             }
             SettingsGroup(title: "System") {
                 ToggleRow(

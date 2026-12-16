@@ -968,6 +968,16 @@
         }
       }
     },
+    "Calls": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aramalar"
+          }
+        }
+      }
+    },
     "Calls and Focus": {
       "localizations": {
         "tr": {
@@ -2413,6 +2423,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Toplantı modu"
+          }
+        }
+      }
+    },
+    "Meeting mode needs no camera or microphone permission.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toplantı modu kamera veya mikrofon izni gerektirmez."
           }
         }
       }

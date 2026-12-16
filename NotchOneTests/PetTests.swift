@@ -446,3 +446,31 @@ struct PashaVisitTests {
         #expect(!PetLogic.isVisiting(until: 0, now: now))
     }
 }
+
+@MainActor
+@Suite struct ReentrySafeRunnerTests {
+    /// Turning Pasha on writes a setting while settings are being applied; the write calls
+    /// back at once. The nested call must wait for the current pass, not run inside it.
+    @Test func nestedRequestRunsAfterNotInside() {
+        let runner = ReentrySafeRunner()
+        var depth = 0, deepest = 0, passes = 0
+        func apply() {
+            runner.run {
+                depth += 1; deepest = max(deepest, depth); passes += 1
+                if passes == 1 { apply() }   // the settings write calling back
+                depth -= 1
+            }
+        }
+        apply()
+        #expect(deepest == 1)
+        #expect(passes == 2)
+    }
+
+    @Test func plainCallRunsOnce() {
+        let runner = ReentrySafeRunner()
+        var passes = 0
+        runner.run { passes += 1 }
+        runner.run { passes += 1 }
+        #expect(passes == 2)
+    }
+}
