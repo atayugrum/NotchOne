@@ -316,7 +316,8 @@ final class RoamingPet {
             let url = URL(fileURLWithPath: UserDefaults.standard.string(forKey: "debugPetFile") ?? "/tmp/sample.png")
             request = .fetchFile(url, NSImage(contentsOf: url))
         case "speak":
-            request = .speak(String(localized: "Your meeting starts soon: \("Design review")"))
+            let title = Bundle.main.preferredLocalizations.first == "tr" ? "Tasarım toplantısı" : "Design review"
+            request = .speak(String(localized: "Your meeting starts soon: \(title)"))
         case "grabfetch":
             // Picked up halfway through fetching the ball, carried up, let go.
             request = .fetch(.ball)

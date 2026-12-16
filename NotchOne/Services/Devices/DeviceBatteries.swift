@@ -199,7 +199,13 @@ final class DeviceBatteryStore {
     static let minimumInterval: TimeInterval = 60
 
     #if DEBUG
-    func debugSet(_ devices: [DeviceBattery]) { self.devices = devices }
+    func debugSet(_ devices: [DeviceBattery]) {
+        self.devices = devices
+        debugFixed = true
+    }
+
+    /// Screenshots: set by `debugSet`, so the real scan doesn't replace the sample devices.
+    private var debugFixed = false
     #endif
 
     func refreshIfNeeded(now: Date = Date()) {
@@ -220,7 +226,7 @@ final class DeviceBatteryStore {
             }.value
             guard let self else { return }
             self.task = nil
-            if devices != self.devices { self.devices = devices }
+            if !debugFixed, devices != self.devices { self.devices = devices }
             let result = DeviceBatteryLogic.lowWarnings(devices, warned: self.warned)
             self.warned = result.warned
             result.warn.forEach { self.onLow?($0) }

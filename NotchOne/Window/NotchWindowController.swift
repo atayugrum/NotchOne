@@ -258,7 +258,12 @@ final class NotchWindowController {
         if UserDefaults.standard.bool(forKey: "debugNotifications") {
             Task { @MainActor [weak self] in
                 try? await Task.sleep(for: .seconds(2))
-                let samples = [
+                let turkish = Bundle.main.preferredLocalizations.first == "tr"
+                let samples = turkish ? [
+                    ("c", "Takvim", "Ekip toplantısı", "10 dakika sonra başlıyor"),
+                    ("b", "Anımsatıcılar", "Dişçiyi ara", "Bugün 16:00"),
+                    ("a", "Mail", "Ada: Yarın öğle yemeği?", "Ofisin yanında yeni bir yer açılmış. Saat bir bana uyar."),
+                ] : [
                     ("c", "Calendar", "Team sync", "Starts in 10 minutes"),
                     ("b", "Reminders", "Call the dentist", "Today at 16:00"),
                     ("a", "Mail", "Ada: Lunch tomorrow?", "There's a new place near the office. One o'clock works for me."),
@@ -279,6 +284,13 @@ final class NotchWindowController {
         // `-debugTour <step>` shows the tour from that step.
         if let name = UserDefaults.standard.string(forKey: "debugTour"), let step = OnboardingStep(rawValue: name) {
             model.startTour(Array(OnboardingStep.allCases.drop { $0 != step }))
+        }
+        // `-debugDevices sample` shows sample AirPods instead of your own devices; `none` shows none.
+        switch UserDefaults.standard.string(forKey: "debugDevices") {
+        case "sample":
+            activity.devices.debugSet([DeviceBattery(name: "AirPods Pro", symbol: "airpodspro", levels: [.left: 80, .right: 78, .case: 100])])
+        case "none": activity.devices.debugSet([])
+        default: break
         }
         // `-debugPeek <name>` shows a short event under the closed notch.
         switch UserDefaults.standard.string(forKey: "debugPeek") {

@@ -72,6 +72,21 @@ final class CalendarStore {
     }
 
     private func refresh() {
+        #if DEBUG
+        // Screenshots: `-debugEvent "<title>"` shows a sample event instead of the real calendar;
+        // `-debugEvent ""` shows no calendar at all.
+        if let title = UserDefaults.standard.string(forKey: "debugEvent") {
+            if title.isEmpty {
+                access = .notAsked
+                next = nil
+            } else {
+                access = .granted
+                let start = Calendar.current.date(bySetting: .minute, value: 0, of: Date().addingTimeInterval(3600)) ?? Date()
+                next = UpcomingEvent(title: title, start: start, end: start.addingTimeInterval(1800))
+            }
+            return
+        }
+        #endif
         // Access can be taken away (or given) in System Settings at any time.
         let current = Self.currentAccess()
         if current != access { access = current }
