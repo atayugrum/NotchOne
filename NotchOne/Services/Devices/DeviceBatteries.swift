@@ -226,7 +226,12 @@ final class DeviceBatteryStore {
             }.value
             guard let self else { return }
             self.task = nil
-            if !debugFixed, devices != self.devices { self.devices = devices }
+            #if DEBUG
+            let keep = debugFixed
+            #else
+            let keep = false
+            #endif
+            if !keep, devices != self.devices { self.devices = devices }
             let result = DeviceBatteryLogic.lowWarnings(devices, warned: self.warned)
             self.warned = result.warned
             result.warn.forEach { self.onLow?($0) }
