@@ -682,10 +682,17 @@ struct PashaPanel: View {
     }
 
 
+    private func decorationItems(now: Date) -> [PetDecoration] {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "debugNoDecorations") { return [] }
+        #endif
+        return PetLogic.decorations(on: now, celebrating: PetLogic.isCelebrating(daysTogether: care.daysTogether(now: now)), sky: activity.pashaSky)
+    }
+
     /// Seasonal and party things in the garden.
     @ViewBuilder
     private func decorations(_ layout: Layout, now: Date) -> some View {
-        let items = PetLogic.decorations(on: now, celebrating: PetLogic.isCelebrating(daysTogether: care.daysTogether(now: now)), sky: activity.pashaSky)
+        let items = decorationItems(now: now)
         let unit = layout.houseHeight
         ForEach(items, id: \.self) { decoration in
             switch decoration {
