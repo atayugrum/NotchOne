@@ -146,6 +146,10 @@ struct AppearancePage: View {
     @AppStorage(SettingsKey.tintColor) private var tintColor = SettingsDefault.tintColor
     @AppStorage(SettingsKey.notchOutline) private var outline = SettingsDefault.notchOutline
     @AppStorage(SettingsKey.panelSize) private var panelSize = SettingsDefault.panelSize
+    @AppStorage(SettingsKey.petEnabled) private var petEnabled = SettingsDefault.petEnabled
+    @AppStorage(SettingsKey.petHome) private var petHome = SettingsDefault.petHome
+    @AppStorage(SettingsKey.petAccessory) private var petAccessory = SettingsDefault.petAccessory
+    @AppStorage(SettingsKey.petDressForWeather) private var dressForWeather = SettingsDefault.petDressForWeather
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
@@ -192,6 +196,31 @@ struct AppearancePage: View {
                 if style == .glass {
                     RowDivider()
                     ToggleRow(title: "Tint with the album colour", isOn: $albumTint)
+                }
+            }
+
+            SettingsGroup {
+                ToggleRow(
+                    title: "Pasha",
+                    detail: "Your golden retriever. He naps when you step away, dances to music, plays fetch and carries files to the Shelf.",
+                    isOn: $petEnabled
+                )
+                if petEnabled {
+                    RowDivider()
+                    ChoiceRow(
+                        title: "Lives",
+                        detail: petHome == .screen ? "Drag him anywhere, rub the pointer over him to pet him, right-click for treats and the ball." : nil,
+                        options: PetHome.allCases,
+                        selection: $petHome
+                    ) { $0.title }
+                    RowDivider()
+                    ChoiceRow(title: "Wears", options: PetAccessory.allCases, selection: $petAccessory) { $0.title }
+                    RowDivider()
+                    ToggleRow(
+                        title: "Dress for the weather",
+                        detail: "A raincoat in the rain, a beanie in the cold, sunglasses in the sun, a party hat on special days.",
+                        isOn: $dressForWeather
+                    )
                 }
             }
         }

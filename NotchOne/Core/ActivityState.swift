@@ -26,6 +26,8 @@ enum EarContent: Equatable {
     case live(LiveActivity)
     /// Nothing else to show while Keep Awake is on.
     case keepAwake
+    /// Nothing at all going on: the dog peeks out of the notch.
+    case pet
 }
 
 /// A second thing going on, shown small beside the main ear.
@@ -37,6 +39,8 @@ enum EarExtra: Equatable {
 
 enum EarLayout {
     static let nowPlayingWidth: CGFloat = 34
+    /// Room for the dog's head on one side and its tail on the other.
+    static let petWidth: CGFloat = 38
     /// The mini player needs room for the song and its buttons.
     static let previewWidth: CGFloat = 76
     /// Room for an `EarExtra` beside the main ear.
@@ -86,7 +90,7 @@ enum EarLayout {
     /// Ears that stay for a long time step aside for the menu bar. Short or urgent ones don't.
     static func canTuck(_ content: EarContent?) -> Bool {
         switch content {
-        case .nowPlaying, .keepAwake: true
+        case .nowPlaying, .keepAwake, .pet: true
         case .live(let item):
             if case .meeting = item.status { true } else { item.source == .job }
         default: false
@@ -142,6 +146,7 @@ enum EarLayout {
         return switch content {
         case nil: 0
         case .nowPlaying, .keepAwake: nowPlayingWidth
+        case .pet: petWidth
         case .peek(.volume), .peek(.brightness), .peek(.keyboardBacklight): levelWidth
         case .peek(.newFile): liveTextWidth
         case .peek: peekWidth
@@ -217,6 +222,14 @@ final class ActivityState {
     let system = SystemMonitorStore()
     let notes = NotesStore()
     let keepAwake = KeepAwakeStore()
+    let pet = PetBrain()
+    let pasha = PashaCare()
+    /// The main notch on screen (menu bar's display), for Pasha to land in.
+    @ObservationIgnored var notchRect: CGRect?
+    /// The notch is open (any tab), so its closed shape isn't on screen.
+    @ObservationIgnored var notchIsOpen = false
+    /// The pet lives in the closed notch rather than around the screen (Settings → Appearance).
+    var petInNotch = false
     let drops: DropActionRunner
     /// Set by meeting mode while it runs.
     @ObservationIgnored var onToggleMicMute: (() -> Void)?
@@ -230,6 +243,10 @@ final class ActivityState {
 
     init() {
         drops = DropActionRunner(shelf: shelf, live: live)
+        pet.care = pasha
+        pet.onWish = { [weak self] wish in
+            self?.live.handle(.say(text: "\(RoamingPet.name): \(PetLogic.text(for: wish))"))
+        }
         devices.onLow = { [weak self] device in
             self?.live.handle(.say(text: String(localized: "\(device.name) battery is low: \(device.lowest ?? 0)%")))
         }
@@ -248,7 +265,8 @@ final class ActivityState {
         if let top, top.priority > Self.nowPlayingPriority, !hasMusic || priority.beatsMusic(top.priority) { return .live(top) }
         if nowPlaying?.isPlaying == true || isLingering { return .nowPlaying }
         if let top { return .live(top) }
-        return keepAwake.isOn ? .keepAwake : nil
+        if keepAwake.isOn { return .keepAwake }
+        return petInNotch ? .pet : nil
     }
 
     /// What's going on besides the main ear, most important first.
@@ -321,6 +339,8 @@ final class ActivityState {
     func showFilePeek(url: URL, isScreenshot: Bool, thumbnail: NSImage?) {
         peekThumbnail = thumbnail
         showPeek(.newFile(url, isScreenshot: isScreenshot), seconds: Self.filePeekSeconds)
+        // Pasha out on the screen fetches it to the Shelf.
+        pasha.onNewFile?(url, thumbnail)
     }
 
     func showPeek(_ peek: Peek, seconds: Double = 2.5) {

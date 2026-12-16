@@ -49,7 +49,7 @@ enum SwipeLogic {
         }
         let horizontal: (SwipeAction, SwipeAction)
         switch (tab, inHeader) {
-        case (_, true), (.home, _), (.weather, _), (.system, _), (.mirror, _):
+        case (_, true), (.home, _), (.weather, _), (.system, _), (.mirror, _), (.pasha, _):
             horizontal = (.previousTab, .nextTab)
         case (.nowPlaying, false):
             horizontal = (.previousTrack, .nextTrack)
@@ -65,7 +65,7 @@ enum SwipeLogic {
     }
 
     /// Tabs with nothing of their own to scroll, where a mouse wheel turns the page.
-    static let wheelPagedTabs: Set<NotchTab> = [.home, .nowPlaying, .weather, .system, .mirror, .displays]
+    static let wheelPagedTabs: Set<NotchTab> = [.home, .nowPlaying, .weather, .system, .mirror, .displays, .pasha]
 
     /// A mouse wheel turn on the open notch: down for the next page, up for the previous.
     /// Over the page dots it always turns the page; elsewhere only on tabs that don't

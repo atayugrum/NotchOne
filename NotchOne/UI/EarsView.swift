@@ -12,8 +12,14 @@ struct EarsView: View {
     var body: some View {
         VStack(spacing: 0) {
             if case .live(let item) = content, item.source == .notification {
-                // Opens downward: nothing beside the notch, everything under it.
+                // Opens downward: nothing beside the notch but the pet, startled; everything under it.
                 Color.clear.frame(height: notchSize.height)
+                    .overlay(alignment: .leading) {
+                        if activity.petInNotch {
+                            PetMoment(animation: .alert, loops: false, height: notchSize.height)
+                                .padding(.leading, Space.s)
+                        }
+                    }
                 NotificationText(item: item)
             } else if let island = EarIsland.make(for: content, devices: activity.devices.devices) {
                 Color.clear.frame(height: notchSize.height)
@@ -91,6 +97,8 @@ struct EarsView: View {
             Image(systemName: "cup.and.saucer.fill")
                 .font(Typo.icon(11))
                 .foregroundStyle(.secondary)
+        case .pet:
+            PetEar(brain: activity.pet, height: notchSize.height, outfit: activity.pashaOutfit)
         case .peek(.volume(let level, let muted)):
             Image(systemName: LevelSymbols.volume(level: level, muted: muted))
                 .font(Typo.icon(13))
@@ -111,7 +119,10 @@ struct EarsView: View {
     private var right: some View {
         switch content {
         case .nowPlaying:
-            if activity.nowPlaying?.isPlaying == true {
+            if activity.nowPlaying?.isPlaying == true, activity.petInNotch, PetSheet.golden != nil {
+                PetMoment(animation: .music, height: notchSize.height)
+                    .transition(.scale(scale: 0.5).combined(with: .opacity))
+            } else if activity.nowPlaying?.isPlaying == true {
                 AudioBarsView(isPlaying: true, tint: activity.accent.map { NSColor($0.color) })
                     .frame(width: 20, height: 16)
                     .transition(.scale(scale: 0.5).combined(with: .opacity))

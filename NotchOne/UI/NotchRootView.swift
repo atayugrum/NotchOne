@@ -55,6 +55,12 @@ struct NotchRootView: View {
                 )
                 .transition(.opacity)
 
+                // Pasha's tab opens onto his garden.
+                if model.selectedTab == .pasha, model.settingsPage == nil, !model.showsCompact, model.tourStep == nil {
+                    PashaGarden(activity: model.activity)
+                        .transition(.opacity.animation(.easeOut(duration: 0.25)))
+                }
+
                 OpenNotchContent(model: model, accent: accent)
                     .padding(.top, NotchLayout.contentTopInset(outline: model.outline, notchHeight: notch.height))
                     .padding(.horizontal, topRadius + 18)

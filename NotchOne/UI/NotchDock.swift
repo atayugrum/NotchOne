@@ -16,6 +16,7 @@ extension NotchTab {
         case .notifications: .red
         case .mirror: .gray
         case .displays: .mint
+        case .pasha: .brown
         }
     }
 }

@@ -106,13 +106,19 @@ enum AppearanceLogic {
     }
 
     /// Tabs this Mac can't use: Translate before macOS 15, Displays with no monitor to
-    /// control.
+    /// control, Pasha's while he's turned off.
     static var unavailableTabs: Set<NotchTab> {
         var tabs: Set<NotchTab> = Translator.isSupported ? [] : [.translate]
+        if !showsPasha(.standard) { tabs.insert(.pasha) }
         if !showsDisplays(controlEnabled: DisplayControl.isEnabled, hasExternalDisplay: DisplayControl.hasExternalDisplay) {
             tabs.insert(.displays)
         }
         return tabs
+    }
+
+    /// Pasha's tab shows while Pasha is turned on.
+    static func showsPasha(_ defaults: UserDefaults) -> Bool {
+        defaults.bool(forKey: SettingsKey.petEnabled, default: SettingsDefault.petEnabled)
     }
 
     /// The Displays tab shows once monitor control is on, or while a monitor is plugged in

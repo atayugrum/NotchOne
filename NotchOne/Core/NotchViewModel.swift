@@ -14,6 +14,8 @@ enum NotchTab: String, CaseIterable, Identifiable {
     case mirror
     /// External monitors (DDC); only while `DisplayControl` is on.
     case displays
+    /// Pasha's corner: his house and bowls; only while Pasha is on.
+    case pasha
 
     var id: String { rawValue }
 
@@ -31,6 +33,7 @@ enum NotchTab: String, CaseIterable, Identifiable {
         case .notifications: "bell"
         case .mirror: "person.crop.square"
         case .displays: "display.2"
+        case .pasha: "pawprint.fill"
         }
     }
 
@@ -48,6 +51,7 @@ enum NotchTab: String, CaseIterable, Identifiable {
         case .notifications: String(localized: "Notifications")
         case .mirror: String(localized: "Mirror")
         case .displays: String(localized: "Displays")
+        case .pasha: RoamingPet.name
         }
     }
 
@@ -66,7 +70,11 @@ enum NotchTab: String, CaseIterable, Identifiable {
 final class NotchViewModel {
     let activity: ActivityState
     private(set) var state: NotchState = .closed {
-        didSet { if state != oldValue { onStateChange?() } }
+        didSet {
+            guard state != oldValue else { return }
+            activity.notchIsOpen = state == .open
+            onStateChange?()
+        }
     }
     /// Told when the notch opens or closes, however that happened.
     @ObservationIgnored var onStateChange: (() -> Void)?

@@ -18,6 +18,12 @@ enum SettingsKey {
     static let albumTint = "albumTint"
     static let tintMode = "tintMode"
     static let tintColor = "tintColor"
+    static let petEnabled = "petEnabled"
+    static let petHome = "petHome"
+    /// Until when Pasha is visiting the notch of his own accord (seconds since 1970; 0: not).
+    static let petVisitUntil = "petVisitUntil"
+    static let petAccessory = "petAccessory"
+    static let petDressForWeather = "petDressForWeather"
     static let notchOutline = "notchOutline"
     static let panelSize = "panelSize"
     static let tabOrder = "tabOrder"
@@ -75,6 +81,10 @@ enum SettingsDefault {
     static let albumTint = true
     static let tintMode = TintMode.byTab
     static let tintColor = NotchTint.presets[0]
+    static let petEnabled = false
+    static let petHome = PetHome.screen
+    static let petAccessory = PetAccessory.none
+    static let petDressForWeather = true
     static let notchOutline = NotchOutline.notch
     static let panelSize = PanelSize.regular
     static let tabOrder = AppearanceLogic.encode(NotchTab.allCases)

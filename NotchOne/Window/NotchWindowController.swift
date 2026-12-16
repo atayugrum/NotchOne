@@ -116,6 +116,7 @@ final class NotchWindowController {
         let frame = ScreenGeometry.panelFrame(notchRect: metrics.notchRect, screenFrame: screen.frame)
         self.metrics = metrics
         self.panelFrame = frame
+        if isPrimary { activity.notchRect = metrics.notchRect }
 
         if let panel, let model {
             model.update(metrics: metrics, panelFrame: frame)

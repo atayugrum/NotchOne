@@ -3425,7 +3425,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oynat"
+            "value": "Oyna"
           }
         }
       }
@@ -5834,6 +5834,506 @@
           "stringUnit": {
             "state": "translated",
             "value": "Başka bir girişte, bu Mac'ten ayrıldı"
+          }
+        }
+      }
+    },
+    "Lives": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yaşadığı yer"
+          }
+        }
+      }
+    },
+    "In the notch": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notch'ta"
+          }
+        }
+      }
+    },
+    "Around the screen": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekranda"
+          }
+        }
+      }
+    },
+    "Send to the notch": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notch'a gönder"
+          }
+        }
+      }
+    },
+    "Your golden retriever. He naps when you step away, dances to music, plays fetch and carries files to the Shelf.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Golden retriever'ın. Sen uzaklaşınca uyur, müzikte dans eder, top getirir ve dosyaları Rafa taşır."
+          }
+        }
+      }
+    },
+    "Drag him anywhere, rub the pointer over him to pet him, right-click for treats and the ball.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İstediğin yere sürükle, üstünde fareyi gezdirerek sev, mama ve top için sağ tıkla."
+          }
+        }
+      }
+    },
+    "Give a treat": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ödül ver"
+          }
+        }
+      }
+    },
+    "Throw the ball": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top at"
+          }
+        }
+      }
+    },
+    "Come here": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buraya gel"
+          }
+        }
+      }
+    },
+    "Hide Pasha": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasha'yı gizle"
+          }
+        }
+      }
+    },
+    "Pasha took the file to the Shelf": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasha dosyayı Rafa götürdü"
+          }
+        }
+      }
+    },
+    "Pasha took the files to the Shelf": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasha dosyaları Rafa götürdü"
+          }
+        }
+      }
+    },
+    "Pasha is out on your screen": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasha ekranda geziyor"
+          }
+        }
+      }
+    },
+    "Fill his bowls or call him home.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaplarını doldur ya da onu eve çağır."
+          }
+        }
+      }
+    },
+    "Feed": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mama ver"
+          }
+        }
+      }
+    },
+    "Water": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su ver"
+          }
+        }
+      }
+    },
+    "Let him out": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dışarı çıkar"
+          }
+        }
+      }
+    },
+    "Call him home": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eve çağır"
+          }
+        }
+      }
+    },
+    "Bedtime": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uyku vakti"
+          }
+        }
+      }
+    },
+    "I'm hungry…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acıktım…"
+          }
+        }
+      }
+    },
+    "I'm thirsty…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Susadım…"
+          }
+        }
+      }
+    },
+    "Play with me?": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Benimle oynar mısın?"
+          }
+        }
+      }
+    },
+    "Time for a little break?": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biraz mola versek mi?"
+          }
+        }
+      }
+    },
+    "Click to give it to him": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ona vermek için tıkla"
+          }
+        }
+      }
+    },
+    "Into the house": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kulübeye"
+          }
+        }
+      }
+    },
+    "Your meeting starts soon: %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toplantın başlamak üzere: %@"
+          }
+        }
+      }
+    },
+    "I'm getting sleepy… my battery's low.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uykum geldi… pilim azalıyor."
+          }
+        }
+      }
+    },
+    "Today is our day %lld together! 🎉": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugün birlikte %lld. günümüz! 🎉"
+          }
+        }
+      }
+    },
+    "Day %lld with Pasha": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasha ile %lld. gün"
+          }
+        }
+      }
+    },
+    "Shake paw": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pati ver"
+          }
+        }
+      }
+    },
+    "Roll over": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yuvarlan"
+          }
+        }
+      }
+    },
+    "Spin": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dön"
+          }
+        }
+      }
+    },
+    "Beg": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalvar"
+          }
+        }
+      }
+    },
+    "Lie down": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yat"
+          }
+        }
+      }
+    },
+    "Speak": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Havla"
+          }
+        }
+      }
+    },
+    "Tricks": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Numaralar"
+          }
+        }
+      }
+    },
+    "Play with": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şununla oyna"
+          }
+        }
+      }
+    },
+    "Toy box": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oyuncak kutusu"
+          }
+        }
+      }
+    },
+    "Tennis ball": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tenis topu"
+          }
+        }
+      }
+    },
+    "Rope": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İp"
+          }
+        }
+      }
+    },
+    "Frisbee": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frizbi"
+          }
+        }
+      }
+    },
+    "Rubber duck": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lastik ördek"
+          }
+        }
+      }
+    },
+    "Teddy bear": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oyuncak ayı"
+          }
+        }
+      }
+    },
+    "Squeaky chicken": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öten tavuk"
+          }
+        }
+      }
+    },
+    "Nothing": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiçbir şey"
+          }
+        }
+      }
+    },
+    "Bandana": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bandana"
+          }
+        }
+      }
+    },
+    "Bow tie": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Papyon"
+          }
+        }
+      }
+    },
+    "Wears": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giydiği"
+          }
+        }
+      }
+    },
+    "Dress for the weather": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Havaya göre giyinsin"
+          }
+        }
+      }
+    },
+    "A raincoat in the rain, a beanie in the cold, sunglasses in the sun, a party hat on special days.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yağmurda yağmurluk, soğukta bere, güneşte gözlük, özel günlerde parti şapkası."
           }
         }
       }

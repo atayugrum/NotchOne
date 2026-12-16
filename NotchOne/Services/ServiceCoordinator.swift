@@ -12,6 +12,8 @@ final class ServiceCoordinator {
     private var focus: FocusMonitor?
     private var lockScreen: LockScreenController?
     private var notifications: NotificationMirror?
+    private var roamingPet: RoamingPet?
+    private var pashaWatcher: PashaWatcher?
     private var defaultsObserver: NSObjectProtocol?
     private(set) lazy var input = ExternalInput(store: activity.live)
     private lazy var fileCatcher = FileCatcher(activity: activity)
@@ -56,6 +58,10 @@ final class ServiceCoordinator {
         notifications?.stop()
         notifications = nil
         bluetooth?.stop()
+        roamingPet?.stop()
+        roamingPet = nil
+        pashaWatcher?.stop()
+        pashaWatcher = nil
         activity.clipboard.stop()
         nowPlaying = nil
         mediaKeys = nil
@@ -77,6 +83,26 @@ final class ServiceCoordinator {
             &mediaKeys,
             enabled: Self.isOn(SettingsKey.mediaKeysEnabled, SettingsDefault.mediaKeysEnabled),
             make: { MediaKeyService(activity: $0) },
+            start: { $0.start() },
+            stop: { $0.stop() }
+        )
+        let pet = Self.isOn(SettingsKey.petEnabled, SettingsDefault.petEnabled)
+        let home = UserDefaults.standard.value(forKey: SettingsKey.petHome, default: SettingsDefault.petHome)
+        // Sent to the notch, or there on a visit of his own: in the notch. Otherwise out.
+        let visiting = PetLogic.isVisiting(until: UserDefaults.standard.double(forKey: SettingsKey.petVisitUntil), now: Date())
+        let inNotch = pet && (home == .notch || visiting)
+        if activity.petInNotch != inNotch { activity.petInNotch = inNotch }
+        toggle(
+            &roamingPet,
+            enabled: pet && home == .screen && !visiting,
+            make: { RoamingPet(activity: $0) },
+            start: { $0.start() },
+            stop: { $0.stop() }
+        )
+        toggle(
+            &pashaWatcher,
+            enabled: pet,
+            make: { PashaWatcher(activity: $0) },
             start: { $0.start() },
             stop: { $0.stop() }
         )
