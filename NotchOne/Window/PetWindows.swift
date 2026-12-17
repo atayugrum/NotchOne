@@ -167,6 +167,12 @@ struct RoamingPetView: View {
     let look: RoamingPetLook
     let size: CGFloat
     let headroom: CGFloat
+    /// For what he wears, the same as in his garden and beside the notch.
+    let activity: ActivityState
+
+    // Watched so a new outfit in Settings shows on him at once.
+    @AppStorage(SettingsKey.petDressForWeather) private var dressForWeather = SettingsDefault.petDressForWeather
+    @AppStorage(SettingsKey.petAccessory) private var accessory = SettingsDefault.petAccessory
 
     private var facing: Bool {
         [.walk, .run, .carry, .jump, .eat].contains(look.animation) && look.facesLeft
@@ -208,6 +214,7 @@ struct RoamingPetView: View {
             loops: look.loops,
             flipped: facing,
             frame: look.frame,
+            outfit: activity.pashaOutfit,
             height: size
         )
     }

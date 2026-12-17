@@ -14,11 +14,12 @@ struct GeneralPage: View {
     @AppStorage(SettingsKey.hideFromCapture) private var hideFromCapture = SettingsDefault.hideFromCapture
     @AppStorage(SettingsKey.lockScreenWidget) private var lockScreenWidget = SettingsDefault.lockScreenWidget
 
-    @State private var launchAtLogin = LaunchAtLogin.isEnabled
+    @State private var launchAtLogin = LaunchAtLogin.isOn
+    @State private var launchNeedsApproval = LaunchAtLogin.needsApproval
     @State private var launchError: String?
     @State private var language = AppLanguage.current()
     /// The language that's on screen now; a different choice needs a restart.
-    @State private var runningLanguage = AppLanguage.current()
+    private let runningLanguage = AppLanguage.atLaunch
 
     /// On only once it's allowed: turning it on is the Allow button, which is when macOS asks.
     private var barsFollowAudioBinding: Binding<Bool> {
@@ -45,7 +46,8 @@ struct GeneralPage: View {
             SettingsGroup {
                 ToggleRow(title: "Launch at login", isOn: $launchAtLogin)
                     .onChange(of: launchAtLogin) { _, newValue in updateLaunchAtLogin(newValue) }
-                if LaunchAtLogin.needsApproval {
+                    .onAppear { refreshLaunchAtLogin() }
+                if launchNeedsApproval {
                     SettingsRow(title: "Needs your approval") {
                         PillButton(title: "Open Login Items…") { LaunchAtLogin.openLoginItemsSettings() }
                     }
@@ -124,104 +126,132 @@ struct GeneralPage: View {
     }
 
     private func updateLaunchAtLogin(_ enabled: Bool) {
-        guard enabled != LaunchAtLogin.isEnabled else { return }
+        guard enabled != LaunchAtLogin.isOn else { return refreshLaunchAtLogin() }
         do {
             try LaunchAtLogin.set(enabled)
             launchError = nil
         } catch {
-            launchError = "Couldn't change the login item: \(error.localizedDescription)"
-            launchAtLogin = LaunchAtLogin.isEnabled
+            launchError = String(localized: "Couldn't change the login item: \(error.localizedDescription)")
         }
+        refreshLaunchAtLogin()
+    }
+
+    /// What macOS says now: it can change in System Settings while NotchOne runs.
+    private func refreshLaunchAtLogin() {
+        launchAtLogin = LaunchAtLogin.isOn
+        launchNeedsApproval = LaunchAtLogin.needsApproval
     }
 }
 
 // MARK: - Appearance
 
 struct AppearancePage: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.l) {
+            NotchSizeGroup()
+            NotchStyleGroup()
+            PashaSettingsGroup()
+        }
+    }
+}
+
+/// Mode, size and the shape on displays without a notch: in Settings → Appearance and the tour.
+struct NotchSizeGroup: View {
     @AppStorage(SettingsKey.notchMode) private var notchMode = SettingsDefault.notchMode
+    @AppStorage(SettingsKey.notchOutline) private var outline = SettingsDefault.notchOutline
+    @AppStorage(SettingsKey.panelSize) private var panelSize = SettingsDefault.panelSize
+
+    var body: some View {
+        SettingsGroup(
+            footer: "Compact opens a small notch with one row: what's playing, the weather, jobs and the battery. Click anything to see everything."
+        ) {
+            ChoiceRow(title: "Mode", options: NotchMode.allCases, selection: $notchMode) { $0.title }
+            RowDivider()
+            ChoiceRow(title: "Size", options: PanelSize.allCases, selection: $panelSize) { $0.title }
+            RowDivider()
+            ChoiceRow(
+                title: "Shape without a notch",
+                detail: "Displays with a real notch always use the notch shape.",
+                options: NotchOutline.allCases,
+                selection: $outline
+            ) { $0.title }
+        }
+    }
+}
+
+/// Look, glass and colour: in Settings → Appearance and the tour.
+struct NotchStyleGroup: View {
     @AppStorage(SettingsKey.notchStyle) private var style = SettingsDefault.notchStyle
     @AppStorage(SettingsKey.glassStrength) private var glassStrength = SettingsDefault.glassStrength
     @AppStorage(SettingsKey.albumTint) private var albumTint = SettingsDefault.albumTint
     @AppStorage(SettingsKey.tintMode) private var tintMode = SettingsDefault.tintMode
     @AppStorage(SettingsKey.tintColor) private var tintColor = SettingsDefault.tintColor
-    @AppStorage(SettingsKey.notchOutline) private var outline = SettingsDefault.notchOutline
-    @AppStorage(SettingsKey.panelSize) private var panelSize = SettingsDefault.panelSize
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    var title: LocalizedStringKey? = "Style"
+
+    var body: some View {
+        SettingsGroup(
+            title: title,
+            footer: reduceTransparency ? "Reduce Transparency is on in Accessibility settings, so the glass is shown as a solid surface." : nil
+        ) {
+            ChoiceRow(title: "Look", options: NotchStyle.allCases, selection: $style) { $0.title }
+            if style == .glass {
+                RowDivider()
+                SliderRow(title: "Glass", value: $glassStrength, range: 0...1) { $0 < 0.34 ? String(localized: "Less glass") : $0 > 0.7 ? String(localized: "More glass") : String(localized: "Balanced") }
+            }
+            RowDivider()
+            ChoiceRow(
+                title: "Colour",
+                detail: tintMode == .byTab ? "Each tab has its own colour." : nil,
+                options: TintMode.allCases,
+                selection: $tintMode
+            ) { $0.title }
+            if tintMode == .single {
+                RowDivider()
+                SettingsRow(title: "Pick a colour") {
+                    ColourSwatches(selection: $tintColor)
+                }
+                RowDivider()
+                HueRow(hex: $tintColor)
+            }
+            if style == .glass {
+                RowDivider()
+                ToggleRow(title: "Tint with the album colour", isOn: $albumTint)
+            }
+        }
+    }
+}
+
+/// Pasha on or off, where he lives and what he wears: in Settings → Appearance and the tour.
+struct PashaSettingsGroup: View {
     @AppStorage(SettingsKey.petEnabled) private var petEnabled = SettingsDefault.petEnabled
     @AppStorage(SettingsKey.petHome) private var petHome = SettingsDefault.petHome
     @AppStorage(SettingsKey.petAccessory) private var petAccessory = SettingsDefault.petAccessory
     @AppStorage(SettingsKey.petDressForWeather) private var dressForWeather = SettingsDefault.petDressForWeather
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.l) {
-            SettingsGroup(
-                footer: "Compact opens a small notch with one row: what's playing, the weather, jobs and the battery. Click anything to see everything."
-            ) {
-                ChoiceRow(title: "Mode", options: NotchMode.allCases, selection: $notchMode) { $0.title }
-                RowDivider()
-                ChoiceRow(title: "Size", options: PanelSize.allCases, selection: $panelSize) { $0.title }
-                RowDivider()
-                ChoiceRow(
-                    title: "Shape without a notch",
-                    detail: "Displays with a real notch always use the notch shape.",
-                    options: NotchOutline.allCases,
-                    selection: $outline
-                ) { $0.title }
-            }
-
-            SettingsGroup(
-                title: "Style",
-                footer: reduceTransparency ? "Reduce Transparency is on in Accessibility settings, so the glass is shown as a solid surface." : nil
-            ) {
-                ChoiceRow(title: "Look", options: NotchStyle.allCases, selection: $style) { $0.title }
-                if style == .glass {
-                    RowDivider()
-                    SliderRow(title: "Glass", value: $glassStrength, range: 0...1) { $0 < 0.34 ? String(localized: "Less glass") : $0 > 0.7 ? String(localized: "More glass") : String(localized: "Balanced") }
-                }
+        SettingsGroup {
+            ToggleRow(
+                title: "Pasha",
+                detail: "Your golden retriever. He naps when you step away, dances to music, plays fetch and carries files to the Shelf.",
+                isOn: $petEnabled
+            )
+            if petEnabled {
                 RowDivider()
                 ChoiceRow(
-                    title: "Colour",
-                    detail: tintMode == .byTab ? "Each tab has its own colour." : nil,
-                    options: TintMode.allCases,
-                    selection: $tintMode
+                    title: "Lives",
+                    detail: petHome == .screen ? "Drag him anywhere, rub the pointer over him to pet him, right-click for treats and the ball." : nil,
+                    options: PetHome.allCases,
+                    selection: $petHome
                 ) { $0.title }
-                if tintMode == .single {
-                    RowDivider()
-                    SettingsRow(title: "Pick a colour") {
-                        ColourSwatches(selection: $tintColor)
-                    }
-                    RowDivider()
-                    HueRow(hex: $tintColor)
-                }
-                if style == .glass {
-                    RowDivider()
-                    ToggleRow(title: "Tint with the album colour", isOn: $albumTint)
-                }
-            }
-
-            SettingsGroup {
+                RowDivider()
+                ChoiceRow(title: "Wears", options: PetAccessory.allCases, selection: $petAccessory) { $0.title }
+                RowDivider()
                 ToggleRow(
-                    title: "Pasha",
-                    detail: "Your golden retriever. He naps when you step away, dances to music, plays fetch and carries files to the Shelf.",
-                    isOn: $petEnabled
+                    title: "Dress for the weather",
+                    detail: "A raincoat in the rain, a beanie in the cold, sunglasses in the sun, a party hat on special days.",
+                    isOn: $dressForWeather
                 )
-                if petEnabled {
-                    RowDivider()
-                    ChoiceRow(
-                        title: "Lives",
-                        detail: petHome == .screen ? "Drag him anywhere, rub the pointer over him to pet him, right-click for treats and the ball." : nil,
-                        options: PetHome.allCases,
-                        selection: $petHome
-                    ) { $0.title }
-                    RowDivider()
-                    ChoiceRow(title: "Wears", options: PetAccessory.allCases, selection: $petAccessory) { $0.title }
-                    RowDivider()
-                    ToggleRow(
-                        title: "Dress for the weather",
-                        detail: "A raincoat in the rain, a beanie in the cold, sunglasses in the sun, a party hat on special days.",
-                        isOn: $dressForWeather
-                    )
-                }
             }
         }
     }

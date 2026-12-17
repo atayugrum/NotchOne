@@ -442,7 +442,8 @@ struct PashaPanel: View {
             PillButton(title: "Feed", symbol: "fork.knife") { feed() }
             PillButton(title: "Water", symbol: "drop.fill") { water() }
             if isHome {
-                PillButton(title: "Play", symbol: "tennisball.fill") { run { await play(with: .ball) } }
+                // A choice of toys, like the tricks: the toy box isn't the only way to them.
+                PillButton(title: "Play", symbol: "tennisball.fill") { choose(.toys) }
                 PillButton(title: "Tricks", symbol: "sparkles") { choose(.tricks) }
                 PillButton(title: "Let him out", symbol: "arrow.up.forward") {
                     // To the middle first: he leaves the garden from there.

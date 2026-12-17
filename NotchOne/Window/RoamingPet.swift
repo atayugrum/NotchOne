@@ -68,7 +68,7 @@ final class RoamingPet {
         guard panel == nil, let sheet = PetSheet.golden else { return }
         self.sheet = sheet
         let panel = PetPanel(size: CGSize(width: Self.size, height: Self.size + Self.headroom))
-        let view = PetHostingView(rootView: RoamingPetView(sheet: sheet, look: look, size: Self.size, headroom: Self.headroom))
+        let view = PetHostingView(rootView: RoamingPetView(sheet: sheet, look: look, size: Self.size, headroom: Self.headroom, activity: activity))
         view.onGrab = { [weak self] in self?.grab() }
         view.onRelease = { [weak self] dragged in self?.release(dragged: dragged) }
         view.onMenu = { [weak self] event, view in self?.showMenu(event: event, in: view) }

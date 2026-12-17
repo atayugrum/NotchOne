@@ -19,35 +19,48 @@ struct OnboardingCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Spacer(minLength: 0)
-            VStack(alignment: .leading, spacing: Space.l) {
-                HStack(alignment: .top, spacing: Space.m) {
-                    Image(systemName: step.symbol)
-                        .font(Typo.icon(21))
-                        .frame(width: TourType.iconSize, height: TourType.iconSize)
-                        .glassCard(radius: TourType.iconSize / 2)
-                    VStack(alignment: .leading, spacing: Space.xs + 1) {
-                        Text(step.title).font(TourType.title)
-                        Text(step.message)
-                            .font(TourType.message)
-                            .lineSpacing(2)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+            // The step takes the room above the controls, in the middle of it; a long one
+            // (Turkish text, the permissions grid) scrolls there instead of pushing the controls
+            // past the card's edge, where the tab's clip cut them off.
+            GeometryReader { room in
+                ScrollView(.vertical) {
+                    stepBody
+                        .frame(maxWidth: .infinity, minHeight: room.size.height, alignment: .leading)
                 }
-                .id(step)
-                .transition(.blurReplace)
-
-                extra
-                    .id("\(step.id)-extra")
-                    .transition(.blurReplace)
+                .scrollBounceBehavior(.basedOnSize)
             }
-            Spacer(minLength: Space.m)
+            .padding(.bottom, Space.m)
             TourControls(model: model)
         }
         .padding(Space.l)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .glassCard()
+    }
+
+    private var stepBody: some View {
+        VStack(alignment: .leading, spacing: Space.l) {
+            HStack(alignment: .top, spacing: Space.m) {
+                Image(systemName: step.symbol)
+                    .font(Typo.icon(21))
+                    .frame(width: TourType.iconSize, height: TourType.iconSize)
+                    .glassCard(radius: TourType.iconSize / 2)
+                VStack(alignment: .leading, spacing: Space.xs + 1) {
+                    Text(step.title).font(TourType.title)
+                    Text(step.message)
+                        .font(TourType.message)
+                        .lineSpacing(2)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .id(step)
+            .transition(.blurReplace)
+
+            extra
+                .id("\(step.id)-extra")
+                .transition(.blurReplace)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Lists use the card's full width; a single choice lines up under the text.
@@ -60,6 +73,16 @@ struct OnboardingCard: View {
         case .shortcuts: TourShortcuts().padding(.leading, indent)
         case .permissions: TourPermissions(weather: model.activity.weather, calendar: model.activity.calendar)
         case .features: TourFeatures()
+        // The same settings as in Settings, set here once so nobody has to go looking.
+        case .look: NotchStyleGroup(title: nil)
+        case .screens:
+            VStack(alignment: .leading, spacing: Space.m) {
+                NotchSizeGroup()
+                NotchDisplaysGroup()
+            }
+        case .monitors: TourMonitors()
+        case .tabList: TourTabs()
+        case .pasha: PashaSettingsGroup()
         case .drop, .done: EmptyView()
         }
     }
@@ -188,6 +211,84 @@ private struct TourFeatures: View {
     }
 }
 
+/// Every tab as a tile: click to keep or drop it, drag to put it somewhere else.
+struct TourTabs: View {
+    @AppStorage(SettingsKey.tabOrder) private var tabOrder = SettingsDefault.tabOrder
+    @AppStorage(SettingsKey.hiddenTabs) private var hiddenTabs = SettingsDefault.hiddenTabs
+
+    var body: some View {
+        let tabs = AppearanceLogic.allTabs(order: tabOrder).filter(\.inTabBar)
+        VStack(alignment: .leading, spacing: Space.s) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
+                ForEach(tabs) { tab in tile(tab, in: tabs) }
+            }
+            Text("Click a tab to hide or show it; drag one onto another to move it there. You can change this later in Settings → Layout.")
+                .font(Typo.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func tile(_ tab: NotchTab, in tabs: [NotchTab]) -> some View {
+        let shown = !LayoutLogic.contains(tab.rawValue, in: hiddenTabs)
+        return Button {
+            if let hidden = TabsGroup.hidden(tab, visible: !shown, in: hiddenTabs) {
+                withAnimation(Motion.quick) { hiddenTabs = hidden }
+            }
+        } label: {
+            HStack(spacing: Space.s) {
+                Image(systemName: tab.symbol).font(Typo.icon(12)).frame(width: 18)
+                Text(tab.title).font(Font.system(size: 12.5, weight: .medium)).lineLimit(1).minimumScaleFactor(0.85)
+                Spacer(minLength: Space.xs)
+                Image(systemName: shown ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 13))
+                    .foregroundStyle(shown ? AnyShapeStyle(.green) : AnyShapeStyle(.tertiary))
+            }
+            .foregroundStyle(shown ? .primary : .secondary)
+            .padding(.horizontal, Space.s + 2)
+            .frame(maxWidth: .infinity, minHeight: 34, alignment: .leading)
+            .background(Palette.control.opacity(shown ? 0.9 : 0.35), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .draggable(tab.rawValue)
+        .dropDestination(for: String.self) { names, _ in
+            guard let moved = names.first.flatMap(NotchTab.init(rawValue:)), moved != tab else { return false }
+            withAnimation(Motion.quick) { tabOrder = AppearanceLogic.encode(LayoutLogic.move(moved, before: tab, in: tabs)) }
+            return true
+        }
+        .accessibilityValue(Text(shown ? "On" : "Off"))
+    }
+}
+
+/// Monitor control, then each monitor's inputs to name, once it's on.
+private struct TourMonitors: View {
+    @AppStorage(DisplayControl.enabledKey) private var enabled = false
+    private let controller = DisplayController.shared
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.m) {
+            MonitorControlGroup()
+            if enabled {
+                if controller.displays.isEmpty {
+                    Label("No external monitor is plugged in now. Connect one any time and set it up from the Displays tab.", systemImage: "display.trianglebadge.exclamationmark")
+                        .font(Typo.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if controller.displays.contains(where: \.hasDDC) {
+                    MonitorInputsGroups()
+                } else {
+                    Label("Your monitor doesn't answer DDC over this cable, so NotchOne dims its picture instead. Inputs and volume need DDC.", systemImage: "info.circle")
+                        .font(Typo.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .onAppear { if enabled { controller.start() } }
+    }
+}
+
 /// Each permission next to the feature it's for, two to a row; macOS asks only when its
 /// button is pressed.
 private struct TourPermissions: View {
@@ -203,7 +304,7 @@ private struct TourPermissions: View {
     @State private var automation = PermissionGate.isGranted(.automation)
 
     var body: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.s), count: 2), alignment: .leading, spacing: Space.s) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.s), count: 2), alignment: .leading, spacing: 6) {
             tile("location.fill", "Weather where you are", state: location == .authorizedAlways || location == .authorized ? .granted : .off) {
                 weather.useCurrentLocation()
             }
@@ -311,7 +412,8 @@ private struct TourPermissionTile: View {
         }
         .padding(.leading, Space.s + 2)
         .padding(.trailing, Space.xs + 2)
-        .frame(maxWidth: .infinity, minHeight: 42, alignment: .leading)
+        .padding(.vertical, 3)
+        .frame(maxWidth: .infinity, minHeight: 38, alignment: .leading)
         .background(Palette.control.opacity(0.6), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }

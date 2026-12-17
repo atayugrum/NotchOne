@@ -9,54 +9,17 @@ struct DisplaysPage: View {
     private let shortcuts = DisplayShortcuts.shared
     @AppStorage(ShortcutLogic.targetKey) private var target = ""
     @AppStorage(DisplayControl.enabledKey) private var enabled = false
-    @AppStorage(NotchDisplays.key) private var notchDisplays = NotchDisplays.fallback
-    @AppStorage(SettingsKey.showOnDisplaysWithoutNotch)
-    private var showOnDisplaysWithoutNotch = SettingsDefault.showOnDisplaysWithoutNotch
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.l) {
-            SettingsGroup(title: "Notch") {
-                ChoiceRow(title: "Show the notch on", options: NotchDisplays.allCases, selection: $notchDisplays) { $0.title }
-                if notchDisplays == .main {
-                    RowDivider()
-                    ToggleRow(title: "Show a notch on displays without one", isOn: $showOnDisplaysWithoutNotch)
-                }
-            }
-            SettingsGroup(title: "Monitors", footer: footer) {
-                ToggleRow(
-                    title: "Control external displays",
-                    detail: "Brightness, volume and inputs of your monitors, from the notch and the keyboard.",
-                    isOn: Binding(get: { enabled }, set: { DisplayControl.setEnabled($0) })
-                )
-            }
+            NotchDisplaysGroup()
+            MonitorControlGroup()
             if enabled {
-                if !DisplayControl.keysAllowed {
-                    SettingsGroup {
-                        SettingsRow(title: "Brightness and volume keys", detail: "Need Accessibility to reach the monitor under the pointer.") {
-                            Button("Allow…") {
-                                if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
-                                    NSWorkspace.shared.open(url)
-                                }
-                            }
-                            .buttonStyle(.plain)
-                            .font(Typo.captionStrong)
-                            .foregroundStyle(.orange)
-                        }
-                    }
-                }
                 shortcutsGroup
-                ForEach(controller.displays.filter(\.hasDDC)) { display in
-                    InputsGroup(display: display, controller: controller)
-                }
+                MonitorInputsGroups()
             }
         }
         .onAppear { shortcuts.registerAll() }
-    }
-
-    private var footer: LocalizedStringKey {
-        DDCChannel.isSupported
-            ? "Uses DDC/CI. A monitor that doesn't answer it is dimmed in software instead."
-            : "This Mac can't talk to monitors over DDC, so brightness dims the picture instead."
     }
 
     private var shortcutsGroup: some View {
@@ -109,7 +72,7 @@ struct DisplaysPage: View {
 
 /// Names of a monitor's inputs, which ones show, which one is this Mac's and where the
 /// quick switch goes.
-private struct InputsGroup: View {
+struct InputsGroup: View {
     let display: ManagedDisplay
     let controller: DisplayController
     @State private var names: [UInt8: String] = [:]
@@ -238,5 +201,81 @@ private struct ShortcutRecorder: View {
         guard recording else { return }
         recording = false
         DisplayShortcuts.shared.suspend(false)
+    }
+}
+
+/// Which displays show the notch: in Settings → Displays and the tour.
+struct NotchDisplaysGroup: View {
+    @AppStorage(NotchDisplays.key) private var notchDisplays = NotchDisplays.fallback
+    @AppStorage(SettingsKey.showOnDisplaysWithoutNotch)
+    private var showOnDisplaysWithoutNotch = SettingsDefault.showOnDisplaysWithoutNotch
+
+    var body: some View {
+        SettingsGroup(title: "Notch") {
+            ChoiceRow(title: "Show the notch on", options: NotchDisplays.allCases, selection: $notchDisplays) { $0.title }
+            if notchDisplays == .main {
+                RowDivider()
+                ToggleRow(title: "Show a notch on displays without one", isOn: $showOnDisplaysWithoutNotch)
+            }
+        }
+    }
+}
+
+/// The switch for monitor control, and the keys' Accessibility once it's on: in Settings →
+/// Displays and the tour.
+struct MonitorControlGroup: View {
+    @AppStorage(DisplayControl.enabledKey) private var enabled = false
+    /// Rechecked below: the row goes once Accessibility is allowed in System Settings.
+    @State private var keysAllowed = DisplayControl.keysAllowed
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.l) {
+            SettingsGroup(title: "Monitors", footer: footer) {
+                ToggleRow(
+                    title: "Control external displays",
+                    detail: "Brightness, volume and inputs of your monitors, from the notch and the keyboard.",
+                    isOn: Binding(get: { enabled }, set: { DisplayControl.setEnabled($0) })
+                )
+            }
+            if enabled, !keysAllowed {
+                SettingsGroup {
+                    SettingsRow(title: "Brightness and volume keys", detail: "Need Accessibility to reach the monitor under the pointer.") {
+                        // The prompt puts NotchOne in the Accessibility list and links to it,
+                        // the same as the other pages.
+                        PillButton(title: "Allow…") {
+                            SystemPromptWatcher.expectPrompt()
+                            let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
+                            _ = AXIsProcessTrustedWithOptions(options)
+                            keysAllowed = DisplayControl.keysAllowed
+                        }
+                    }
+                }
+            }
+        }
+        .task {
+            // Picks up Accessibility once it's granted in System Settings.
+            while !Task.isCancelled, !keysAllowed {
+                try? await Task.sleep(for: .seconds(2))
+                keysAllowed = DisplayControl.keysAllowed
+            }
+        }
+    }
+
+    private var footer: LocalizedStringKey {
+        DDCChannel.isSupported
+            ? "Uses DDC/CI. A monitor that doesn't answer it is dimmed in software instead."
+            : "This Mac can't talk to monitors over DDC, so brightness dims the picture instead."
+    }
+}
+
+/// Each monitor's inputs (names, which is the Mac's, the quick switch), for the monitors that
+/// answer DDC: in Settings → Displays and the tour.
+struct MonitorInputsGroups: View {
+    private let controller = DisplayController.shared
+
+    var body: some View {
+        ForEach(controller.displays.filter(\.hasDDC)) { display in
+            InputsGroup(display: display, controller: controller)
+        }
     }
 }

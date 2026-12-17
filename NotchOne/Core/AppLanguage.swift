@@ -26,6 +26,10 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
         return chosen.flatMap { code in allCases.first { $0 != .system && code.hasPrefix($0.rawValue) } } ?? .system
     }
 
+    /// The language the app started in, which is what's on screen until it restarts.
+    /// Touched at launch, so a choice made later doesn't count as the running one.
+    static let atLaunch = current()
+
     static func set(_ language: AppLanguage, defaults: UserDefaults = .standard) {
         if language == .system {
             defaults.removeObject(forKey: key)

@@ -157,7 +157,9 @@ final class NotchViewModel {
     var isTyping = false
     /// The panel may take keyboard focus: Settings (city search) or a tab you type into.
     var wantsKeyboard: Bool {
-        isOpen && (settingsPage != nil || (!showsCompact && selectedTab.takesTyping))
+        // The monitors' editor has name fields too.
+        isOpen && (settingsPage != nil || tourStep == .monitors
+            || (!showsCompact && (selectedTab.takesTyping || (selectedTab == .displays && isEditingDisplays))))
     }
     /// Bumped to put the cursor in the showing tab's text field (after a hotkey).
     private(set) var focusRequest = 0

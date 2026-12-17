@@ -14,6 +14,15 @@ struct IntegrationsPage: View {
     @AppStorage(SettingsKey.notificationsEnabled) private var notificationsEnabled = SettingsDefault.notificationsEnabled
     @AppStorage(SettingsKey.notificationsHideBanners) private var notificationsHideBanners = SettingsDefault.notificationsHideBanners
     @State private var accessibilityTrusted = AXIsProcessTrusted()
+    /// Watched: Bluetooth alerts start once Bluetooth has been asked for.
+    @AppStorage(PermissionGate.key) private var requestedPermissions = ""
+
+    /// On but waiting: no alerts until macOS has been asked for Bluetooth.
+    private var needsBluetooth: Bool {
+        bluetoothAlertsEnabled
+            && !LayoutLogic.contains(PermissionKind.bluetooth.rawValue, in: requestedPermissions)
+            && !PermissionGate.isGranted(.bluetooth)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.l) {
@@ -76,6 +85,11 @@ struct IntegrationsPage: View {
                 ToggleRow(title: "Battery alerts", isOn: $batteryAlertsEnabled)
                 RowDivider()
                 ToggleRow(title: "Bluetooth alerts", isOn: $bluetoothAlertsEnabled)
+                if needsBluetooth {
+                    SettingsRow(title: "Needs Bluetooth permission") {
+                        PillButton(title: "Allow…") { PermissionGate.markRequested(.bluetooth) }
+                    }
+                }
             }
             CommandLineGroup()
         }
@@ -204,7 +218,10 @@ struct PrivacyPage: View {
                 SettingsRow(title: "Calendars", detail: "Only to show your next event on Home") {
                     switch calendar.access {
                     case .granted: GrantedBadge()
-                    case .notAsked: PillButton(title: "Allow…") { calendar.requestAccess() }
+                    case .notAsked: PillButton(title: "Allow…") {
+                        SystemPromptWatcher.expectPrompt()
+                        calendar.requestAccess()
+                    }
                     case .denied: PillButton(title: "Open…") { PrivacyPane.open("Privacy_Calendars") }
                     }
                 }
@@ -276,7 +293,8 @@ struct AboutPage: View {
         let info = Bundle.main.infoDictionary
         let short = info?["CFBundleShortVersionString"] as? String ?? "?"
         let build = info?["CFBundleVersion"] as? String ?? "?"
-        return String(localized: "Version \(short) (\(build))")
+        let label = UpdateLogic.label(short)
+        return label == short ? String(localized: "Version \(short) (\(build))") : "\(label) (\(build))"
     }
 
     var body: some View {
@@ -350,7 +368,7 @@ private struct UpdatesGroup: View {
                 PillButton(title: "Check now") { updates.check() }
             }
         case .available(let update):
-            SettingsRow(title: "NotchOne \(update.version) is available", detail: update.notes.map(LocalizedStringKey.verbatim)) {
+            SettingsRow(title: "NotchOne \(UpdateLogic.label(update.version)) is available", detail: update.notes.map(LocalizedStringKey.verbatim)) {
                 HStack(spacing: Space.s) {
                     if let page = update.page {
                         PillButton(title: "What's new") { NSWorkspace.shared.open(page) }

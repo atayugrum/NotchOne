@@ -45,6 +45,16 @@ struct TourInNotchTests {
         return (model, defaults, name)
     }
 
+    @Test func monitorsStepTakesTypingForInputNames() {
+        let (model, defaults, name) = makeModel()
+        defer { defaults.removePersistentDomain(forName: name) }
+        model.startTour([.look, .monitors])
+        #expect(!model.wantsKeyboard)
+        model.nextTourStep()
+        #expect(model.tourStep == .monitors)
+        #expect(model.wantsKeyboard)
+    }
+
     @Test func tourOpensButCanBeClosed() {
         let (model, defaults, name) = makeModel()
         defer { defaults.removePersistentDomain(forName: name) }
@@ -138,9 +148,11 @@ struct PermissionGateTests {
     }
 
     @Test func earlierUsersSeeOnlyTheStepsAddedSince() {
-        #expect(OnboardingLogic.steps(seenVersion: 1) == [.newLook, .permissions, .features])
-        #expect(OnboardingLogic.steps(seenVersion: 2) == [.newLook, .features])
-        #expect(OnboardingLogic.steps(seenVersion: 3) == [.newLook])
+        let setUp: [OnboardingStep] = [.look, .screens, .monitors, .tabList, .pasha]
+        #expect(OnboardingLogic.steps(seenVersion: 1) == [.newLook] + setUp + [.permissions, .features])
+        #expect(OnboardingLogic.steps(seenVersion: 2) == [.newLook] + setUp + [.features])
+        #expect(OnboardingLogic.steps(seenVersion: 3) == [.newLook] + setUp)
+        #expect(OnboardingLogic.steps(seenVersion: 4) == setUp)
     }
 
     @Test func grantingAccessibilityEndsTheFlowWithSettingsStillOpen() {
@@ -199,5 +211,15 @@ struct PromptDetectionTests {
         // Levels measured on macOS 27: 8 for most prompts, 25 for location.
         #expect(SystemPromptWatcher.belowPrompts.rawValue < 8)
         #expect(SystemPromptWatcher.normalLevel.rawValue > 25)
+    }
+}
+
+@MainActor
+struct TabVisibilityTests {
+    @Test func theLastTabCantBeHidden() {
+        let available = NotchTab.allCases.filter { $0.inTabBar && !AppearanceLogic.unavailableTabs.contains($0) }
+        let allButOne = available.dropFirst().map(\.rawValue).joined(separator: ",")
+        #expect(TabsGroup.hidden(available[0], visible: false, in: allButOne) == nil)
+        #expect(TabsGroup.hidden(available[1], visible: true, in: allButOne) != nil)
     }
 }

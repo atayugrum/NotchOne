@@ -200,6 +200,13 @@ struct ShelfPage: View {
     @AppStorage(SettingsKey.openOnFileDrag) private var openOnFileDrag = SettingsDefault.openOnFileDrag
     @AppStorage(SettingsKey.catchScreenshots) private var catchScreenshots = SettingsDefault.catchScreenshots
     @AppStorage(SettingsKey.catchDownloads) private var catchDownloads = SettingsDefault.catchDownloads
+    /// Watched: the peeks start once folder access has been asked for.
+    @AppStorage(PermissionGate.key) private var requestedPermissions = ""
+
+    /// On but waiting: nothing peeks until macOS has been asked for the folders.
+    private var needsFolders: Bool {
+        (catchScreenshots || catchDownloads) && !LayoutLogic.contains(PermissionKind.folders.rawValue, in: requestedPermissions)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.l) {
@@ -210,6 +217,11 @@ struct ShelfPage: View {
                 ToggleRow(title: "Peek new screenshots", isOn: $catchScreenshots)
                 RowDivider()
                 ToggleRow(title: "Peek new downloads", isOn: $catchDownloads)
+                if needsFolders {
+                    SettingsRow(title: "Needs access to Desktop and Downloads") {
+                        PillButton(title: "Allow…") { PermissionGate.markRequested(.folders) }
+                    }
+                }
             }
         }
     }

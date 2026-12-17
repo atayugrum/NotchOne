@@ -8,6 +8,12 @@ enum LaunchAtLogin {
         SMAppService.mainApp.status == .enabled
     }
 
+    /// On as far as the switch goes: registered, even if macOS still waits for approval.
+    /// Turning it off then has to unregister it.
+    static var isOn: Bool {
+        isEnabled || needsApproval
+    }
+
     /// True when macOS wants the user to approve it in System Settings > Login Items.
     static var needsApproval: Bool {
         SMAppService.mainApp.status == .requiresApproval

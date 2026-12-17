@@ -5,6 +5,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var notches: NotchScreens?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        _ = AppLanguage.atLaunch
         // Unit tests launch the app as a host; don't put a window on screen then.
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
 

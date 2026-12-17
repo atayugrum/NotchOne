@@ -17,6 +17,8 @@ final class NotchWindowController {
     private var metrics: NotchMetrics?
     private var panelFrame: CGRect = .zero
     private var observers: [NSObjectProtocol] = []
+    /// The menu now open was opened from the notch (a picker in Settings, say).
+    private var menuFromNotch = false
     private var lastShowWithoutNotch: Bool?
     private var clickDwellTask: Task<Void, Never>?
     /// Runs the app-wide parts (tour, menu bar and camera watchers); one notch per app does.
@@ -55,8 +57,19 @@ final class NotchWindowController {
         for (name, isOpen) in [(NSMenu.didBeginTrackingNotification, true), (NSMenu.didEndTrackingNotification, false)] {
             observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated {
-                    self?.model?.isMenuOpen = isOpen
-                    if !isOpen { self?.hover?.evaluate() }
+                    guard let self else { return }
+                    self.model?.isMenuOpen = isOpen
+                    if isOpen {
+                        self.menuFromNotch = self.model?.isOpen == true
+                            && self.panel?.frame.contains(NSEvent.mouseLocation) == true
+                    } else {
+                        // The pointer is still where the menu was, often outside the notch: stay
+                        // open until it has come back in and left again, as after a hotkey. Only
+                        // for the notch's own menus, not Pasha's on the screen.
+                        if self.menuFromNotch, let model = self.model, model.isOpen { model.hold() }
+                        self.menuFromNotch = false
+                        self.hover?.evaluate()
+                    }
                 }
             })
         }

@@ -24,7 +24,8 @@ enum NotchLayout {
 
     /// The tour: the tab bar it points at, and room for a step's text and buttons.
     static func tourSize(base: CGSize) -> CGSize {
-        CGSize(width: max(base.width, 640), height: 400)
+        // Tall enough for a settings group under a step's text (the setup steps).
+        CGSize(width: max(base.width, 640), height: 470)
     }
 
     /// Extra height every tab gets over the chosen size: room for Home's quick actions,

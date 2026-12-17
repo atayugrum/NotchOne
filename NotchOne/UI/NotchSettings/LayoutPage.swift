@@ -2,8 +2,6 @@ import SwiftUI
 
 /// Settings → Layout: what goes where, in every state of the notch.
 struct LayoutPage: View {
-    @AppStorage(SettingsKey.tabOrder) private var tabOrder = SettingsDefault.tabOrder
-    @AppStorage(SettingsKey.hiddenTabs) private var hiddenTabs = SettingsDefault.hiddenTabs
     @AppStorage(SettingsKey.hiddenHeaderItems) private var hiddenHeader = ""
     @AppStorage(SettingsKey.hiddenCompactItems) private var hiddenCompact = ""
     @AppStorage(SettingsKey.earPriority) private var earPriority = SettingsDefault.earPriority
@@ -12,7 +10,7 @@ struct LayoutPage: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.l) {
-            tabsGroup
+            TabsGroup()
 
             SettingsGroup(title: "Bottom bar") {
                 ForEach(Array(HeaderItem.allCases.enumerated()), id: \.element) { index, item in
@@ -38,10 +36,33 @@ struct LayoutPage: View {
         }
     }
 
-    // MARK: - Tabs
+    // MARK: - Shared rows
 
-    private var tabsGroup: some View {
-        SettingsGroup(title: "Tabs", footer: "Drag to reorder. Hidden tabs stay out of the tab bar. With more than six, the rest go into the … menu.") {
+    private func earRow(_ title: LocalizedStringKey, value: EarClick, choose: @escaping (EarClick) -> Void) -> some View {
+        SettingsRow(title: title) {
+            PillMenu(value: value.title, options: EarClick.allCases.map { ($0.rawValue, $0.title) }) { name in
+                if let click = EarClick(rawValue: name) { choose(click) }
+            }
+        }
+    }
+
+    private func shown(_ name: String, hiddenIn list: Binding<String>) -> Binding<Bool> {
+        Binding {
+            !LayoutLogic.contains(name, in: list.wrappedValue)
+        } set: { visible in
+            list.wrappedValue = LayoutLogic.setting(name, in: list.wrappedValue, to: !visible)
+        }
+    }
+}
+
+/// The tab bar's tabs: show or hide each, and their order. In Settings → Layout and the tour.
+struct TabsGroup: View {
+    @AppStorage(SettingsKey.tabOrder) private var tabOrder = SettingsDefault.tabOrder
+    @AppStorage(SettingsKey.hiddenTabs) private var hiddenTabs = SettingsDefault.hiddenTabs
+    var footer: LocalizedStringKey = "Drag to reorder. Hidden tabs stay out of the tab bar. With more than six, the rest go into the … menu."
+
+    var body: some View {
+        SettingsGroup(title: "Tabs", footer: footer) {
             let tabs = AppearanceLogic.allTabs(order: tabOrder).filter(\.inTabBar)
             ForEach(Array(tabs.enumerated()), id: \.element) { index, tab in
                 if index > 0 { RowDivider() }
@@ -72,40 +93,27 @@ struct LayoutPage: View {
         Binding {
             !LayoutLogic.contains(tab.rawValue, in: hiddenTabs)
         } set: { visible in
-            let hidden = LayoutLogic.setting(tab.rawValue, in: hiddenTabs, to: !visible)
-            // Keep at least one tab.
-            let hiddenCount = hidden.split(separator: ",").count
-            guard hiddenCount < NotchTab.allCases.filter({ $0.inTabBar && !AppearanceLogic.unavailableTabs.contains($0) }).count else { return }
-            hiddenTabs = hidden
+            if let hidden = Self.hidden(tab, visible: visible, in: hiddenTabs) { hiddenTabs = hidden }
         }
     }
 
-    // MARK: - Shared rows
-
-    private func reorderButtons(index: Int, count: Int, title: String, move: @escaping (Int) -> Void) -> some View {
-        Group {
-            IconButton(symbol: "chevron.up", size: 10, frame: 22, label: "Move \(title) up") { move(-1) }
-                .disabled(index == 0)
-                .opacity(index == 0 ? 0.3 : 1)
-            IconButton(symbol: "chevron.down", size: 10, frame: 22, label: "Move \(title) down") { move(1) }
-                .disabled(index == count - 1)
-                .opacity(index == count - 1 ? 0.3 : 1)
-        }
+    /// The hidden list with `tab` shown or hidden; nil when that would hide the last tab.
+    static func hidden(_ tab: NotchTab, visible: Bool, in hiddenTabs: String) -> String? {
+        let hidden = LayoutLogic.setting(tab.rawValue, in: hiddenTabs, to: !visible)
+        let hiddenCount = hidden.split(separator: ",").count
+        guard hiddenCount < NotchTab.allCases.filter({ $0.inTabBar && !AppearanceLogic.unavailableTabs.contains($0) }).count else { return nil }
+        return hidden
     }
+}
 
-    private func earRow(_ title: LocalizedStringKey, value: EarClick, choose: @escaping (EarClick) -> Void) -> some View {
-        SettingsRow(title: title) {
-            PillMenu(value: value.title, options: EarClick.allCases.map { ($0.rawValue, $0.title) }) { name in
-                if let click = EarClick(rawValue: name) { choose(click) }
-            }
-        }
-    }
-
-    private func shown(_ name: String, hiddenIn list: Binding<String>) -> Binding<Bool> {
-        Binding {
-            !LayoutLogic.contains(name, in: list.wrappedValue)
-        } set: { visible in
-            list.wrappedValue = LayoutLogic.setting(name, in: list.wrappedValue, to: !visible)
-        }
+/// Up and down buttons for a row in a list you can reorder.
+@MainActor func reorderButtons(index: Int, count: Int, title: String, move: @escaping (Int) -> Void) -> some View {
+    Group {
+        IconButton(symbol: "chevron.up", size: 10, frame: 22, label: "Move \(title) up") { move(-1) }
+            .disabled(index == 0)
+            .opacity(index == 0 ? 0.3 : 1)
+        IconButton(symbol: "chevron.down", size: 10, frame: 22, label: "Move \(title) down") { move(1) }
+            .disabled(index == count - 1)
+            .opacity(index == count - 1 ? 0.3 : 1)
     }
 }
