@@ -226,6 +226,11 @@ final class ActivityState {
     let pasha = PashaCare()
     /// The main notch on screen (menu bar's display), for Pasha to land in.
     @ObservationIgnored var notchRect: CGRect?
+    /// The tour under way and its step. Kept here, not in a notch, so a notch window that's
+    /// remade (choosing which displays get a notch, in the tour itself) carries on from it.
+    @ObservationIgnored var tourInProgress: (steps: [OnboardingStep], index: Int)?
+    /// The release notes the "What's new" card shows, set when it opens after an update.
+    @ObservationIgnored var whatsNewNotes: [ReleaseNotes] = []
     /// The notch is open (any tab), so its closed shape isn't on screen.
     @ObservationIgnored var notchIsOpen = false
     /// The pet lives in the closed notch rather than around the screen (Settings → Appearance).

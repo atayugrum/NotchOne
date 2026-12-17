@@ -10,6 +10,12 @@ import os
 final class SystemAudioMeter {
     static let shared = SystemAudioMeter()
     static let enabledKey = "soundBarsFollowAudio"
+    /// Set when music played but the tap heard only silence for a while: what macOS does when
+    /// System Audio Recording isn't allowed (it doesn't refuse the tap, it feeds it zeros).
+    /// Cleared as soon as real sound arrives.
+    static let silencedKey = "soundBarsSilenced"
+    /// How long music must play into silence before it counts as not allowed.
+    static let silencedAfter: TimeInterval = 8
 
     static var isEnabled: Bool {
         UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true
@@ -25,6 +31,8 @@ final class SystemAudioMeter {
     private var tap: AudioTap?
     private var stopTask: Task<Void, Never>?
     private var wasEnabled = SystemAudioMeter.isListening
+    /// When the levels went silent while something was playing.
+    private var silentSince: Date?
 
     private init() {
         // A new output (AirPods connecting, headphones out) moves the music: listen there.
@@ -82,6 +90,7 @@ final class SystemAudioMeter {
     func requestAccess() {
         PermissionGate.markRequested(.systemAudio)
         UserDefaults.standard.set(true, forKey: Self.enabledKey)
+        UserDefaults.standard.removeObject(forKey: Self.silencedKey)
         start()
         guard listeners.allObjects.isEmpty, tap != nil, stopTask == nil else { return }
         stopTask = Task { [weak self] in
@@ -105,12 +114,31 @@ final class SystemAudioMeter {
         stopTask = nil
         tap?.stop()
         tap = nil
+        silentSince = nil
     }
 
     private func publish(_ levels: [Float]) {
         // A delivery queued just before the tap stopped mustn't wake the bars again.
         guard tap != nil, Self.isListening else { return }
+        noteSilence(levels)
         for view in listeners.allObjects { view.show(levels: levels) }
+    }
+
+    /// Music playing (a bar is listening) into nothing but zeros means macOS isn't letting
+    /// the tap hear it; Settings says so. Real sound clears it.
+    private func noteSilence(_ levels: [Float]) {
+        let defaults = UserDefaults.standard
+        if (levels.max() ?? 0) > AudioBarsNSView.silence {
+            silentSince = nil
+            if defaults.bool(forKey: Self.silencedKey) { defaults.removeObject(forKey: Self.silencedKey) }
+            return
+        }
+        guard !listeners.allObjects.isEmpty else { return }
+        let since = silentSince ?? Date()
+        silentSince = since
+        if Date().timeIntervalSince(since) >= Self.silencedAfter, !defaults.bool(forKey: Self.silencedKey) {
+            defaults.set(true, forKey: Self.silencedKey)
+        }
     }
 }
 

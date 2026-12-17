@@ -249,13 +249,30 @@ final class NotchWindowController {
         menuWatcher.start()
         self.menuWatcher = menuWatcher
 
-        // First launch: the tour. After an update: only the steps added since.
-        let steps = OnboardingLogic.pendingSteps()
-        if !steps.isEmpty {
+        // A tour under way when the notch window was remade goes on at its step. Otherwise,
+        // first launch: the tour; after an update: only the steps added since.
+        if let tour = activity.tourInProgress {
             Task { @MainActor [weak self] in
-                // Let the panel settle on screen first.
-                try? await Task.sleep(for: .milliseconds(800))
-                self?.startTour(steps)
+                try? await Task.sleep(for: .milliseconds(300))
+                self?.startTour(tour.steps, at: tour.index)
+            }
+        } else {
+            let steps = OnboardingLogic.pendingSteps()
+            let current = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+            let defaults = UserDefaults.standard
+            let notes = WhatsNew.pending(
+                seen: defaults.string(forKey: WhatsNew.seenKey), current: current,
+                tourPending: !steps.isEmpty, releases: WhatsNew.releases
+            )
+            // Seen either way: the tour covers a first install, the card an update.
+            defaults.set(current, forKey: WhatsNew.seenKey)
+            if !steps.isEmpty || !notes.isEmpty {
+                activity.whatsNewNotes = notes
+                Task { @MainActor [weak self] in
+                    // Let the panel settle on screen first.
+                    try? await Task.sleep(for: .milliseconds(800))
+                    self?.startTour(steps.isEmpty ? [.whatsNew] : steps)
+                }
             }
         }
 
@@ -389,9 +406,9 @@ final class NotchWindowController {
     }
 
     /// The tour in the notch, clickable straight away.
-    func startTour(_ steps: [OnboardingStep] = OnboardingStep.allCases) {
+    func startTour(_ steps: [OnboardingStep] = OnboardingLogic.fullTour, at index: Int = 0) {
         guard let model, let panel else { return }
-        model.startTour(steps)
+        model.startTour(steps, at: index)
         panel.ignoresMouseEvents = false
         hover?.evaluate()
     }

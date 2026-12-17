@@ -49,7 +49,7 @@ struct GlassPanel<S: Shape>: View {
         if let accent {
             shape.fill(
                 LinearGradient(
-                    colors: [accent.opacity(0.16 * amount), accent.opacity(0.36 * amount)],
+                    colors: [accent.opacity(0.22 * amount), accent.opacity(0.44 * amount)],
                     startPoint: .top,
                     endPoint: .bottom
                 )

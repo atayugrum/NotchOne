@@ -9,6 +9,8 @@ struct GeneralPage: View {
     @AppStorage(SystemAudioMeter.enabledKey) private var barsFollowAudio = true
     /// Watched so the switch below turns on once System Audio Recording is allowed.
     @AppStorage(PermissionGate.key) private var requestedPermissions = ""
+    /// The bars heard only silence while music played: macOS hasn't allowed it.
+    @AppStorage(SystemAudioMeter.silencedKey) private var barsSilenced = false
     @AppStorage(SettingsKey.gesturesEnabled) private var gesturesEnabled = SettingsDefault.gesturesEnabled
     @AppStorage(SettingsKey.earPreview) private var earPreview = SettingsDefault.earPreview
     @AppStorage(SettingsKey.hideFromCapture) private var hideFromCapture = SettingsDefault.hideFromCapture
@@ -61,6 +63,14 @@ struct GeneralPage: View {
                     detail: "Listens to what the Mac plays to move the bars beside the notch. macOS asks once; nothing is recorded.",
                     isOn: barsFollowAudioBinding
                 )
+                if barsFollowAudioBinding.wrappedValue && barsSilenced {
+                    SettingsRow(
+                        title: "macOS isn't letting NotchOne hear the music",
+                        detail: "Allow NotchOne under Screen & System Audio Recording; the bars play their own loop until then."
+                    ) {
+                        PillButton(title: "Open…") { PrivacyPane.open("Privacy_ScreenCapture") }
+                    }
+                }
                 RowDivider()
                 ToggleRow(
                     title: "Hide from screen sharing",
@@ -85,12 +95,15 @@ struct GeneralPage: View {
                     detail: "Sideways on the tabs switches tabs, on Now Playing or the closed notch skips tracks; down on the closed notch opens it.",
                     isOn: $gesturesEnabled
                 )
-                RowDivider()
-                ToggleRow(
-                    title: "Song name on hover",
-                    detail: "Pointing at the sides of the closed notch shows what's playing.",
-                    isOn: $earPreview
-                )
+                // Only a real notch has sides to point at; elsewhere the switch would do nothing.
+                if NSScreen.screens.contains(where: \.hasHardwareNotch) {
+                    RowDivider()
+                    ToggleRow(
+                        title: "Song name on hover",
+                        detail: "Pointing at the sides of the closed notch shows what's playing.",
+                        isOn: $earPreview
+                    )
+                }
             }
 
             SettingsGroup(

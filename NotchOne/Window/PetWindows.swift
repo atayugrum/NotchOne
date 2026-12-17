@@ -4,6 +4,9 @@ import SwiftUI
 /// A small borderless window for Pasha or a toy. It floats over other apps but stays out of
 /// full-screen ones and never takes keyboard focus. Clicks on its clear parts go through.
 final class PetPanel: NSPanel {
+    /// Follows "Hide from screen sharing", so a toy already flying changes with it too.
+    nonisolated(unsafe) private var captureObserver: NSObjectProtocol?
+
     init(size: CGSize, clickThrough: Bool = false) {
         super.init(
             contentRect: CGRect(origin: .zero, size: size),
@@ -23,6 +26,15 @@ final class PetPanel: NSPanel {
         animationBehavior = .none
         acceptsMouseMovedEvents = true
         if clickThrough { ignoresMouseEvents = true }
+        captureObserver = NotificationCenter.default.addObserver(
+            forName: UserDefaults.didChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.applyCaptureVisibility() }
+        }
+    }
+
+    deinit {
+        if let captureObserver { NotificationCenter.default.removeObserver(captureObserver) }
     }
 
     override var canBecomeKey: Bool { false }

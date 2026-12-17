@@ -68,8 +68,10 @@ struct OnboardingCard: View {
         let indent = TourType.iconSize + Space.m
         switch step {
         case .welcome: TourOpeningChoice().padding(.leading, indent)
-        case .newLook: TourSoundBars().padding(.leading, indent)
-        case .tabs: TourModeChoice().padding(.leading, indent)
+        // The sound bars' permission, unless the permissions step comes later anyway.
+        case .newLook:
+            if !model.tourSteps.contains(.permissions) { TourSoundBars().padding(.leading, indent) }
+        case .tabs: TourTabs()
         case .shortcuts: TourShortcuts().padding(.leading, indent)
         case .permissions: TourPermissions(weather: model.activity.weather, calendar: model.activity.calendar)
         case .features: TourFeatures()
@@ -81,8 +83,8 @@ struct OnboardingCard: View {
                 NotchDisplaysGroup()
             }
         case .monitors: TourMonitors()
-        case .tabList: TourTabs()
         case .pasha: PashaSettingsGroup()
+        case .whatsNew: WhatsNewList(notes: model.activity.whatsNewNotes)
         case .drop, .done: EmptyView()
         }
     }
@@ -131,17 +133,6 @@ private struct TourOpeningChoice: View {
             SegmentedChoice(options: [true, false], selection: $openOnHover) {
                 $0 ? String(localized: "On hover") : String(localized: "On click")
             }
-        }
-    }
-}
-
-private struct TourModeChoice: View {
-    @AppStorage(SettingsKey.notchMode) private var notchMode = SettingsDefault.notchMode
-
-    var body: some View {
-        HStack(spacing: Space.s) {
-            Text("Mode").font(TourType.row)
-            SegmentedChoice(options: NotchMode.allCases, selection: $notchMode) { $0.title }
         }
     }
 }
@@ -211,6 +202,34 @@ private struct TourFeatures: View {
     }
 }
 
+/// The release notes after an update, newest release first, and the full changelog on the site.
+private struct WhatsNewList: View {
+    let notes: [ReleaseNotes]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.m) {
+            ForEach(notes, id: \.version) { release in
+                VStack(alignment: .leading, spacing: Space.xs + 2) {
+                    if notes.count > 1 {
+                        Text(verbatim: UpdateLogic.label(release.version))
+                            .font(Typo.captionStrong)
+                            .foregroundStyle(.secondary)
+                    }
+                    ForEach(release.items, id: \.self) { item in
+                        HStack(alignment: .firstTextBaseline, spacing: Space.s) {
+                            Circle().fill(.secondary).frame(width: 4, height: 4).alignmentGuide(.firstTextBaseline) { $0.height + 1 }
+                            Text(item).font(TourType.message).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+            }
+            PillButton(title: "All changes", symbol: "arrow.up.right") {
+                if let url = URL(string: "https://notchone.one/changelog.html") { NSWorkspace.shared.open(url) }
+            }
+        }
+    }
+}
+
 /// Every tab as a tile: click to keep or drop it, drag to put it somewhere else.
 struct TourTabs: View {
     @AppStorage(SettingsKey.tabOrder) private var tabOrder = SettingsDefault.tabOrder
@@ -254,7 +273,7 @@ struct TourTabs: View {
         .draggable(tab.rawValue)
         .dropDestination(for: String.self) { names, _ in
             guard let moved = names.first.flatMap(NotchTab.init(rawValue:)), moved != tab else { return false }
-            withAnimation(Motion.quick) { tabOrder = AppearanceLogic.encode(LayoutLogic.move(moved, before: tab, in: tabs)) }
+            withAnimation(Motion.quick) { tabOrder = AppearanceLogic.order(saved: tabOrder, rearranged: LayoutLogic.move(moved, before: tab, in: tabs)) }
             return true
         }
         .accessibilityValue(Text(shown ? "On" : "Off"))

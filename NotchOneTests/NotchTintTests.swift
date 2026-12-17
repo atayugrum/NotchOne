@@ -3,6 +3,25 @@ import Testing
 @testable import NotchOne
 
 struct NotchTintTests {
+    private func colour(chosen: String?, playing: Bool, showsTab: Bool = true, nowPlaying: Bool = false, picking: Bool = false) -> String? {
+        NotchTint.glassColour(chosen: chosen, album: playing ? "album" : nil, tab: "tab", showsTab: showsTab,
+                              isNowPlaying: nowPlaying, isPicking: picking, albumTint: true, graphite: "graphite")
+    }
+
+    @Test func oneColourGivesWayToTheAlbumOnlyWhileMusicPlays() {
+        #expect(colour(chosen: "blue", playing: false) == "blue")
+        #expect(colour(chosen: "blue", playing: true) == "album")
+        #expect(colour(chosen: "blue", playing: false, picking: true) == "blue")
+        #expect(colour(chosen: "blue", playing: true, showsTab: false) == "album")
+    }
+
+    @Test func perTabGlassUsesTheTabOrTheAlbum() {
+        #expect(colour(chosen: nil, playing: true) == "tab")
+        #expect(colour(chosen: nil, playing: true, nowPlaying: true) == "album")
+        #expect(colour(chosen: nil, playing: false, picking: true) == "tab")
+        #expect(colour(chosen: nil, playing: false, showsTab: false) == "graphite")
+    }
+
     @Test func hexReadsAndWritesTheSameColour() throws {
         let colour = try #require(NotchTint.parse("#FF8000"))
         #expect(abs(colour.red - 1) < 0.001)

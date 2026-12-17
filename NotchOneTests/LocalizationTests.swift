@@ -35,6 +35,27 @@ struct LocalizationTests {
     }
 }
 
+struct GermanAndSpanishTests {
+    private func bundle(_ code: String) -> Bundle? {
+        Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:))
+    }
+
+    @Test func bothShipWithTheApp() throws {
+        let de = try #require(bundle("de"))
+        let es = try #require(bundle("es"))
+        #expect(de.localizedString(forKey: "Settings", value: nil, table: nil) == "Einstellungen")
+        #expect(es.localizedString(forKey: "Settings", value: nil, table: nil) == "Ajustes")
+        // Pasha's Play is a game, not the music's play button.
+        #expect(de.localizedString(forKey: "pasha.play", value: nil, table: nil) == "Spielen")
+        #expect(es.localizedString(forKey: "pasha.play", value: nil, table: nil) == "Jugar")
+        #expect(!de.localizedString(forKey: "NSCameraUsageDescription", value: nil, table: "InfoPlist").isEmpty)
+    }
+
+    @Test func everyLanguageIsOffered() {
+        #expect(AppLanguage.allCases.map(\.rawValue) == ["system", "en", "tr", "de", "es"])
+    }
+}
+
 struct AppLanguageTests {
     @Test func choiceIsStoredForThisAppOnly() {
         let name = "notchone-test-\(UUID().uuidString)"

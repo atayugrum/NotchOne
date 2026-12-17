@@ -14,6 +14,9 @@ enum LanguageStatus: Equatable, Sendable {
 @MainActor
 enum LanguageDownloader {
     private static var window: NSWindow?
+    /// Called once when the window goes, whichever way: done, Cancel or its close button.
+    private static var onFinish: (@MainActor () -> Void)?
+    private static var closeObserver: NSObjectProtocol?
 
     static func status(_ pair: TranslationPair) async -> LanguageStatus {
         if TranslateLogic.isSame(pair.source, pair.target) { return .installed }
@@ -22,12 +25,9 @@ enum LanguageDownloader {
 
     static func download(_ pair: TranslationPair, done: @escaping @MainActor () -> Void) {
         guard #available(macOS 15.0, *) else { return done() }
-        window?.close()
-        let view = LanguageDownloadView(pair: pair) {
-            window?.close()
-            window = nil
-            done()
-        }
+        finish()
+        onFinish = done
+        let view = LanguageDownloadView(pair: pair) { finish() }
         let window = NSWindow(
             contentRect: CGRect(x: 0, y: 0, width: 380, height: 150),
             styleMask: [.titled, .closable],
@@ -39,8 +39,24 @@ enum LanguageDownloader {
         window.contentViewController = NSHostingController(rootView: view)
         window.center()
         self.window = window
+        // The red close button skips the view's own finish: the status must refresh anyway.
+        closeObserver = NotificationCenter.default.addObserver(
+            forName: NSWindow.willCloseNotification, object: window, queue: .main
+        ) { _ in
+            MainActor.assumeIsolated { finish() }
+        }
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
+    }
+
+    private static func finish() {
+        if let closeObserver { NotificationCenter.default.removeObserver(closeObserver) }
+        closeObserver = nil
+        let callback = onFinish
+        onFinish = nil
+        window?.close()
+        window = nil
+        callback?()
     }
 }
 

@@ -6,6 +6,8 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
     case system
     case english = "en"
     case turkish = "tr"
+    case german = "de"
+    case spanish = "es"
 
     var id: String { rawValue }
 
@@ -15,6 +17,8 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
         case .system: String(localized: "System")
         case .english: "English"
         case .turkish: "Türkçe"
+        case .german: "Deutsch"
+        case .spanish: "Español"
         }
     }
 

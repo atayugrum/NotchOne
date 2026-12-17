@@ -75,8 +75,9 @@ final class NotchScreens {
         removeAll()
         mode = NotchDisplays.current
         reconcile()
-        // The choice was made in Settings, which went with the old windows.
-        active?.openSettings(.displays)
+        // The choice was made in Settings, which went with the old windows; in the tour, the
+        // new notch picks the tour up where it was instead.
+        if activity.tourInProgress == nil { active?.openSettings(.displays) }
     }
 
     func stop() {

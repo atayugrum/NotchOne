@@ -25,6 +25,8 @@ struct AppearanceTests {
         #expect(most.frost == 0)
         #expect(most.darkness < AppearanceLogic.glass(strength: 0.6).darkness)
         #expect(most.wash < 1)
+        // A chosen colour still shows clearly through the clearest glass.
+        #expect(most.wash >= 0.7)
         // Still dark enough for white text.
         #expect(most.darkness >= 0.19)
     }

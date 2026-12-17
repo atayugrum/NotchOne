@@ -3,8 +3,16 @@ import Testing
 @testable import NotchOne
 
 struct OnboardingLogicTests {
-    @Test func firstLaunchShowsEveryStep() {
-        #expect(OnboardingLogic.steps(seenVersion: 0) == OnboardingStep.allCases)
+    @Test func firstLaunchShowsEveryStepButWhatsNew() {
+        #expect(OnboardingLogic.steps(seenVersion: 0) == OnboardingStep.allCases.filter { $0 != .newLook && $0 != .whatsNew })
+        #expect(OnboardingLogic.fullTour.first == .welcome)
+        #expect(OnboardingLogic.fullTour.last == .done)
+    }
+
+    @Test func noSettingIsAskedTwice() {
+        // The tour once asked for the mode in two steps and the sound bars in two.
+        #expect(Set(OnboardingLogic.fullTour).count == OnboardingLogic.fullTour.count)
+        #expect(!OnboardingLogic.fullTour.contains(.newLook))
     }
 
     @Test func seenTourShowsNothing() {
@@ -19,7 +27,7 @@ struct OnboardingLogicTests {
         let name = "notchone-test-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!
         defer { defaults.removePersistentDomain(forName: name) }
-        #expect(OnboardingLogic.pendingSteps(defaults).count == OnboardingStep.allCases.count)
+        #expect(OnboardingLogic.pendingSteps(defaults) == OnboardingLogic.fullTour)
         OnboardingLogic.markSeen(defaults)
         #expect(OnboardingLogic.pendingSteps(defaults).isEmpty)
     }
@@ -43,6 +51,23 @@ struct TourInNotchTests {
         model.applySettings(defaults)
         model.tourDefaults = defaults
         return (model, defaults, name)
+    }
+
+    @Test func tourProgressOutlivesTheNotchWindow() {
+        let (model, defaults, name) = makeModel()
+        defer { defaults.removePersistentDomain(forName: name) }
+        model.startTour([.welcome, .screens, .done])
+        model.nextTourStep()
+        let kept = try? #require(model.activity.tourInProgress)
+        #expect(kept?.steps == [.welcome, .screens, .done])
+        #expect(kept?.index == 1)
+        // A notch window remade mid-tour starts from what was kept.
+        let (other, otherDefaults, otherName) = makeModel()
+        defer { otherDefaults.removePersistentDomain(forName: otherName) }
+        other.startTour(kept?.steps ?? [], at: kept?.index ?? 0)
+        #expect(other.tourStep == .screens)
+        other.endTour()
+        #expect(other.activity.tourInProgress == nil)
     }
 
     @Test func monitorsStepTakesTypingForInputNames() {
@@ -148,7 +173,7 @@ struct PermissionGateTests {
     }
 
     @Test func earlierUsersSeeOnlyTheStepsAddedSince() {
-        let setUp: [OnboardingStep] = [.look, .screens, .monitors, .tabList, .pasha]
+        let setUp: [OnboardingStep] = [.look, .screens, .tabs, .pasha, .monitors]
         #expect(OnboardingLogic.steps(seenVersion: 1) == [.newLook] + setUp + [.permissions, .features])
         #expect(OnboardingLogic.steps(seenVersion: 2) == [.newLook] + setUp + [.features])
         #expect(OnboardingLogic.steps(seenVersion: 3) == [.newLook] + setUp)
@@ -221,5 +246,47 @@ struct TabVisibilityTests {
         let allButOne = available.dropFirst().map(\.rawValue).joined(separator: ",")
         #expect(TabsGroup.hidden(available[0], visible: false, in: allButOne) == nil)
         #expect(TabsGroup.hidden(available[1], visible: true, in: allButOne) != nil)
+    }
+}
+
+struct TabOrderTests {
+    @Test func rearrangingKeepsUnavailableTabsInPlace() {
+        // Pasha is off: his tab isn't on screen, but it keeps its saved place.
+        let saved = "home,pasha,weather,shelf"
+        let full = AppearanceLogic.tabs(order: saved, hidden: "", unavailable: [])
+        var visible = full.filter { $0 != .pasha }
+        visible.swapAt(1, 2) // weather and shelf trade places
+        let order = AppearanceLogic.order(saved: saved, rearranged: visible).split(separator: ",").map(String.init)
+        #expect(Array(order.prefix(4)) == ["home", "pasha", "shelf", "weather"])
+        #expect(order.count == full.count)
+    }
+}
+
+struct WhatsNewTests {
+    private let releases = [
+        ReleaseNotes(version: "0.9.3", items: ["c"]),
+        ReleaseNotes(version: "0.9.2", items: ["b"]),
+        ReleaseNotes(version: "0.9.1", items: ["a"]),
+    ]
+
+    @Test func aFirstInstallShowsTheTourNotTheNotes() {
+        #expect(WhatsNew.pending(seen: nil, current: "0.9.3", tourPending: true, releases: releases).isEmpty)
+    }
+
+    @Test func anUpdateShowsWhatCameSince() {
+        let notes = WhatsNew.pending(seen: "0.9.1", current: "0.9.3", tourPending: false, releases: releases)
+        #expect(notes.map(\.version) == ["0.9.3", "0.9.2"])
+        #expect(WhatsNew.pending(seen: "0.9.3", current: "0.9.3", tourPending: false, releases: releases).isEmpty)
+    }
+
+    @Test func anUpdateFromBeforeTheNotesShowsTheCurrentRelease() {
+        // Beta 1 didn't record what it showed: only this release's notes.
+        let notes = WhatsNew.pending(seen: nil, current: "0.9.2", tourPending: false, releases: releases)
+        #expect(notes.map(\.version) == ["0.9.2"])
+    }
+
+    @Test func theNotesAreNeverPartOfTheTour() {
+        #expect(!OnboardingLogic.fullTour.contains(.whatsNew))
+        #expect(OnboardingLogic.steps(seenVersion: 1).contains(.whatsNew) == false)
     }
 }

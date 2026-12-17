@@ -105,13 +105,15 @@ struct NotchRootView: View {
         guard style == .glass else { return nil }
         let album = albumTint && model.activity.nowPlaying != nil ? model.activity.accent?.color : nil
         let chosen = NotchTint.single(mode: tintMode, hex: tintColor)?.color
-        if model.isOpen, model.settingsPage == nil, !model.showsCompact, model.tourStep == nil {
-            let tab = model.selectedTab
-            let own = chosen ?? tab.tint
-            return tab == .nowPlaying ? album ?? own : own
-        }
-        if let chosen { return album ?? chosen }
-        guard albumTint else { return nil }
-        return album ?? AccentColor.graphite.color
+        return NotchTint.glassColour(
+            chosen: chosen,
+            album: album,
+            tab: model.selectedTab.tint,
+            showsTab: model.isOpen && !model.showsCompact,
+            isNowPlaying: model.selectedTab == .nowPlaying,
+            isPicking: model.settingsPage != nil || model.tourStep != nil,
+            albumTint: albumTint,
+            graphite: AccentColor.graphite.color
+        )
     }
 }

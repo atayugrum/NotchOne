@@ -73,7 +73,8 @@ enum AppearanceLogic {
         // More glass: the tint lightens so more of what's behind shows through. (Liquid
         // Glass's clear variant looked darker over a bright desktop, so it isn't used.)
         let t = (s - pivot) / (1 - pivot)
-        return GlassLook(darkness: base - 0.22 * t, frost: 0, wash: 1 - 0.6 * t)
+        // The colour fades only a little: at 1 - 0.6t a chosen colour all but vanished.
+        return GlassLook(darkness: base - 0.22 * t, frost: 0, wash: 1 - 0.3 * t)
     }
 
     /// Real notches can't be drawn as a pill: the camera cutout would show.
@@ -135,6 +136,16 @@ enum AppearanceLogic {
     /// The hidden list without `tab`, so it shows in the tab bar.
     static func showing(_ tab: NotchTab, hidden: String) -> String {
         hidden.split(separator: ",").filter { $0 != Substring(tab.rawValue) }.joined(separator: ",")
+    }
+
+    /// The saved order after the tabs on screen were rearranged into `visible`: a tab that
+    /// isn't available now (Pasha while he's off, Displays without a monitor) keeps its place
+    /// instead of dropping to the end.
+    static func order(saved: String, rearranged visible: [NotchTab]) -> String {
+        let full = tabs(order: saved, hidden: "", unavailable: [])
+        var next = visible.makeIterator()
+        let shown = Set(visible)
+        return encode(full.map { shown.contains($0) ? next.next() ?? $0 : $0 })
     }
 
     static func encode(_ tabs: [NotchTab]) -> String {

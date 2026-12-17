@@ -213,7 +213,9 @@ struct NotchDisplaysGroup: View {
     var body: some View {
         SettingsGroup(title: "Notch") {
             ChoiceRow(title: "Show the notch on", options: NotchDisplays.allCases, selection: $notchDisplays) { $0.title }
-            if notchDisplays == .main {
+            // Off with no notched display connected, NotchOne would have nowhere to show (and
+            // no way back to this switch), so it's only offered when there is one.
+            if notchDisplays == .main, NSScreen.screens.contains(where: \.hasHardwareNotch) {
                 RowDivider()
                 ToggleRow(title: "Show a notch on displays without one", isOn: $showOnDisplaysWithoutNotch)
             }

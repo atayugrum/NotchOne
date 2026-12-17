@@ -54,7 +54,7 @@ final class AudioBarsNSView: NSView {
     private var followsSound = false
     private var lastSound: CFTimeInterval = 0
     /// Below this the music is too quiet to read (or there's no permission): use the loops.
-    private static let silence: Float = 0.04
+    static let silence: Float = 0.04
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()

@@ -71,7 +71,7 @@ struct TabsGroup: View {
                     Text(tab.title).font(Typo.body)
                     Spacer()
                     reorderButtons(index: index, count: tabs.count, title: tab.title) { offset in
-                        tabOrder = AppearanceLogic.encode(AppearanceLogic.move(tab, by: offset, in: tabs))
+                        tabOrder = AppearanceLogic.order(saved: tabOrder, rearranged: AppearanceLogic.move(tab, by: offset, in: tabs))
                     }
                     Toggle(tab.title, isOn: visibility(of: tab))
                         .toggleStyle(GlassSwitchStyle())
@@ -82,7 +82,7 @@ struct TabsGroup: View {
                 .draggable(tab.rawValue)
                 .dropDestination(for: String.self) { names, _ in
                     guard let moved = names.first.flatMap(NotchTab.init(rawValue:)) else { return false }
-                    tabOrder = AppearanceLogic.encode(LayoutLogic.move(moved, before: tab, in: tabs))
+                    tabOrder = AppearanceLogic.order(saved: tabOrder, rearranged: LayoutLogic.move(moved, before: tab, in: tabs))
                     return true
                 }
             }
@@ -100,8 +100,11 @@ struct TabsGroup: View {
     /// The hidden list with `tab` shown or hidden; nil when that would hide the last tab.
     static func hidden(_ tab: NotchTab, visible: Bool, in hiddenTabs: String) -> String? {
         let hidden = LayoutLogic.setting(tab.rawValue, in: hiddenTabs, to: !visible)
-        let hiddenCount = hidden.split(separator: ",").count
-        guard hiddenCount < NotchTab.allCases.filter({ $0.inTabBar && !AppearanceLogic.unavailableTabs.contains($0) }).count else { return nil }
+        // Only tabs that could show count: a hidden tab that isn't available now (Pasha
+        // while he's off) mustn't stop the last real one from being hidden or shown.
+        let available = NotchTab.allCases.filter { $0.inTabBar && !AppearanceLogic.unavailableTabs.contains($0) }
+        let hiddenCount = available.filter { LayoutLogic.contains($0.rawValue, in: hidden) }.count
+        guard hiddenCount < available.count else { return nil }
         return hidden
     }
 }

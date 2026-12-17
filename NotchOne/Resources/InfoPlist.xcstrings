@@ -39,6 +39,18 @@
             "state": "translated",
             "value": "NotchOne, Müzik ve Spotify'da çalanı gösterir ve çentikten oynatma, duraklatma ve parça atlamayı sağlar."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne zeigt, was in Musik und Spotify läuft, und lässt dich über die Notch abspielen, pausieren und Titel überspringen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne muestra lo que suena en Música y Spotify y te permite reproducir, pausar y saltar pistas desde el notch."
+          }
         }
       }
     },
@@ -55,6 +67,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "NotchOne, kulaklık ya da başka Bluetooth aygıtları bağlandığında veya bağlantısı kesildiğinde çentikte kısa bir uyarı gösterir."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne zeigt einen kurzen Hinweis in der Notch, wenn sich Kopfhörer oder andere Bluetooth-Geräte verbinden oder trennen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne muestra un breve aviso en el notch cuando se conectan o desconectan auriculares u otros dispositivos Bluetooth."
           }
         }
       }
@@ -73,6 +97,18 @@
             "state": "translated",
             "value": "Ayna sekmesi, aramadan önce kendinize bakabilmeniz için kameranızı gösterir. Hiçbir şey kaydedilmez."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Tab „Spiegel“ zeigt deine Kamera, damit du dich vor einem Anruf kurz ansehen kannst. Nichts wird aufgezeichnet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La pestaña Espejo muestra tu cámara para que puedas mirarte antes de una llamada. No se graba nada."
+          }
         }
       }
     },
@@ -89,6 +125,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "NotchOne yeni bir ekran görüntüsünü birkaç saniye çentikte gösterir; böylece onu doğrudan başka bir uygulamaya sürükleyebilirsiniz. Yalnızca yeni dosyalara bakar."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne zeigt ein neues Bildschirmfoto ein paar Sekunden lang in der Notch, damit du es direkt in eine andere App ziehen kannst. Es achtet nur auf neue Dateien."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne muestra una nueva captura de pantalla en el notch durante unos segundos, para que puedas arrastrarla directamente a otra app. Solo mira los archivos nuevos."
           }
         }
       }
@@ -107,6 +155,18 @@
             "state": "translated",
             "value": "Ekran görüntüleri buraya kaydediliyorsa NotchOne yenisini birkaç saniye çentikte gösterir. Yalnızca yeni dosyalara bakar."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne zeigt ein neues Bildschirmfoto ein paar Sekunden lang in der Notch, wenn Bildschirmfotos hier gesichert werden. Es achtet nur auf neue Dateien."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne muestra una nueva captura de pantalla en el notch durante unos segundos cuando las capturas se guardan aquí. Solo mira los archivos nuevos."
+          }
         }
       }
     },
@@ -124,6 +184,18 @@
             "state": "translated",
             "value": "NotchOne yeni bir indirmeyi birkaç saniye çentikte gösterir; böylece onu doğrudan başka bir uygulamaya sürükleyebilirsiniz. Yalnızca yeni dosyalara bakar."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne zeigt einen neuen Download ein paar Sekunden lang in der Notch, damit du ihn direkt in eine andere App ziehen kannst. Es achtet nur auf neue Dateien."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne muestra una nueva descarga en el notch durante unos segundos, para que puedas arrastrarla directamente a otra app. Solo mira los archivos nuevos."
+          }
         }
       }
     },
@@ -140,6 +212,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "NotchOne, bir Odak açıkken çentikte küçük bir ay gösterir."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne zeigt einen kleinen Mond in der Notch, solange ein Fokus aktiv ist."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne muestra una pequeña luna en el notch mientras hay un modo de concentración activo."
           }
         }
       }
@@ -170,6 +254,18 @@
             "state": "translated",
             "value": "NotchOne bulunduğunuz yerin hava durumunu gösterir. Hava durumu servisine yalnızca yaklaşık 1 km'ye yuvarlanmış bölgeniz gönderilir."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne zeigt das Wetter dort, wo du bist. Nur deine Gegend, auf etwa 1 km gerundet, wird an den Wetterdienst gesendet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne muestra el tiempo donde estás. Solo se envía tu zona, redondeada a 1 km aproximadamente, al servicio meteorológico."
+          }
         }
       }
     },
@@ -186,6 +282,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "NotchOne bulunduğunuz yerin hava durumunu gösterir. Hava durumu servisine yalnızca yaklaşık 1 km'ye yuvarlanmış bölgeniz gönderilir."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne zeigt das Wetter dort, wo du bist. Nur deine Gegend, auf etwa 1 km gerundet, wird an den Wetterdienst gesendet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne muestra el tiempo donde estás. Solo se envía tu zona, redondeada a 1 km aproximadamente, al servicio meteorológico."
           }
         }
       }
@@ -204,6 +312,18 @@
             "state": "translated",
             "value": "NotchOne sıradaki etkinliğini notch'ta gösterir. Takvimin bu Mac'te kalır."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne zeigt deinen nächsten Termin in der Notch. Dein Kalender bleibt auf diesem Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne muestra tu próximo evento en el notch. Tu calendario se queda en este Mac."
+          }
         }
       }
     },
@@ -220,6 +340,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "NotchOne sıradaki etkinliğini notch'ta gösterir. Takvimin bu Mac'te kalır."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne zeigt deinen nächsten Termin in der Notch. Dein Kalender bleibt auf diesem Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne muestra tu próximo evento en el notch. Tu calendario se queda en este Mac."
           }
         }
       }
@@ -238,6 +370,18 @@
             "state": "translated",
             "value": "NotchOne, notch'un yanındaki ses çubuklarını çaldığın müzikle oynatır. Hiçbir şey kaydedilmez ya da saklanmaz."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne bewegt die Klangbalken neben der Notch mit der Musik, die du abspielst. Nichts wird aufgezeichnet oder gespeichert."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne mueve las barras de sonido junto al notch con la música que reproduces. No se graba ni se guarda nada."
+          }
         }
       }
     },
@@ -254,6 +398,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "NotchOne yalnızca Mac'inin çaldığı sesi dinler, notch'un yanındaki ses çubuklarını oynatmak için. Hiçbir şey kaydedilmez ya da saklanmaz."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne hört nur, was dein Mac abspielt, um die Klangbalken neben der Notch zu bewegen. Nichts wird aufgezeichnet oder gespeichert."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NotchOne solo escucha lo que reproduce tu Mac, para mover las barras de sonido junto al notch. No se graba ni se guarda nada."
           }
         }
       }

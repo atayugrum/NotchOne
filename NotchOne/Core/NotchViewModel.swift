@@ -260,24 +260,31 @@ final class NotchViewModel {
 
     /// Shows the tour in the notch. Like anything held it closes once the cursor has visited and
     /// left, and hovering brings the tour back at the same step.
-    func startTour(_ steps: [OnboardingStep] = OnboardingStep.allCases) {
+    func startTour(_ steps: [OnboardingStep] = OnboardingLogic.fullTour, at index: Int = 0) {
         guard !steps.isEmpty else { return }
         withAnimation(Motion.open) {
             settingsPage = nil
             tourSteps = steps
-            tourIndex = 0
+            tourIndex = min(max(0, index), steps.count - 1)
         }
+        rememberTour()
         hold()
     }
 
     func nextTourStep() {
         guard tourIndex + 1 < tourSteps.count else { return endTour() }
         withAnimation(Motion.tab) { tourIndex += 1 }
+        rememberTour()
     }
 
     func previousTourStep() {
         guard tourIndex > 0 else { return }
         withAnimation(Motion.tab) { tourIndex -= 1 }
+        rememberTour()
+    }
+
+    private func rememberTour() {
+        activity.tourInProgress = tourSteps.isEmpty ? nil : (tourSteps, tourIndex)
     }
 
     /// Finished or skipped: either way it isn't shown again on launch.
@@ -288,6 +295,7 @@ final class NotchViewModel {
             tourSteps = []
             tourIndex = 0
         }
+        rememberTour()
     }
 
     func dragChanged(_ urls: [URL]) {

@@ -20,6 +20,22 @@ enum NotchTint {
         "#F97316", "#EF4444", "#EC4899", "#A855F7", "#6B7079",
     ]
 
+    /// The colour washed over the glass.
+    /// - One colour: that colour, or the album's while music plays (with album tint on).
+    /// - Per tab: each tab's own; Now Playing takes the album's while music plays. In Settings
+    ///   and the tour, the tab's colour too, so the choice shows; closed or compact, the album's
+    ///   or graphite (with album tint on), else none.
+    static func glassColour<C>(
+        chosen: C?, album: C?, tab: C, showsTab: Bool, isNowPlaying: Bool,
+        isPicking: Bool, albumTint: Bool, graphite: C
+    ) -> C? {
+        if let chosen { return album ?? chosen }
+        if showsTab, !isPicking { return isNowPlaying ? album ?? tab : tab }
+        if isPicking { return album ?? tab }
+        guard albumTint else { return nil }
+        return album ?? graphite
+    }
+
     /// The colour for every tab, or nil when each tab keeps its own (or the saved value is broken).
     static func single(mode: TintMode, hex: String) -> AccentColor? {
         mode == .single ? parse(hex) : nil
