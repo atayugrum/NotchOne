@@ -37,6 +37,14 @@ enum UpdateLogic {
         return parts.compactMap { $0 }
     }
 
+    /// What people see for a version. Until 1.0 every build is a beta, numbered 0.9.N inside
+    /// and shown as "Beta N"; from 1.0 on the number itself.
+    static func label(_ version: String) -> String {
+        guard let parts = components(version) else { return version }
+        if parts.first == 0, parts.count >= 3 { return String(localized: "Beta \(parts[2])") }
+        return parts.map(String.init).joined(separator: ".")
+    }
+
     /// 2.1 is newer than 2.0.9; 2.1 and 2.1.0 are the same.
     static func isNewer(_ candidate: String, than current: String) -> Bool {
         guard let new = components(candidate), let old = components(current) else { return false }

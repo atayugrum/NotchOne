@@ -30,6 +30,11 @@ struct UpdateLogicTests {
     @Test func versionsCompareByNumber() {
         #expect(UpdateLogic.isNewer("v2.1.0", than: "2.0.0"))
         #expect(UpdateLogic.isNewer("2.0.10", than: "2.0.9"))
+        // Betas are 0.9.N and come before 1.0, the launch.
+        #expect(UpdateLogic.isNewer("0.9.10", than: "0.9.9"))
+        #expect(UpdateLogic.isNewer("1.0.0", than: "0.9.25"))
+        #expect(UpdateLogic.label("0.9.3") == String(localized: "Beta 3"))
+        #expect(UpdateLogic.label("v1.0.0") == "1.0.0")
         #expect(UpdateLogic.isNewer("3", than: "2.9.9"))
         #expect(!UpdateLogic.isNewer("2.1", than: "2.1.0"))
         #expect(!UpdateLogic.isNewer("2.0.0", than: "2.1.0"))

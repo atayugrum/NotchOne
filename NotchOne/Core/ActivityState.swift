@@ -251,7 +251,7 @@ final class ActivityState {
             self?.live.handle(.say(text: String(localized: "\(device.name) battery is low: \(device.lowest ?? 0)%")))
         }
         updates.onFound = { [weak self] update in
-            self?.live.handle(.say(text: String(localized: "NotchOne \(update.version) is available. Settings → About")))
+            self?.live.handle(.say(text: String(localized: "NotchOne \(UpdateLogic.label(update.version)) is available. Settings → About")))
         }
     }
 
