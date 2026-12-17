@@ -1,4 +1,4 @@
-// English and Turkish. The choice is remembered; the first visit follows the browser's language.
+// English, Turkish, German and Spanish. The choice is remembered; the first visit follows the browser's language.
 (() => {
   const strings = {
     en: {
@@ -6,7 +6,7 @@
       "nav.home": "Home", "nav.features": "Features", "nav.privacy": "Privacy", "nav.support": "Feedback", "nav.download": "Download", "privacy.href": "privacy.html", "nav.terms": "Terms", "terms.href": "terms.html",
       "hero.tag": "Free for your MacBook", "hero.title": "Your notch,<br>doing something useful.",
       "hero.lead": "NotchOne shows what's playing, the weather, your devices, files and running jobs right in the MacBook notch. Free, with no accounts and no tracking.",
-      "hero.cta": "Download for macOS", "hero.more": "See what it does", "hero.note": "Beta 1, 12.7 MB. macOS 14 or later. Signed and notarized.",
+      "hero.cta": "Download for macOS", "hero.more": "See what it does", "hero.note": "Beta 2, 12.8 MB. macOS 14 or later. Signed and notarized.",
       "demo.menu1": "File", "demo.menu2": "Edit", "demo.menu3": "View", "demo.on": "On", "demo.cloudy": "Cloudy", "demo.battery": "Battery",
       "demo.hint": "Try it:", "demo.music": "Music", "demo.volume": "Volume", "demo.focus": "Focus", "demo.note": "Notification", "demo.noteTitle": "Ada: Lunch?", "demo.noteBody": "See you at one.", "demo.charge": "Charging", "demo.open": "Open",
       "demo.home": "Home", "demo.weather": "Weather", "demo.system": "System", "demo.translate": "Translate", "demo.notes": "Notes",
@@ -51,13 +51,14 @@
       "feedback.kind": "What's it about?", "feedback.bug": "Bug", "feedback.idea": "Idea", "feedback.question": "Question", "feedback.other": "Other", "feedback.message": "Your message",
       "feedback.empty": "Write a message first.", "feedback.send": "Open in my mail app", "feedback.note": "This opens your mail app with the message ready. Nothing is sent until you press send there.",
       "feedback.direct": "Or reach me directly", "feedback.mail": "Email", "feedback.copy": "Copy", "feedback.copied": "Copied", "feedback.linkedin": "Connect with me",
+      "nav.changelog": "Changes", "changelog.title": "NotchOne Changes", "changelog.heading": "What's new", "changelog.lead": "Every beta, newest first. NotchOne updates itself; this is what each update brought.",
     },
     tr: {
       "meta.title": "NotchOne", "meta.description": "NotchOne, MacBook notch'unu çalan müziğin, hava durumunun, dosyaların, çevirinin ve sistem bilgilerinin evine dönüştürür. Ücretsiz, hesap ve takip yok.",
       "nav.home": "Ana Sayfa", "nav.features": "Özellikler", "nav.privacy": "Gizlilik", "nav.support": "Geri Bildirim", "nav.download": "İndir", "privacy.href": "privacy-tr.html", "nav.terms": "Kullanım Şartları", "terms.href": "terms-tr.html",
       "hero.tag": "MacBook'un için ücretsiz", "hero.title": "Notch'un artık<br>işe yarıyor.",
       "hero.lead": "NotchOne çalan müziği, hava durumunu, cihazlarını, dosyalarını ve devam eden işlerini MacBook notch'unda gösterir. Ücretsiz, hesap yok, takip yok.",
-      "hero.cta": "macOS için indir", "hero.more": "Neler yapıyor?", "hero.note": "Beta 1, 12,7 MB. macOS 14 veya üstü. İmzalı ve onaylı.",
+      "hero.cta": "macOS için indir", "hero.more": "Neler yapıyor?", "hero.note": "Beta 2, 12,8 MB. macOS 14 veya üstü. İmzalı ve onaylı.",
       "demo.menu1": "Dosya", "demo.menu2": "Düzen", "demo.menu3": "Görünüm", "demo.on": "Açık", "demo.cloudy": "Bulutlu", "demo.battery": "Pil",
       "demo.hint": "Dene:", "demo.music": "Müzik", "demo.volume": "Ses", "demo.focus": "Odak", "demo.note": "Bildirim", "demo.noteTitle": "Ada: Öğle yemeği?", "demo.noteBody": "Birde görüşürüz.", "demo.charge": "Şarj", "demo.open": "Aç",
       "demo.home": "Ana Sayfa", "demo.weather": "Hava", "demo.system": "Sistem", "demo.translate": "Çeviri", "demo.notes": "Notlar",
@@ -102,6 +103,113 @@
       "feedback.kind": "Konu ne?", "feedback.bug": "Hata", "feedback.idea": "Fikir", "feedback.question": "Soru", "feedback.other": "Diğer", "feedback.message": "Mesajın",
       "feedback.empty": "Önce bir mesaj yaz.", "feedback.send": "Mail uygulamamda aç", "feedback.note": "Mail uygulaman mesaj hazır şekilde açılır. Oradan göndermeden hiçbir şey gitmez.",
       "feedback.direct": "Ya da doğrudan ulaş", "feedback.mail": "E-posta", "feedback.copy": "Kopyala", "feedback.copied": "Kopyalandı", "feedback.linkedin": "Benimle bağlantı kur",
+      "nav.changelog": "Değişiklikler", "changelog.title": "NotchOne Değişiklikler", "changelog.heading": "Neler yeni", "changelog.lead": "Her beta, en yenisi en üstte. NotchOne kendini günceller; her güncellemenin getirdikleri burada.",
+    },
+    de: {
+      "meta.title": "NotchOne", "meta.description": "NotchOne macht die Notch deines MacBook zum Zuhause für Musik, Wetter, Dateien, Übersetzung und Systemwerte. Kostenlos, ohne Accounts und ohne Tracking.", "nav.home": "Start",
+      "nav.features": "Funktionen", "nav.privacy": "Datenschutz", "nav.support": "Feedback",
+      "nav.download": "Download", "privacy.href": "privacy.html", "nav.terms": "Nutzungsbedingungen",
+      "terms.href": "terms.html", "hero.tag": "Kostenlos für dein MacBook", "hero.title": "Deine Notch,<br>endlich nützlich.",
+      "hero.lead": "NotchOne zeigt, was läuft, das Wetter, deine Geräte, Dateien und laufende Aufgaben direkt in der Notch deines MacBook. Kostenlos, ohne Accounts und ohne Tracking.", "hero.cta": "Für macOS laden", "hero.more": "Sieh, was es kann",
+      "hero.note": "Beta 2, 12,8 MB. macOS 14 oder neuer. Signiert und notarisiert.", "demo.menu1": "Ablage", "demo.menu2": "Bearbeiten",
+      "demo.menu3": "Darstellung", "demo.on": "An", "demo.cloudy": "Bewölkt",
+      "demo.battery": "Batterie", "demo.hint": "Probier’s aus:", "demo.music": "Musik",
+      "demo.volume": "Lautstärke", "demo.focus": "Fokus", "demo.note": "Mitteilung",
+      "demo.noteTitle": "Ada: Mittagessen?", "demo.noteBody": "Bis um eins.", "demo.charge": "Lädt",
+      "demo.open": "Öffnen", "demo.home": "Start", "demo.weather": "Wetter",
+      "demo.system": "System", "demo.translate": "Übersetzen", "demo.notes": "Notizen",
+      "demo.label": "Eine funktionierende Notch-Demo", "demo.try": "Probier die Notch aus", "marquee": "Jetzt läuft,Wetter,Ablage,AirDrop,Übersetzen,Zwischenablage,Suche,System,Gerätebatterien,Notizen,Mitteilungen,Fokus,Lautstärke,Helligkeit,Spiegel",
+      "ch.label": "Funktionen", "shape.notch": "Notch", "shape.pill": "Pille",
+      "ch.home.name": "Start", "ch.home.title": "Alles auf einen Blick", "ch.home.text": "Wenn nichts läuft, zeigt „Start“ die Uhrzeit, die Vorhersage und große Tasten für das, was du am meisten nutzt. Sobald Musik läuft, rückt sie nach vorn.",
+      "ch.nowplaying.name": "Jetzt läuft", "ch.nowplaying.title": "Deine Musik, ganz oben", "ch.nowplaying.text": "Musik, Spotify und Browser, mit Steuerung und der Albumfarbe. Die Balken neben der geschlossenen Notch bewegen sich mit dem Ton.",
+      "ch.weather.name": "Wetter", "ch.weather.title": "Die Vorhersage in der Notch", "ch.weather.text": "Jetzt, heute und die nächsten Tage, in deiner Sprache und deinen Einheiten.",
+      "ch.system.name": "System", "ch.system.title": "Dein Mac und seine Geräte", "ch.system.text": "CPU, Speicher und Netzwerk mit einer Minute Verlauf, dazu die Batterie deiner AirPods, Tastatur und Maus.",
+      "ch.displays.name": "Displays", "ch.displays.title": "Deine Monitore, über die Notch", "ch.displays.text": "Helligkeit und Lautstärke deiner externen Monitore, ihre Eingänge und ein Klick, um den Bildschirm an eine Konsole oder einen PC zu geben und zurück. Aus, bis du es einschaltest.",
+      "ch.translate.name": "Übersetzen", "ch.translate.title": "Übersetze alles", "ch.translate.text": "⌃⌥T übersetzt die Auswahl in jeder App, auf dem Gerät mit Apples Modellen.",
+      "ch.drop.name": "Ablegen", "ch.drop.title": "Dateien auf der Notch ablegen", "ch.drop.text": "Behalte sie in der Ablage, sende sie per AirDrop oder konvertiere und komprimiere Bilder und PDFs.",
+      "ch.notes.name": "Notizen", "ch.notes.title": "Ein Notizblock, der immer da ist", "ch.notes.text": "Er sichert beim Tippen und bleibt auf deinem Mac.",
+      "ch.alert.name": "Hinweise", "ch.alert.title": "Lesen, ohne wegzuklicken", "ch.alert.text": "Eine Mitteilung öffnet sich unter der Notch, mit App, Absender und Nachricht. Klick darauf, um zur App zu wechseln.",
+      "ch.notifications.name": "Mitteilungen", "ch.notifications.title": "Keine Mitteilung mehr verpassen", "ch.notifications.text": "Sie öffnen sich unter der Notch und bleiben in ihrem eigenen Tab, damit du sie später lesen kannst.",
+      "ch.pasha.name": "Pasha", "ch.pasha.title": "Ein Golden Retriever in deiner Notch", "ch.pasha.text": "Sein eigener Tab ist ein Garten: Füttere ihn, wirf ihm ein Spielzeug zu, bitte um einen Trick. Er kann auch auf deinem Bildschirm wohnen.",
+      "ch.compact.name": "Kompakt", "ch.compact.title": "Nur eine Zeile", "ch.compact.text": "Der Kompaktmodus hält die Notch klein, wenn du weniger auf dem Bildschirm willst.",
+      "ch.settings.name": "Einstellungen", "ch.settings.title": "Einstellungen, direkt da", "ch.settings.text": "Alles wird in der Notch eingestellt, so musst du nie unterbrechen, was du gerade tust.",
+      "ch.tour.name": "Tour", "ch.tour.title": "Eine kurze Tour zum Start", "ch.tour.text": "Beim ersten Start wirst du herumgeführt, und jede Berechtigung wartet auf deinen Klick.",
+      "nav.pasha": "Pasha", "pasha.tag": "Neu in 1.3", "pasha.title": "Lerne Pasha kennen.",
+      "pasha.lead": "Ein Golden Retriever, der in deiner Notch wohnt. Er schwebt an einem Ballon herunter, um über deinen Bildschirm zu streifen, macht ein Nickerchen, wenn du weg bist, und sagt dir, wenn ein Meeting gleich beginnt. Optional und so leise, wie du willst.", "pasha.gardenSrc": "images/pasha/garden-en.webp", "pasha.gardenAlt": "Pashas Garten in der geöffneten Notch: sein Haus, seine Spielzeugkiste, sein Bett und seine Näpfe",
+      "pasha.gardenCaption": "Sein eigener Tab: ein Garten mit Haus, Bett, Näpfen und Spielzeugkiste. Tag, Nacht, Regen und Schnee folgen deinem Wetter.", "pasha.shotNotch": "Neben der Notch, tanzend zu deiner Musik.", "pasha.shotNotchSrc": "images/pasha/real-notch-en.webp",
+      "pasha.shotBalloon": "Am Ballon aus der Notch herunter.", "pasha.shotBalloonSrc": "images/pasha/real-balloon-en.webp", "pasha.shotSpeak": "Ein Hinweis, wenn ein Meeting gleich beginnt.",
+      "pasha.shotSpeakSrc": "images/pasha/real-speak-en.webp", "pasha.shotButterfly": "Jagt Schmetterlinge, während du arbeitest.", "pasha.shotButterflySrc": "images/pasha/real-butterfly-en.webp",
+      "pasha.home": "In der Notch oder auf deinem Bildschirm", "pasha.homeText": "Er sitzt neben der Notch oder streift am unteren Bildschirmrand umher und schwebt an einem Ballon zwischen beidem hin und her. Ab und zu legt er sich von selbst in der Notch schlafen.", "pasha.play": "Wirf ihm ein Spielzeug zu",
+      "pasha.playText": "Ein Ball, ein Frisbee, seine Quietscheente: Wo es auch landet, er rennt hinterher und bringt es zurück.", "pasha.help": "Hilfsbereit, nicht anhänglich", "pasha.helpBubble": "Dein Meeting beginnt gleich",
+      "pasha.helpText": "Er bringt neue Bildschirmfotos und Downloads zur Ablage, erinnert dich an Meetings, schlägt nach einer Stunde eine Pause vor und fragt nur ab und zu nach Futter oder einem Spiel.", "pasha.weather": "Passend zum Wetter gekleidet", "pasha.weatherText": "Bei Regen eine Regenjacke, bei Kälte eine Mütze, bei Sonne eine Sonnenbrille.",
+      "pasha.tricks": "Tricks", "pasha.tricksText": "Pfote geben, Rolle, Drehen, Männchen machen, Platz, Gib Laut.", "pasha.pet": "Heb ihn hoch, streichel ihn",
+      "pasha.petText": "Zieh ihn irgendwohin und lass los, streich mit dem Zeiger über ihn, um ihn zu streicheln, oder leg Dateien auf ihm ab, damit er sie zur Ablage bringt. Schalte ihn unter Einstellungen → Erscheinungsbild ein.", "more.title": "Und das ist noch nicht alles.", "more.search": "Suche",
+      "more.searchText": "Durchsucht deine Zwischenablage, Ablage und Tabs.", "search.demo": "rechnung.pdf", "more.noteBubble": "Neue Nachricht",
+      "more.note": "Mitteilungen", "more.noteText": "Jede Mitteilung erscheint in der Notch, und du kannst sie später in ihrem eigenen Tab lesen.", "more.battery": "Gerätebatterien",
+      "more.batteryText": "AirPods, Tastatur und Maus, plus eine Warnung, wenn eine davon schwach wird.", "more.perm": "Du entscheidest", "more.permText": "Beim Start fragt nichts nach Berechtigungen. Jede wartet in der Tour auf deinen Klick.",
+      "more.colour": "Die Farbe des Albums", "more.colourText": "Die Notch nimmt die Farbe dessen an, was du gerade hörst.", "end.title": "Lass deine Notch arbeiten.",
+      "end.text": "Keine Accounts und keine Analysen in der App. Das Wetter erhält deine Gegend, auf etwa 1 km gerundet; alles andere bleibt auf deinem Mac.", "end.weather": "Wetterdaten von", "end.github": "Auf GitHub ansehen",
+      "end.support": "NotchOne unterstützen", "feedback.support": "Kostenlos nutzbar. Ein Kaffee hilft, es am Laufen zu halten.", "end.brands": "Apple, Mac, MacBook, AirPods und Spotify sind Marken ihrer jeweiligen Inhaber. NotchOne steht in keiner Verbindung zu ihnen.",
+      "feedback.title": "NotchOne Feedback", "feedback.heading": "Sag mir, was du denkst.", "feedback.lead": "Einen Fehler gefunden, fehlt dir eine Funktion oder willst du einfach Hallo sagen? Deine Nachricht kommt direkt bei mir an.",
+      "feedback.kind": "Worum geht’s?", "feedback.bug": "Fehler", "feedback.idea": "Idee",
+      "feedback.question": "Frage", "feedback.other": "Sonstiges", "feedback.message": "Deine Nachricht",
+      "feedback.empty": "Schreib zuerst eine Nachricht.", "feedback.send": "In meiner Mail-App öffnen", "feedback.note": "Damit öffnet sich deine Mail-App mit der fertigen Nachricht. Gesendet wird erst, wenn du dort auf Senden drückst.",
+      "feedback.direct": "Oder erreich mich direkt", "feedback.mail": "E-Mail", "feedback.copy": "Kopieren",
+      "feedback.copied": "Kopiert", "feedback.linkedin": "Vernetz dich mit mir", "nav.changelog": "Änderungen",
+      "changelog.title": "NotchOne – Änderungen", "changelog.heading": "Was ist neu", "changelog.lead": "Jede Beta, die neueste zuerst. NotchOne aktualisiert sich selbst; das hat jedes Update gebracht.",
+    },
+    es: {
+      "meta.title": "NotchOne", "meta.description": "NotchOne convierte el notch del MacBook en un hogar para lo que suena, el tiempo, los archivos, la traducción y las estadísticas del sistema. Gratis, sin cuentas ni rastreo.", "nav.home": "Inicio",
+      "nav.features": "Funciones", "nav.privacy": "Privacidad", "nav.support": "Comentarios",
+      "nav.download": "Descargar", "privacy.href": "privacy.html", "nav.terms": "Términos",
+      "terms.href": "terms.html", "hero.tag": "Gratis para tu MacBook", "hero.title": "Tu notch,<br>haciendo algo útil.",
+      "hero.lead": "NotchOne muestra lo que suena, el tiempo, tus dispositivos, archivos y tareas en curso justo en el notch del MacBook. Gratis, sin cuentas y sin rastreo.", "hero.cta": "Descargar para macOS", "hero.more": "Mira lo que hace",
+      "hero.note": "Beta 2, 12,8 MB. macOS 14 o posterior. Firmado y notarizado.", "demo.menu1": "Archivo", "demo.menu2": "Edición",
+      "demo.menu3": "Visualización", "demo.on": "Sí", "demo.cloudy": "Nublado",
+      "demo.battery": "Batería", "demo.hint": "Pruébalo:", "demo.music": "Música",
+      "demo.volume": "Volumen", "demo.focus": "Concentración", "demo.note": "Notificación",
+      "demo.noteTitle": "Ada: ¿Comemos?", "demo.noteBody": "Nos vemos a la una.", "demo.charge": "Cargando",
+      "demo.open": "Abrir", "demo.home": "Inicio", "demo.weather": "Tiempo",
+      "demo.system": "Sistema", "demo.translate": "Traducir", "demo.notes": "Notas",
+      "demo.label": "Una demo funcional del notch", "demo.try": "Prueba el notch", "marquee": "En reproducción,Tiempo,Estante,AirDrop,Traducir,Portapapeles,Buscar,Sistema,Baterías de dispositivos,Notas,Notificaciones,Concentración,Volumen,Brillo,Espejo",
+      "ch.label": "Funciones", "shape.notch": "Notch", "shape.pill": "Píldora",
+      "ch.home.name": "Inicio", "ch.home.title": "Todo de un vistazo", "ch.home.text": "Cuando no suena nada, Inicio muestra la hora, el pronóstico y botones grandes para lo que más usas. Cuando empieza la música, pasa al frente.",
+      "ch.nowplaying.name": "En reproducción", "ch.nowplaying.title": "Tu música, arriba", "ch.nowplaying.text": "Música, Spotify y navegadores, con controles y el color del álbum. Las barras junto al notch cerrado se mueven con el sonido.",
+      "ch.weather.name": "Tiempo", "ch.weather.title": "El pronóstico en el notch", "ch.weather.text": "Ahora, hoy y los próximos días, en tu idioma y tus unidades.",
+      "ch.system.name": "Sistema", "ch.system.title": "Tu Mac y sus dispositivos", "ch.system.text": "CPU, memoria y red con un minuto de historial, además de la batería de tus AirPods, teclado y ratón.",
+      "ch.displays.name": "Pantallas", "ch.displays.title": "Tus monitores, desde el notch", "ch.displays.text": "Brillo y volumen de tus monitores externos, sus entradas, y un clic para pasar la pantalla a una consola o un PC y volver. Desactivado hasta que lo actives.",
+      "ch.translate.name": "Traducir", "ch.translate.title": "Traduce lo que sea", "ch.translate.text": "⌃⌥T traduce la selección en cualquier app, en el dispositivo con los modelos de Apple.",
+      "ch.drop.name": "Soltar", "ch.drop.title": "Suelta archivos en el notch", "ch.drop.text": "Guárdalos en el Estante, envíalos por AirDrop, o convierte y comprime imágenes y PDF.",
+      "ch.notes.name": "Notas", "ch.notes.title": "Un bloc de notas siempre a mano", "ch.notes.text": "Se guarda mientras escribes y se queda en tu Mac.",
+      "ch.alert.name": "Avisos", "ch.alert.title": "Léelo sin salir de lo que haces", "ch.alert.text": "Una notificación se abre bajo el notch, con la app, el remitente y el mensaje. Haz clic para ir a la app.",
+      "ch.notifications.name": "Notificaciones", "ch.notifications.title": "No te pierdas ninguna notificación", "ch.notifications.text": "Se abren bajo el notch y se quedan en su propia pestaña, para que puedas leerlas más tarde.",
+      "ch.pasha.name": "Pasha", "ch.pasha.title": "Un golden retriever en tu notch", "ch.pasha.text": "Su propia pestaña es un jardín: dale de comer, lánzale un juguete, pídele un truco. También puede vivir suelto por tu pantalla.",
+      "ch.compact.name": "Compacto", "ch.compact.title": "Solo una fila", "ch.compact.text": "El modo compacto mantiene el notch pequeño cuando quieres menos cosas en pantalla.",
+      "ch.settings.name": "Ajustes", "ch.settings.title": "Los ajustes, ahí mismo", "ch.settings.text": "Todo se configura dentro del notch, así que nunca dejas lo que estás haciendo.",
+      "ch.tour.name": "Recorrido", "ch.tour.title": "Un breve recorrido para empezar", "ch.tour.text": "La primera vez que lo abres te enseña todo, y cada permiso espera a tu clic.",
+      "nav.pasha": "Pasha", "pasha.tag": "Novedad en la 1.3", "pasha.title": "Te presentamos a Pasha.",
+      "pasha.lead": "Un golden retriever que vive en tu notch. Baja flotando en un globo para pasear por tu pantalla, se echa la siesta cuando te alejas y te avisa cuando está a punto de empezar una reunión. Opcional, y tan discreto como quieras.", "pasha.gardenSrc": "images/pasha/garden-en.webp", "pasha.gardenAlt": "El jardín de Pasha en el notch abierto: su caseta, la caja de juguetes, la cama y los cuencos",
+      "pasha.gardenCaption": "Su propia pestaña: un jardín con su caseta, cama, cuencos y caja de juguetes. El día, la noche, la lluvia y la nieve siguen tu tiempo.", "pasha.shotNotch": "Junto al notch, bailando con tu música.", "pasha.shotNotchSrc": "images/pasha/real-notch-en.webp",
+      "pasha.shotBalloon": "Bajando del notch en un globo.", "pasha.shotBalloonSrc": "images/pasha/real-balloon-en.webp", "pasha.shotSpeak": "Un aviso cuando está a punto de empezar una reunión.",
+      "pasha.shotSpeakSrc": "images/pasha/real-speak-en.webp", "pasha.shotButterfly": "Persiguiendo mariposas mientras trabajas.", "pasha.shotButterflySrc": "images/pasha/real-butterfly-en.webp",
+      "pasha.home": "En el notch o en tu pantalla", "pasha.homeText": "Se sienta junto al notch o recorre la parte inferior de tu pantalla, y flota entre ambos en un globo. De vez en cuando se asoma él solo para echarse una siesta.", "pasha.play": "Lánzale un juguete",
+      "pasha.playText": "Una pelota, un frisbee, su pato de goma: caiga donde caiga, corre a por él y te lo trae.", "pasha.help": "Útil, no pesado", "pasha.helpBubble": "Tu reunión empieza pronto",
+      "pasha.helpText": "Lleva las nuevas capturas y descargas al Estante, te recuerda las reuniones, te sugiere un descanso después de una hora y solo pide comida o jugar de vez en cuando.", "pasha.weather": "Vestido según el tiempo", "pasha.weatherText": "Un chubasquero con lluvia, un gorro con frío, gafas de sol con sol.",
+      "pasha.tricks": "Trucos", "pasha.tricksText": "Dar la pata, rodar, girar, pedir, tumbarse, ladrar.", "pasha.pet": "Cógelo y acarícialo",
+      "pasha.petText": "Arrástralo a cualquier sitio y suéltalo, pasa el puntero por encima para acariciarlo o suelta archivos sobre él para el Estante. Actívalo en Ajustes → Apariencia.", "more.title": "Y no se queda ahí.", "more.search": "Buscar",
+      "more.searchText": "Busca en tu portapapeles, el Estante y las pestañas.", "search.demo": "invoice.pdf", "more.noteBubble": "Nuevo mensaje",
+      "more.note": "Notificaciones", "more.noteText": "Cada notificación aparece en el notch, y puedes leerla más tarde en su propia pestaña.", "more.battery": "Baterías de dispositivos",
+      "more.batteryText": "AirPods, teclado y ratón, y un aviso cuando a uno le queda poca batería.", "more.perm": "Tú decides", "more.permText": "Nada pide permiso al abrirse. Cada permiso espera a tu clic en el recorrido.",
+      "more.colour": "El color del álbum", "more.colourText": "El notch adopta el color de lo que estás escuchando.", "end.title": "Pon tu notch a trabajar.",
+      "end.text": "Sin cuentas ni analíticas en la app. El tiempo recibe tu zona redondeada a 1 km aproximadamente; todo lo demás se queda en tu Mac.", "end.weather": "Datos meteorológicos de", "end.github": "Ver en GitHub",
+      "end.support": "Apoya a NotchOne", "feedback.support": "De uso gratuito. Un café ayuda a mantenerlo.", "end.brands": "Apple, Mac, MacBook, AirPods y Spotify son marcas comerciales de sus respectivos propietarios. NotchOne no está afiliado a ellos.",
+      "feedback.title": "Comentarios sobre NotchOne", "feedback.heading": "Cuéntame qué te parece.", "feedback.lead": "¿Has encontrado un error, echas en falta una función o solo quieres saludar? Tu mensaje me llega directamente.",
+      "feedback.kind": "¿De qué se trata?", "feedback.bug": "Error", "feedback.idea": "Idea",
+      "feedback.question": "Pregunta", "feedback.other": "Otro", "feedback.message": "Tu mensaje",
+      "feedback.empty": "Primero escribe un mensaje.", "feedback.send": "Abrir en mi app de correo", "feedback.note": "Se abrirá tu app de correo con el mensaje listo. No se envía nada hasta que pulses enviar allí.",
+      "feedback.direct": "O escríbeme directamente", "feedback.mail": "Correo", "feedback.copy": "Copiar",
+      "feedback.copied": "Copiado", "feedback.linkedin": "Conecta conmigo", "nav.changelog": "Cambios",
+      "changelog.title": "NotchOne – Cambios", "changelog.heading": "Novedades", "changelog.lead": "Cada beta, la más reciente primero. NotchOne se actualiza solo; esto es lo que trajo cada actualización.",
     },
   };
 
@@ -109,7 +217,20 @@
   const read = () => { try { return localStorage.getItem("lang"); } catch { return null; } };
   const write = (lang) => { try { localStorage.setItem("lang", lang); } catch { /* private window */ } };
   const page = strings[root.lang] && root.dataset.alt ? root.lang : null; // a page that exists in one language
-  let current = read() || (navigator.language.toLowerCase().startsWith("tr") ? "tr" : "en");
+  const guess = () => ["tr", "de", "es"].find((lang) => navigator.language.toLowerCase().startsWith(lang)) ?? "en";
+  let current = read() || guess();
+  if (!strings[current]) current = "en";
+  // Pages written in one language exist in English and Turkish; German and Spanish read the English one.
+  const pageFor = (lang) => (lang === "tr" ? "tr" : "en");
+  // The sliding highlight sits under the chosen button, however many there are.
+  const markLanguage = () => {
+    document.querySelectorAll("[data-lang]").forEach((button) => button.setAttribute("aria-pressed", button.dataset.lang === current));
+    document.querySelectorAll(".lang").forEach((group) => {
+      const buttons = [...group.querySelectorAll("[data-lang]")];
+      group.style.setProperty("--n", buttons.length);
+      group.style.setProperty("--i", Math.max(0, buttons.findIndex((button) => button.dataset.lang === current)));
+    });
+  };
 
   const text = (key) => strings[current][key] ?? strings.en[key] ?? "";
   window.t = text;
@@ -127,14 +248,13 @@
     document.querySelectorAll("[data-i18n-label]").forEach((node) => node.setAttribute("aria-label", text(node.dataset.i18nLabel)));
     document.querySelectorAll("[data-i18n-src]").forEach((node) => node.setAttribute("src", text(node.dataset.i18nSrc)));
     document.querySelectorAll("[data-i18n-alt]").forEach((node) => node.setAttribute("alt", text(node.dataset.i18nAlt)));
-    document.querySelectorAll("[data-lang]").forEach((button) => button.setAttribute("aria-pressed", button.dataset.lang === current));
-    document.querySelectorAll(".lang").forEach((group) => group.classList.toggle("is-tr", current === "tr"));
+    markLanguage();
   }
 
   function choose(lang) {
     if (lang === current) return;
     write(lang);
-    if (page) {
+    if (page && pageFor(lang) !== page) {
       location.href = root.dataset.alt;
       return;
     }
@@ -149,12 +269,10 @@
 
   if (page) {
     // This page is written in one language: only its shared parts are translated here.
-    if (current !== page) { location.replace(root.dataset.alt); return; }
-    current = page;
+    if (pageFor(current) !== page) { location.replace(root.dataset.alt); return; }
     document.querySelectorAll("[data-i18n]").forEach((node) => { node.textContent = text(node.dataset.i18n); });
     document.querySelectorAll("[data-i18n-href]").forEach((node) => node.setAttribute("href", text(node.dataset.i18nHref)));
-    document.querySelectorAll("[data-lang]").forEach((button) => button.setAttribute("aria-pressed", button.dataset.lang === current));
-    document.querySelectorAll(".lang").forEach((group) => group.classList.toggle("is-tr", current === "tr"));
+    markLanguage();
   } else {
     apply();
   }

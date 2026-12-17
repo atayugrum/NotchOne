@@ -170,8 +170,7 @@ body.is-switching [data-i18n], body.is-switching .tabs, body.is-switching .marqu
 
 /* Language switch */
 .lang { position: relative; display: inline-flex; padding: 3px; border-radius: 999px; background: rgb(255 255 255 / .1); }
-.lang::before { content: ""; position: absolute; inset: 3px auto 3px 3px; width: calc(50% - 3px); border-radius: 999px; background: #fff4e4; transition: transform .35s var(--ease); }
-.lang.is-tr::before { transform: translateX(100%); }
+.lang::before { content: ""; position: absolute; inset: 3px auto 3px 3px; width: calc((100% - 6px) / var(--n, 2)); border-radius: 999px; background: #fff4e4; transform: translateX(calc(100% * var(--i, 0))); transition: transform .35s var(--ease); }
 .lang button { position: relative; font: inherit; font-size: 12px; font-weight: 700; color: rgb(255 244 228 / .75); background: none; border: 0; width: 32px; padding: 4px 0; cursor: pointer; transition: color .25s; }
 .lang button[aria-pressed="true"] { color: #1a0f08; }
 .lang button:focus-visible { outline: 2px solid var(--accent); border-radius: 999px; }
@@ -409,3 +408,10 @@ a.fb-link:hover { box-shadow: 0 0 0 1px rgb(255 190 110 / .5) inset; }
 .pasha-shot img { display: block; width: 100%; height: auto; border-radius: 18px; box-shadow: 0 0 0 1px rgb(255 255 255 / .1) inset, 0 18px 40px rgb(0 0 0 / .35); }
 .pasha-shot figcaption { margin-top: 8px; color: var(--muted); font-size: 14px; }
 @media (max-width: 720px) { .pasha-shots { grid-template-columns: 1fr; } }
+
+/* Changes: one tile per release, newest first. */
+.changelog .release { margin-bottom: 16px; }
+.changelog .release h2 { position: relative; margin: 0 0 2px; font-size: 20px; letter-spacing: -.01em; }
+.changelog .release time { position: relative; display: block; color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+.changelog .release ul { position: relative; margin: 0; padding-left: 18px; color: rgb(255 244 228 / .86); font-size: 15px; line-height: 1.55; }
+.changelog .release li + li { margin-top: 6px; }
