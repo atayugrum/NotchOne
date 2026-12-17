@@ -123,7 +123,9 @@ footer a, main a:not(.button), .page p a { color: var(--accent); }
 .notch::before { right: 100%; }
 .notch::after { left: 100%; transform: scaleX(-1); }
 .notch.has-label { width: 300px; }
-.notch.is-open { width: min(460px, calc(100vw - 32px)); height: 92px; border-radius: 0 0 24px 24px; }
+/* Wide enough for the menu in the longest language (Turkish, German); narrower screens wrap it. */
+:root { --menu-w: min(720px, calc(100vw - 32px)); }
+.notch.is-open { width: var(--menu-w); height: 92px; border-radius: 0 0 24px 24px; }
 .notch-bar {
   display: flex; align-items: center; gap: 8px; width: 100%; height: 36px; padding: 0 14px;
   font: inherit; font-size: 13px; font-weight: 600; color: inherit; background: none; border: 0; border-radius: inherit; cursor: pointer;
@@ -135,12 +137,12 @@ footer a, main a:not(.button), .page p a { color: var(--accent); }
 /* The menu keeps its open size and the notch uncovers it, so nothing shifts or spills out. */
 .notch-clip { position: absolute; inset: 36px 0 0; overflow: hidden; border-radius: 0 0 24px 24px; }
 .notch-menu {
-  position: absolute; top: 0; left: 50%; translate: -50% 0; width: min(460px, calc(100vw - 32px));
+  position: absolute; top: 0; left: 50%; translate: -50% 0; width: var(--menu-w);
   display: flex; align-items: center; justify-content: space-between; gap: 4px; height: 56px; padding: 0 14px 10px;
   opacity: 0; visibility: hidden; transition: opacity .1s, visibility .1s;
 }
 .notch.is-open .notch-menu { opacity: 1; visibility: visible; transition: opacity .25s .12s, visibility 0s; }
-.notch-menu a { color: rgb(255 244 228 / .8); text-decoration: none; font-size: 14px; font-weight: 500; padding: 6px 8px; border-radius: 999px; }
+.notch-menu a { color: rgb(255 244 228 / .8); text-decoration: none; font-size: 14px; font-weight: 500; padding: 6px 8px; border-radius: 999px; white-space: nowrap; }
 .notch-menu a:hover { color: #fff; }
 .notch-menu .notch-github { display: inline-flex; padding: 6px; }
 .notch-menu .notch-download { background: #fff4e4; color: #1a0f08; font-weight: 600; padding: 6px 13px; }
@@ -176,12 +178,18 @@ body.is-switching [data-i18n], body.is-switching .tabs, body.is-switching .marqu
 .lang button:focus-visible { outline: 2px solid var(--accent); border-radius: 999px; }
 .lang-corner { transition: opacity .25s; position: fixed; top: 9px; right: 14px; z-index: 21; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); background: rgb(0 0 0 / .45); box-shadow: 0 0 0 1px rgb(255 255 255 / .1); }
 .notch-menu .lang { display: none; }
+@media (max-width: 780px) {
+  /* Too narrow for one row: two centred rows. */
+  .notch.is-open { height: 128px; }
+  .notch-menu { flex-wrap: wrap; height: 92px; justify-content: center; align-content: center; }
+}
 @media (max-width: 620px) {
   .lang-corner { display: none; }
   .notch-menu .lang { display: inline-flex; }
   .notch-menu .lang button { width: 26px; }
-  .notch.is-open { height: 128px; }
-  .notch-menu { flex-wrap: wrap; height: 92px; justify-content: center; }
+  /* Three rows on a phone: the links in two, the languages under them. */
+  .notch.is-open { height: 164px; }
+  .notch-menu { height: 128px; }
 }
 
 /* Hero */
