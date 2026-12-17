@@ -36,11 +36,11 @@ targets:
       path: NotchOne/Info.plist
       properties:
         CFBundleDisplayName: NotchOne
-        CFBundleLocalizations: [en, tr]
+        CFBundleLocalizations: [en, tr, de, es]
         LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
         # Betas are 0.9.N, shown as "Beta N"; 1.0.0 is the launch.
-        CFBundleShortVersionString: "0.9.1"
-        CFBundleVersion: "12"
+        CFBundleShortVersionString: "0.9.2"
+        CFBundleVersion: "13"
         # GitHub's latest-release API for the repo releases are published to; empty turns
         # the update check off.
         NotchOneUpdateFeed: "https://notchone.one/update.json"
