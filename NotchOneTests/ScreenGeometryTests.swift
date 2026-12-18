@@ -124,7 +124,7 @@ struct ScreenGeometryTests {
     @Test func pillKeepsItsSizeAndNotchGrowsByItsNeck() {
         let size = PanelSize.regular.openSize
         #expect(NotchLayout.openSize(size, outline: .pill, notchHeight: 32) == size)
-        #expect(NotchLayout.openSize(size, outline: .notch, notchHeight: 32).height == size.height + 32 + 6 - 3 - 12)
+        #expect(NotchLayout.openSize(size, outline: .notch, notchHeight: 32).height == size.height + 32 + NotchLayout.neckGap - NotchLayout.pillGap - NotchLayout.pillTopInset)
     }
 
     @Test func panelIsTallEnoughForTheLargestNotch() {

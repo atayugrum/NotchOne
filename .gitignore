@@ -16,6 +16,6 @@ xcuserdata/
 website/downloads/
 
 # Kept locally, not part of the repository
-docs/
-design/
-scripts/
+/docs/
+/design/
+/scripts/

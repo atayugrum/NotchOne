@@ -136,13 +136,20 @@ private struct IslandToday: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: Space.s) {
-                header
-                row
-            }
-            // The buttons sit at the bottom; the spare room goes above them.
+            header
+            // Spare room is shared out between the rows, not all piled above the buttons.
             Spacer(minLength: Space.s)
-            QuickActions(model: model)
+            row
+            Spacer(minLength: Space.xs)
+            // Volume and brightness stacked beside the buttons, Control Center style, so
+            // they take no height of their own.
+            HStack(alignment: .center, spacing: QuickTileMetrics.spacing) {
+                QuickActions(model: model)
+                    .frame(maxWidth: .infinity)
+                HomeLevels()
+                    .frame(height: QuickTileMetrics.blockHeight)
+                    .fixedSize(horizontal: true, vertical: false)
+            }
         }
     }
 
@@ -251,7 +258,26 @@ private struct HourStrip: View {
     }
 }
 
-/// Big round buttons, Control Center style: filled while on.
+/// Sizes shared by the quick action buttons and the level bars beside them.
+enum QuickTileMetrics {
+    static let circle: CGFloat = 36
+    static let spacing: CGFloat = 6
+    static let radius: CGFloat = 11
+    /// A button and its name under it: the bars beside them are as tall.
+    static let blockHeight: CGFloat = 56
+}
+
+/// What a quick action button shows and does.
+private struct QuickAction: Identifiable {
+    let id: String
+    let symbol: String
+    let title: String
+    var isOn = false
+    let action: () -> Void
+}
+
+/// One row of round buttons with thin outline icons and their names under them; the one
+/// that's on turns white.
 private struct QuickActions: View {
     let model: NotchViewModel
 
@@ -259,28 +285,43 @@ private struct QuickActions: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            button("cup.and.saucer.fill", String(localized: "Keep Awake"), isOn: activity.keepAwake.isOn, tint: .green) {
-                activity.toggleKeepAwake()
-            }
-            button("lock.fill", String(localized: "Lock")) {
+            ForEach(actions) { QuickButton(item: $0).frame(maxWidth: .infinity) }
+        }
+    }
+
+    private var actions: [QuickAction] {
+        var items = [
+            QuickAction(id: "awake", symbol: "cup.and.saucer", title: String(localized: "Keep Awake"),
+                        isOn: activity.keepAwake.isOn) { activity.toggleKeepAwake() },
+            QuickAction(id: "lock", symbol: "lock", title: String(localized: "Lock")) {
                 model.close()
                 MacLock.lock()
-            }
-            if let console = consoleAction {
-                button(console.symbol, console.title, isOn: console.isOn, tint: .blue) {
-                    Task { await DisplayController.shared.toggleConsole() }
-                }
-            }
-            button("magnifyingglass", String(localized: "Search")) {
-                if let openSearch = model.openSearch { openSearch() } else { model.show(.search) }
-            }
-            if model.tabs.contains(.clipboard) {
-                button("doc.on.clipboard", String(localized: "Clipboard")) { model.selectTab(.clipboard) }
-            }
-            if model.tabs.contains(.shelf) {
-                button("tray.full", String(localized: "Shelf")) { model.selectTab(.shelf) }
-            }
+            },
+        ]
+        if let console = consoleAction {
+            items.append(QuickAction(id: "console", symbol: QuickActions.outline(console.symbol), title: console.title, isOn: console.isOn) {
+                Task { await DisplayController.shared.toggleConsole() }
+            })
         }
+        items.append(QuickAction(id: "search", symbol: "magnifyingglass", title: String(localized: "Search")) {
+            if let openSearch = model.openSearch { openSearch() } else { model.show(.search) }
+        })
+        if model.tabs.contains(.clipboard) {
+            items.append(QuickAction(id: "clipboard", symbol: "clipboard", title: String(localized: "Clipboard")) {
+                model.selectTab(.clipboard)
+            })
+        }
+        if model.tabs.contains(.shelf) {
+            items.append(QuickAction(id: "shelf", symbol: "tray", title: String(localized: "Shelf")) {
+                model.selectTab(.shelf)
+            })
+        }
+        return items
+    }
+
+    /// The outline form of a symbol, so every button's icon has the same weight.
+    static func outline(_ symbol: String) -> String {
+        symbol.hasSuffix(".fill") ? String(symbol.dropLast(5)) : symbol
     }
 
     /// The quick switch: the other input's name while the monitor shows the Mac, "Back to
@@ -296,43 +337,36 @@ private struct QuickActions: View {
               let other = controller.consoleInput(of: display) else { return nil }
         return (InputPortLabel.symbol(for: other.name), other.name, false)
     }
-
-    private func button(_ symbol: String, _ title: String, isOn: Bool = false, tint: Color = .white, action: @escaping () -> Void) -> some View {
-        QuickActionButton(symbol: symbol, title: title, isOn: isOn, tint: tint, action: action)
-            .frame(maxWidth: .infinity)
-    }
 }
 
-private struct QuickActionButton: View {
-    let symbol: String
-    let title: String
-    let isOn: Bool
-    let tint: Color
-    let action: () -> Void
+private struct QuickButton: View {
+    let item: QuickAction
     @State private var isHovering = false
 
     var body: some View {
-        Button(action: action) {
-            VStack(spacing: 4) {
-                Image(systemName: symbol)
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(isOn ? .white : .primary)
-                    .frame(width: 38, height: 38)
+        Button(action: item.action) {
+            VStack(spacing: 5) {
+                Image(systemName: item.symbol)
+                    .font(.system(size: 15, weight: .regular))
+                    .foregroundStyle(item.isOn ? Color.black : .white)
+                    .frame(width: QuickTileMetrics.circle, height: QuickTileMetrics.circle)
                     .background(
-                        isOn ? AnyShapeStyle(tint.gradient) : AnyShapeStyle(.white.opacity(isHovering ? 0.2 : 0.12)),
+                        item.isOn ? AnyShapeStyle(Color.white) : AnyShapeStyle(.white.opacity(isHovering ? 0.16 : 0.08)),
                         in: Circle()
                     )
-                    .scaleEffect(isHovering ? 1.06 : 1)
-                Text(title)
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(.secondary)
+                    .scaleEffect(isHovering ? 1.05 : 1)
+                Text(item.title)
+                    .font(.system(size: 10.5))
+                    .foregroundStyle(.white.opacity(item.isOn ? 0.9 : 0.6))
                     .lineLimit(1)
+                    .minimumScaleFactor(0.75)
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .onHover { hovering in withAnimation(Motion.hover) { isHovering = hovering } }
-        .accessibilityLabel(title)
+        .accessibilityLabel(item.title)
+        .accessibilityAddTraits(item.isOn ? .isSelected : [])
     }
 }
 

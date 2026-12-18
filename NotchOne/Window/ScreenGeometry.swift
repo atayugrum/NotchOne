@@ -41,7 +41,7 @@ enum NotchLayout {
     static let pillGap: CGFloat = 3
     /// Space above the header: a plain margin on a pill, or below the black neck on a notch.
     static let pillTopInset = Space.m
-    static let neckGap: CGFloat = 6
+    static let neckGap: CGFloat = 14
 
     /// Open sizes are measured for the pill. A notch spends its top on the black neck,
     /// so it grows by the difference: both outlines get the same content area, and

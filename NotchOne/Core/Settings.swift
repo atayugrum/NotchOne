@@ -85,7 +85,9 @@ enum SettingsDefault {
     static let petHome = PetHome.screen
     static let petAccessory = PetAccessory.none
     static let petDressForWeather = true
-    static let notchOutline = NotchOutline.notch
+    // Displays without a notch get the pill unless you pick otherwise; a real notch always
+    // uses its own shape, at the size macOS reports for it.
+    static let notchOutline = NotchOutline.pill
     static let panelSize = PanelSize.regular
     static let tabOrder = AppearanceLogic.encode(NotchTab.allCases)
     /// Mirror is optional, so it starts hidden.

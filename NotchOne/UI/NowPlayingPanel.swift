@@ -6,11 +6,25 @@ struct NowPlayingPanel: View {
     /// Album tint for the glow behind the artwork, or nil.
     var glow: Color?
 
+    /// The cover fills the tab's height (within reason), so a large notch isn't a small
+    /// player stuck to the top with empty glass below.
+    static func artworkSize(for room: CGSize) -> CGFloat {
+        min(max(132, room.height - 16), 220, room.width * 0.34)
+    }
+
     var body: some View {
+        GeometryReader { room in
+            let art = Self.artworkSize(for: room.size)
+            player(artwork: art)
+                .frame(width: room.size.width, height: room.size.height, alignment: .leading)
+        }
+    }
+
+    private func player(artwork art: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             if let info = activity.nowPlaying {
                 HStack(spacing: Space.l + 2) {
-                    ArtworkView(image: activity.artwork, size: 132, cornerRadius: 24, glow: glow)
+                    ArtworkView(image: activity.artwork, size: art, cornerRadius: art * 0.18, glow: glow)
                         .opensPlayer(activity)
                         .id(info.trackKey)
                         .transition(.scale(scale: 0.85).combined(with: .opacity))
@@ -19,9 +33,9 @@ struct NowPlayingPanel: View {
                         HStack(alignment: .top) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(info.title)
-                                    .font(.system(size: 20, weight: .semibold))
+                                    .font(.system(size: art >= 170 ? 24 : 20, weight: .semibold))
                                 Text(subtitle(for: info))
-                                    .font(.system(size: 13))
+                                    .font(.system(size: art >= 170 ? 15 : 13))
                                     .foregroundStyle(.secondary)
                             }
                             .lineLimit(1)

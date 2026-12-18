@@ -279,10 +279,11 @@ private struct RoundAction: View {
 }
 
 /// A thick Control Center style slider: the fill is the level, the symbol sits inside.
-private struct FatSlider: View {
+struct FatSlider: View {
     let level: Float
     let symbol: String
     let label: LocalizedStringKey
+    var height: CGFloat = 26
     let onChange: (Float) -> Void
 
     var body: some View {
@@ -293,7 +294,7 @@ private struct FatSlider: View {
                 Capsule().fill(.white.opacity(0.14))
                 Capsule()
                     .fill(.white)
-                    .frame(width: max(26, fill))
+                    .frame(width: max(height, fill))
                     .animation(.easeOut(duration: 0.08), value: level)
                 Image(systemName: symbol)
                     .font(.system(size: 12, weight: .semibold))
@@ -309,7 +310,7 @@ private struct FatSlider: View {
                 }
             )
         }
-        .frame(height: 26)
+        .frame(height: height)
         .accessibilityElement()
         .accessibilityLabel(Text(label))
         .accessibilityValue(Text("\(Int((level * 100).rounded()))%"))
@@ -322,13 +323,12 @@ private struct FatSlider: View {
 private struct KeysHint: View {
     var body: some View {
         Button {
-            if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
-                NSWorkspace.shared.open(url)
-            }
+            PrivacyPane.open("Privacy_Accessibility")
         } label: {
             Label("Allow NotchOne in Privacy & Security → Accessibility for the brightness and volume keys", systemImage: "lock.shield")
                 .font(Typo.micro)
-                .lineLimit(1)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .buttonStyle(.plain)
         .foregroundStyle(.orange)

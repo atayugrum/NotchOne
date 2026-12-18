@@ -206,22 +206,24 @@ struct CardMessage<Actions: View>: View {
     var detail: LocalizedStringKey?
     @ViewBuilder let actions: Actions
 
+    /// Centred in the card, like an empty list in macOS: a small message alone in the corner
+    /// of a big card read as something missing.
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.s + 2) {
-            HStack(spacing: Space.s + 2) {
-                CardGlyph(symbol: symbol, tint: tint)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(title).font(Typo.title)
-                    if let detail {
-                        Text(detail).font(Typo.caption).foregroundStyle(.secondary).lineLimit(2)
-                    }
+        VStack(spacing: Space.s) {
+            CardGlyph(symbol: symbol, tint: tint)
+            VStack(spacing: 2) {
+                Text(title).font(Typo.title)
+                if let detail {
+                    Text(detail).font(Typo.caption).foregroundStyle(.secondary).lineLimit(2)
                 }
-                .fixedSize(horizontal: false, vertical: true)
             }
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: Space.s) { actions }
+                .padding(.top, 2)
         }
         .padding(Space.card)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .glassCard()
     }
 }

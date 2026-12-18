@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Background of the open notch: a solid black "neck" exactly the notch's height that
-/// fades into a Liquid Glass body, so the panel looks like it pours out of the notch.
+/// Background of the open notch: glass, black where the notch is, fading out to the sides
+/// and just below it, so the panel looks like it pours out of the notch.
 ///
 /// With Reduce Transparency or the Classic style it is a solid surface instead.
 struct GlassPanel<S: Shape>: View {
@@ -9,13 +9,15 @@ struct GlassPanel<S: Shape>: View {
     let style: NotchStyle
     /// 0...1, see `AppearanceLogic.glass(strength:)`.
     let strength: Double
-    /// Height of the solid band at the top. 0 for none.
+    /// Height of the hardware notch. 0 for none.
     let neckHeight: CGFloat
+    /// Width of the hardware notch: the black is full there and fades out to each side.
+    var neckWidth: CGFloat = 0
     /// Light colour wash over the glass (album colour), or nil.
     let accent: Color?
 
     /// How far the neck fades into the glass.
-    static var neckFade: CGFloat { 28 }
+    static var neckFade: CGFloat { 18 }
 
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -37,7 +39,7 @@ struct GlassPanel<S: Shape>: View {
                     accentWash(look.wash)
                 }
                 if style == .glass, neckHeight > 0 {
-                    shape.fill(neckGradient(height: proxy.size.height))
+                    neck(in: proxy.size)
                 }
             }
         }
@@ -59,33 +61,39 @@ struct GlassPanel<S: Shape>: View {
         }
     }
 
-    private func neckGradient(height: CGFloat) -> LinearGradient {
-        let solidEnd = min(1, neckHeight / max(height, 1))
-        let fadeEnd = min(1, (neckHeight + Self.neckFade) / max(height, 1))
-        return LinearGradient(
-            stops: [
-                .init(color: .black, location: 0),
-                .init(color: .black, location: solidEnd),
-                .init(color: .black.opacity(0), location: fadeEnd),
-            ],
-            startPoint: .top,
-            endPoint: .bottom
-        )
+    /// The black pouring out of the notch (see `NeckShade`); a plain fade down if the
+    /// notch's width isn't known.
+    @ViewBuilder
+    private func neck(in size: CGSize) -> some View {
+        if neckWidth > 0, let image = NeckShade.image(width: size.width, notchWidth: neckWidth, notchHeight: neckHeight) {
+            Image(decorative: image, scale: 1)
+                .resizable()
+                .interpolation(.high)
+                .frame(width: size.width, height: neckHeight + NeckShade.reachDown)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .clipShape(shape)
+        } else {
+            shape.fill(LinearGradient(
+                stops: [
+                    .init(color: .black, location: 0),
+                    .init(color: .black, location: min(1, neckHeight / max(size.height, 1))),
+                    .init(color: .black.opacity(0), location: min(1, (neckHeight + Self.neckFade) / max(size.height, 1))),
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            ))
+        }
     }
 }
 
 extension View {
-    /// Liquid Glass on macOS 26; a blur of what's behind the window before that.
-    @ViewBuilder
+    /// A blur of what's behind the window. Liquid Glass (macOS 26) was tried and dropped: its
+    /// lensing draws a bright band along the inside of the edge, which read as a frame.
     func notchGlass<S: Shape>(darkness: Double, in shape: S) -> some View {
-        if #available(macOS 26.0, *) {
-            glassEffect(.regular.tint(.black.opacity(darkness)), in: shape)
-        } else {
-            background {
-                BehindWindowBlur()
-                    .overlay(Color.black.opacity(darkness))
-                    .clipShape(shape)
-            }
+        background {
+            BehindWindowBlur()
+                .overlay(Color.black.opacity(darkness))
+                .clipShape(shape)
         }
     }
 }
