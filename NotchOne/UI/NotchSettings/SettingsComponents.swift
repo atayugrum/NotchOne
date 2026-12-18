@@ -243,9 +243,15 @@ struct RowDivider: View {
 }
 
 enum PrivacyPane {
+    /// Opens Privacy & Security at `anchor` (Privacy_Automation, Privacy_Camera…) in System
+    /// Settings, falling back to the older address.
     static func open(_ anchor: String) {
-        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(anchor)") {
-            NSWorkspace.shared.open(url)
+        let addresses = [
+            "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?\(anchor)",
+            "x-apple.systempreferences:com.apple.preference.security?\(anchor)",
+        ]
+        for address in addresses {
+            if let url = URL(string: address), NSWorkspace.shared.open(url) { return }
         }
     }
 }

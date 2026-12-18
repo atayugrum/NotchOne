@@ -325,7 +325,12 @@ private struct TourPermissions: View {
     var body: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.s), count: 2), alignment: .leading, spacing: 6) {
             tile("location.fill", "Weather where you are", state: location == .authorizedAlways || location == .authorized ? .granted : .off) {
-                weather.useCurrentLocation()
+                // Once refused, macOS won't ask again: open its settings instead.
+                if location == .denied || location == .restricted {
+                    PrivacyPane.open("Privacy_LocationServices")
+                } else {
+                    weather.useCurrentLocation()
+                }
             }
             tile("calendar", "Show my next event", state: calendar.access == .granted ? .granted : .off) {
                 // Once refused, macOS won't ask again: open its settings instead.
@@ -355,6 +360,7 @@ private struct TourPermissions: View {
             }
             tile("person.crop.square", "Mirror tab (camera)", state: camera == .authorized ? .granted : .off) {
                 hiddenTabs = AppearanceLogic.showing(.mirror, hidden: hiddenTabs)
+                if camera == .denied || camera == .restricted { return PrivacyPane.open("Privacy_Camera") }
                 Task {
                     _ = await AVCaptureDevice.requestAccess(for: .video)
                     camera = AVCaptureDevice.authorizationStatus(for: .video)

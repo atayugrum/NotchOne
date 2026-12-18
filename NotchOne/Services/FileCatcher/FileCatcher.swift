@@ -21,6 +21,14 @@ enum FileCatchLogic {
         return type.conforms(to: .image) || type.conforms(to: .movie)
     }
 
+    /// How long a file that was shown can't be shown again: a browser that removes the
+    /// finished download and writes it once more made it "new" twice, and Pasha fetched it twice.
+    static let repeatWindow: TimeInterval = 120
+
+    static func isRepeat(_ path: String, shown: [String: Date], now: Date = Date()) -> Bool {
+        shown[path].map { now.timeIntervalSince($0) < repeatWindow } ?? false
+    }
+
     static func newNames(previous: Set<String>, current: Set<String>) -> [String] {
         current.subtracting(previous).filter(isCandidate).sorted()
     }
@@ -50,6 +58,8 @@ final class FileCatcher {
     private let activity: ActivityState
     private var watches: [Watch] = []
     private var debounce: [URL: Task<Void, Never>] = [:]
+    /// Files shown lately, by path, so one download isn't shown (and fetched) twice.
+    private var shown: [String: Date] = [:]
 
     init(activity: ActivityState) {
         self.activity = activity
@@ -117,7 +127,28 @@ final class FileCatcher {
         guard let url = fresh.last else { return }
         let isScreenshot = isScreenshots && FileCatchLogic.isScreenshot(name: url.lastPathComponent)
         guard isScreenshots ? isScreenshot : true else { return }
-        Task { await show(url, isScreenshot: isScreenshot) }
+        let now = Date()
+        shown = shown.filter { now.timeIntervalSince($0.value) < FileCatchLogic.repeatWindow }
+        guard !FileCatchLogic.isRepeat(url.path, shown: shown, now: now) else { return }
+        shown[url.path] = now
+        Task {
+            guard await Self.settled(url) else { return }
+            await show(url, isScreenshot: isScreenshot)
+        }
+    }
+
+    /// Waits until the file stops growing (a download still being written), up to ~15 s;
+    /// false if it went away meanwhile.
+    private static func settled(_ url: URL) async -> Bool {
+        var last: Int?
+        for _ in 0..<25 {
+            guard let size = (try? url.resourceValues(forKeys: [.fileSizeKey, .totalFileAllocatedSizeKey]))
+                .flatMap({ $0.fileSize ?? $0.totalFileAllocatedSize }) else { return false }
+            if size == last { return true }
+            last = size
+            try? await Task.sleep(for: .milliseconds(600))
+        }
+        return true
     }
 
     private func show(_ url: URL, isScreenshot: Bool) async {

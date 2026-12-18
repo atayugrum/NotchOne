@@ -1,4 +1,6 @@
 import ApplicationServices
+import AVFoundation
+import CoreLocation
 import SwiftUI
 
 // MARK: - Integrations
@@ -137,10 +139,16 @@ private struct CommandLineGroup: View {
 
 struct PrivacyPage: View {
     let calendar: CalendarStore
+    let weather: WeatherStore
     @State private var accessibilityTrusted = AXIsProcessTrusted()
-    @State private var automationGranted = PermissionGate.isGranted(.automation)
+    @State private var automation = AutomationCheck.shared.state()
     @State private var bluetoothGranted = PermissionGate.isGranted(.bluetooth)
+    @State private var location = CLLocationManager().authorizationStatus
+    @State private var camera = AVCaptureDevice.authorizationStatus(for: .video)
+    /// Allow… was pressed with neither player open: macOS can only ask while one runs.
+    @State private var automationNeedsPlayer = false
     @AppStorage(PermissionGate.key) private var requested = ""
+    @AppStorage(SystemAudioMeter.silencedKey) private var barsSilenced = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.l) {
@@ -191,15 +199,22 @@ struct PrivacyPage: View {
                     }
                 }
                 RowDivider()
-                SettingsRow(title: "Automation", detail: "Reading and controlling Music and Spotify") {
-                    if automationGranted {
-                        GrantedBadge()
-                    } else if isRequested(.automation) {
-                        PillButton(title: "Open…") { PrivacyPane.open("Privacy_Automation") }
-                    } else {
+                SettingsRow(
+                    title: "Automation",
+                    detail: automationNeedsPlayer
+                        ? "Open Music or Spotify first: macOS can only ask while one of them is running."
+                        : "Reading and controlling Music and Spotify"
+                ) {
+                    switch automation {
+                    case .granted: GrantedBadge()
+                    case .denied: PillButton(title: "Open…") { PrivacyPane.open("Privacy_Automation") }
+                    case .notAsked, .unknown:
                         PillButton(title: "Allow…") {
                             PermissionGate.markRequested(.automation)
                             let running = PlayerApp.scriptable.filter { !NSRunningApplication.runningApplications(withBundleIdentifier: $0.bundleID).isEmpty }
+                            automationNeedsPlayer = running.isEmpty
+                            guard !running.isEmpty else { return }
+                            SystemPromptWatcher.expectPrompt()
                             Task.detached { for app in running { _ = PermissionGate.automationStatus(for: app.bundleID, ask: true) } }
                         }
                     }
@@ -227,7 +242,12 @@ struct PrivacyPage: View {
                 }
                 RowDivider()
                 SettingsRow(title: "Location", detail: "Only for the weather, and only after you choose “Use my location”") {
-                    PillButton(title: "Open…") { PrivacyPane.open("Privacy_LocationServices") }
+                    switch location {
+                    case .authorized, .authorizedAlways: GrantedBadge()
+                    // Asking is "Use my location": the weather switches to it once allowed.
+                    case .notDetermined: PillButton(title: "Allow…") { weather.useCurrentLocation() }
+                    default: PillButton(title: "Open…") { PrivacyPane.open("Privacy_LocationServices") }
+                    }
                 }
                 RowDivider()
                 SettingsRow(title: "Files and Folders", detail: "Desktop and Downloads, only to show new screenshots and downloads; turn them off in Shelf & Drops") {
@@ -239,11 +259,25 @@ struct PrivacyPage: View {
                 }
                 RowDivider()
                 SettingsRow(title: "Camera", detail: "Only for the Mirror tab; nothing is recorded") {
-                    PillButton(title: "Open…") { PrivacyPane.open("Privacy_Camera") }
+                    switch camera {
+                    case .authorized: GrantedBadge()
+                    case .notDetermined: PillButton(title: "Allow…") {
+                        SystemPromptWatcher.expectPrompt()
+                        Task {
+                            _ = await AVCaptureDevice.requestAccess(for: .video)
+                            camera = AVCaptureDevice.authorizationStatus(for: .video)
+                        }
+                    }
+                    default: PillButton(title: "Open…") { PrivacyPane.open("Privacy_Camera") }
+                    }
                 }
                 RowDivider()
                 SettingsRow(title: "System Audio Recording", detail: "Only to move the sound bars with what your Mac plays; nothing is recorded") {
-                    if isRequested(.systemAudio) {
+                    // Asked and hearing sound: on. Asked but only silence while music played: macOS
+                    // said no, so its settings. It can't be checked without listening.
+                    if isRequested(.systemAudio), !barsSilenced {
+                        GrantedBadge(text: "On")
+                    } else if isRequested(.systemAudio) {
                         PillButton(title: "Open…") { PrivacyPane.open("Privacy_ScreenCapture") }
                     } else {
                         PillButton(title: "Allow…") { SystemAudioMeter.shared.requestAccess() }
@@ -255,8 +289,11 @@ struct PrivacyPage: View {
             // Only while this page is open: pick up the permission once granted.
             while !Task.isCancelled {
                 accessibilityTrusted = AXIsProcessTrusted()
-                automationGranted = PermissionGate.isGranted(.automation)
+                automation = AutomationCheck.shared.state()
+                if automation != .unknown { automationNeedsPlayer = false }
                 bluetoothGranted = PermissionGate.isGranted(.bluetooth)
+                location = CLLocationManager().authorizationStatus
+                camera = AVCaptureDevice.authorizationStatus(for: .video)
                 try? await Task.sleep(for: .seconds(2))
             }
         }

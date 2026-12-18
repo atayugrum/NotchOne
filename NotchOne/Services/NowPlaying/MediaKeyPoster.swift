@@ -47,8 +47,19 @@ enum MediaKeyPoster {
 enum AppInfo {
     private static var names: [String: String] = [:]
 
+    /// The app people know: a helper inside another app ("Microsoft Teams ModuleHost" in
+    /// Microsoft Teams.app) stands for the app it ships in.
     static func url(for bundleID: String) -> URL? {
-        NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID)
+        NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID).map(outermostApp)
+    }
+
+    nonisolated static func outermostApp(_ url: URL) -> URL {
+        var path = URL(fileURLWithPath: "/")
+        for component in url.pathComponents.dropFirst() {
+            path.appendPathComponent(component)
+            if component.hasSuffix(".app") { return path }
+        }
+        return url
     }
 
     static func name(for bundleID: String?) -> String? {

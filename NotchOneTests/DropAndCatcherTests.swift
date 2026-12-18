@@ -242,3 +242,13 @@ struct ConvertFormatTests {
         #expect(FileManager.default.fileExists(atPath: target.path))
     }
 }
+
+struct FileCatchRepeatTests {
+    @Test func aFileShownLatelyIsntShownAgain() {
+        let now = Date()
+        let shown = ["/Users/a/Downloads/file.zip": now.addingTimeInterval(-30)]
+        #expect(FileCatchLogic.isRepeat("/Users/a/Downloads/file.zip", shown: shown, now: now))
+        #expect(!FileCatchLogic.isRepeat("/Users/a/Downloads/other.zip", shown: shown, now: now))
+        #expect(!FileCatchLogic.isRepeat("/Users/a/Downloads/file.zip", shown: shown, now: now.addingTimeInterval(200)))
+    }
+}

@@ -69,26 +69,52 @@ enum PermissionGate {
 final class AutomationCheck: @unchecked Sendable {
     static let shared = AutomationCheck()
 
+    /// What macOS says about NotchOne controlling Music and Spotify.
+    enum State: String, Sendable {
+        case granted, denied, notAsked
+        /// Neither player is running, so macOS can't be asked; nothing known yet either.
+        case unknown
+    }
+
+    /// The last answer macOS gave, kept: with both players quit there's nothing to ask.
+    static let lastKnownKey = "automationLastKnown"
+
     private let lock = NSLock()
     private let queue = DispatchQueue(label: "com.atayug.notchone.automation-check", qos: .utility)
-    private var cached = false
+    private var cached: State = State(rawValue: UserDefaults.standard.string(forKey: AutomationCheck.lastKnownKey) ?? "") ?? .unknown
     private var running = false
 
-    func granted() -> Bool {
-        let (value, start) = lock.withLock { () -> (Bool, Bool) in
+    func granted() -> Bool { state() == .granted }
+
+    /// The last known state; starts a fresh check in the background.
+    func state() -> State {
+        let (value, start) = lock.withLock { () -> (State, Bool) in
             defer { running = true }
             return (cached, !running)
         }
         if start {
             let bundleIDs = PlayerApp.scriptable.map(\.bundleID)
             queue.async { [self] in
-                let granted = bundleIDs.contains { PermissionGate.automationStatus(for: $0, ask: false) == noErr }
+                let answers = bundleIDs.map { PermissionGate.automationStatus(for: $0, ask: false) }
+                let fresh = Self.state(from: answers)
                 lock.withLock {
-                    cached = granted
+                    if fresh != .unknown {
+                        cached = fresh
+                        UserDefaults.standard.set(fresh.rawValue, forKey: Self.lastKnownKey)
+                    }
                     running = false
                 }
             }
         }
         return value
+    }
+
+    /// One answer for both players: allowed for either is enough; a player that isn't
+    /// running (procNotFound) says nothing.
+    static func state(from answers: [OSStatus]) -> State {
+        if answers.contains(noErr) { return .granted }
+        if answers.contains(OSStatus(errAEEventNotPermitted)) { return .denied }
+        if answers.contains(OSStatus(errAEEventWouldRequireUserConsent)) { return .notAsked }
+        return .unknown
     }
 }

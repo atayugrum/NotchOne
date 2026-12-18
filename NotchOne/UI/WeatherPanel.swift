@@ -94,8 +94,8 @@ private struct NowCard: View {
             Text(OpenMeteo.attribution)
                 .font(Typo.micro)
                 .foregroundStyle(.tertiary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(Space.card)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

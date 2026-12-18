@@ -290,3 +290,27 @@ struct WhatsNewTests {
         #expect(OnboardingLogic.steps(seenVersion: 1).contains(.whatsNew) == false)
     }
 }
+
+struct LayoutAndPermissionTests {
+    @Test func automationReadsBothPlayers() {
+        // -600: not running, -1743: refused, -1744: not asked yet.
+        #expect(AutomationCheck.state(from: [noErr, -600]) == .granted)
+        #expect(AutomationCheck.state(from: [-1743, -600]) == .denied)
+        #expect(AutomationCheck.state(from: [-1744, -600]) == .notAsked)
+        #expect(AutomationCheck.state(from: [-600, -600]) == .unknown)
+    }
+
+    @MainActor @Test func theCoverGrowsWithTheTab() {
+        #expect(NowPlayingPanel.artworkSize(for: CGSize(width: 900, height: 120)) == 132)
+        #expect(NowPlayingPanel.artworkSize(for: CGSize(width: 900, height: 200)) == 184)
+        #expect(NowPlayingPanel.artworkSize(for: CGSize(width: 900, height: 400)) == 220)
+        #expect(NowPlayingPanel.artworkSize(for: CGSize(width: 400, height: 400)) == 136)
+    }
+
+    @Test func aHelperIsNamedAfterItsApp() {
+        let helper = URL(fileURLWithPath: "/Applications/Microsoft Teams.app/Contents/Helpers/Microsoft Teams ModuleHost.app")
+        #expect(AppInfo.outermostApp(helper).path == "/Applications/Microsoft Teams.app")
+        let plain = URL(fileURLWithPath: "/Applications/Spotify.app")
+        #expect(AppInfo.outermostApp(plain).path == "/Applications/Spotify.app")
+    }
+}

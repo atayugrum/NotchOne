@@ -125,8 +125,11 @@ struct NotchSettingsView: View {
         .glassCard()
     }
 
+    private var content: some View { Self.page(page, model: model) }
+
+    /// The page itself, also drawn on its own by the screen sweep (NotchOneTests).
     @ViewBuilder
-    private var content: some View {
+    static func page(_ page: SettingsPage, model: NotchViewModel) -> some View {
         switch page {
         case .general: GeneralPage()
         case .appearance: AppearancePage()
@@ -138,7 +141,7 @@ struct NotchSettingsView: View {
         case .clipboard: ClipboardPage()
         case .integrations: IntegrationsPage()
         case .displays: DisplaysPage()
-        case .privacy: PrivacyPage(calendar: model.activity.calendar)
+        case .privacy: PrivacyPage(calendar: model.activity.calendar, weather: model.activity.weather)
         case .about: AboutPage(updates: model.activity.updates, showTour: { model.startTour() })
         }
     }

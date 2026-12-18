@@ -8,7 +8,11 @@ struct ClipboardPanel: View {
 
     var body: some View {
         if !clipboard.isRunning {
-            CardMessage(symbol: "doc.on.clipboard", tint: .orange, title: "Clipboard history is turned off in Settings.")
+            CardMessage(symbol: "doc.on.clipboard", tint: .orange, title: "Clipboard history is turned off in Settings.") {
+                PillButton(title: "Turn on", symbol: "power", tint: .orange) {
+                    UserDefaults.standard.set(true, forKey: SettingsKey.clipboardEnabled)
+                }
+            }
         } else if clipboard.items.isEmpty {
             CardMessage(
                 symbol: "doc.on.clipboard", tint: .orange,

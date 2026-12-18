@@ -243,7 +243,7 @@ struct PashaSettingsGroup: View {
     @AppStorage(SettingsKey.petDressForWeather) private var dressForWeather = SettingsDefault.petDressForWeather
 
     var body: some View {
-        SettingsGroup {
+        SettingsGroup(footer: petEnabled && petHome == .screen ? "Drag him anywhere, rub the pointer over him to pet him, right-click for treats and the ball." : nil) {
             ToggleRow(
                 title: "Pasha",
                 detail: "Your golden retriever. He naps when you step away, dances to music, plays fetch and carries files to the Shelf.",
@@ -251,12 +251,7 @@ struct PashaSettingsGroup: View {
             )
             if petEnabled {
                 RowDivider()
-                ChoiceRow(
-                    title: "Lives",
-                    detail: petHome == .screen ? "Drag him anywhere, rub the pointer over him to pet him, right-click for treats and the ball." : nil,
-                    options: PetHome.allCases,
-                    selection: $petHome
-                ) { $0.title }
+                ChoiceRow(title: "Lives", options: PetHome.allCases, selection: $petHome) { $0.title }
                 RowDivider()
                 ChoiceRow(title: "Wears", options: PetAccessory.allCases, selection: $petAccessory) { $0.title }
                 RowDivider()
