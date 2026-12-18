@@ -15,6 +15,13 @@ enum WhatsNew {
     /// Newest first. Add the coming release at the top when its build is made.
     static var releases: [ReleaseNotes] {
         [
+            ReleaseNotes(version: "0.9.3", items: [
+                String(localized: "Pasha moves more smoothly, has new moments like sniffing, yawning and chasing his tail, and wears his outfit in every pose."),
+                String(localized: "Pasha stands on the Dock and on top of your windows, and rides along when you move one."),
+                String(localized: "Volume and brightness right on Home, next to new, simpler buttons."),
+                String(localized: "A cleaner look: the glass flows out of the notch without a frame, and Home and Now Playing use their room better."),
+                String(localized: "Fixes: downloads no longer land on Pasha twice, the Privacy page shows each permission as it really is and opens the right place in System Settings, and displays without a notch now get the pill shape."),
+            ]),
             ReleaseNotes(version: "0.9.2", items: [
                 String(localized: "A new setup tour: pick the look, size, screens, tabs, Pasha and your monitors right in the notch."),
                 String(localized: "NotchOne now speaks German and Spanish."),
