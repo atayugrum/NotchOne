@@ -3,6 +3,40 @@
 (() => {
   const releases = [
     {
+      label: { en: "Beta 3", tr: "Beta 3", de: "Beta 3", es: "Beta 3" },
+      date: "2026-12-18",
+      items: {
+        en: [
+          "Pasha moves more smoothly, has new moments like sniffing, yawning and chasing his tail, and wears his outfit in every pose.",
+          "Pasha stands on the Dock and on top of your windows, and rides along when you move one.",
+          "Volume and brightness right on Home, next to new, simpler buttons.",
+          "A cleaner look: the glass flows out of the notch without a frame, and Home and Now Playing use their room better.",
+          "Fixes: downloads no longer land on Pasha twice, the Privacy page shows each permission as it really is and opens the right place in System Settings, and displays without a notch now get the pill shape.",
+        ],
+        tr: [
+          "Pasha daha akıcı hareket ediyor; koklama, esneme, kuyruk kovalama gibi yeni anları var ve kıyafetini her pozda giyiyor.",
+          "Pasha artık Dock'un ve pencerelerinin üstünde duruyor; bir pencereyi taşıdığında onunla birlikte gidiyor.",
+          "Ses ve parlaklık artık ana sayfada, yenilenen sade düğmelerin yanında.",
+          "Daha temiz bir görünüm: cam, çerçevesiz şekilde notch'tan akıyor; ana sayfa ve Şimdi Çalıyor alanı daha iyi kullanıyor.",
+          "Düzeltmeler: indirilenler artık Pasha'ya iki kez düşmüyor, Gizlilik sayfası her iznin gerçek durumunu gösterip Sistem Ayarları'nda doğru yeri açıyor, notch'u olmayan ekranlar artık hap şeklini alıyor.",
+        ],
+        de: [
+          "Pasha bewegt sich flüssiger, hat neue Momente wie Schnüffeln, Gähnen und Schwanzjagen und trägt sein Outfit in jeder Pose.",
+          "Pasha steht auf dem Dock und auf deinen Fenstern und fährt mit, wenn du eins verschiebst.",
+          "Lautstärke und Helligkeit direkt auf der Startseite, neben neuen, schlichteren Tasten.",
+          "Ein klareres Aussehen: Das Glas fließt ohne Rahmen aus der Notch, und Startseite und Wiedergabe nutzen ihren Platz besser.",
+          "Fehlerbehebungen: Downloads landen nicht mehr doppelt bei Pasha, die Datenschutzseite zeigt jede Berechtigung so, wie sie wirklich ist, und öffnet die richtige Stelle in den Systemeinstellungen, und Bildschirme ohne Notch bekommen jetzt die Pillenform.",
+        ],
+        es: [
+          "Pasha se mueve con más fluidez, tiene nuevos momentos como olfatear, bostezar y perseguirse la cola, y lleva su atuendo en todas las poses.",
+          "Pasha se sube al Dock y encima de tus ventanas, y se va con ella cuando mueves una.",
+          "Volumen y brillo directamente en Inicio, junto a botones nuevos y más sencillos.",
+          "Un aspecto más limpio: el cristal sale del notch sin marco, e Inicio y Reproduciendo aprovechan mejor su espacio.",
+          "Correcciones: las descargas ya no caen dos veces sobre Pasha, la página de Privacidad muestra cada permiso tal como está y abre el lugar correcto en Ajustes del Sistema, y las pantallas sin notch ahora tienen la forma de píldora.",
+        ],
+      },
+    },
+    {
       label: { en: "Beta 2", tr: "Beta 2", de: "Beta 2", es: "Beta 2" },
       date: "2026-12-17",
       items: {
