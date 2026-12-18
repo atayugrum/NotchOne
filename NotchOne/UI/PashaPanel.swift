@@ -298,8 +298,10 @@ struct PashaPanel: View {
                         .allowsHitTesting(false)
                 }
             } else {
+                // Above the garden, where nothing stands: between the bowls it ran into the
+                // seasonal decorations.
                 awayNote
-                    .position(x: (layout.foodX + layout.waterX) / 2 + 10, y: layout.floor - 44)
+                    .position(x: size.width / 2, y: max(26, layout.floor - layout.houseHeight - 22))
             }
         }
         .frame(width: size.width, height: size.height)
@@ -322,6 +324,13 @@ struct PashaPanel: View {
             let size = layout.pashaSize
             let lift: CGFloat = onBed ? size * 0.12 : 0
             ZStack(alignment: .bottom) {
+                // His shadow on the lawn (not on the bed, not inside the house).
+                Ellipse()
+                    .fill(.black.opacity(0.22))
+                    .frame(width: size * 0.5, height: size * 0.07)
+                    .blur(radius: 2)
+                    .offset(y: -size * 0.02)
+                    .opacity(inHouse || onBed ? 0 : 1)
                 PetSprite(sheet: sheet, animation: animation, started: started, isPlaying: isPlaying,
                           loops: loops, flipped: facesLeft && sideways, outfit: activity.pashaOutfit, height: size)
                     // Into the house: smaller and gone through the door.
@@ -653,7 +662,8 @@ struct PashaPanel: View {
             ball = CGPoint(x: there + (facesLeft ? -mouth : mouth), y: mouthY)
             show(.walk)
         }
-        let back = Double(abs(there - here) / 90)
+        // The carry walk at the walk's pace, so his paws keep up with the ground.
+        let back = Double(abs(there - here) / 70)
         walk = Walk(from: there, to: here, start: Date(), seconds: back)
         withAnimation(.linear(duration: back)) {
             spot = .at(here)
@@ -783,9 +793,18 @@ struct PashaPanel: View {
             let roll = Double.random(in: 0..<1)
             switch roll {
             case ..<0.4:
-                show(.idle, loops: false)
-                await wait(PetSheet.duration(of: .idle))
-                if animation == .idle, !busy { isPlaying = false }
+                // A scratch, a sniff, a head tilt or a yawn now and then (once the art has
+                // them), else a fidget.
+                if Bool.random(), let pick = PetAnimation.moments.filter({ PetSheet.golden?.has($0) == true }).randomElement() {
+                    run {
+                        show(pick, loops: false)
+                        await wait(PetSheet.duration(of: pick) * (pick == .scratch ? 2 : 1))
+                    }
+                } else {
+                    show(.idle, loops: false)
+                    await wait(PetSheet.duration(of: .idle))
+                    if animation == .idle, !busy { isPlaying = false }
+                }
             case ..<0.6:
                 let lawn = layout.lawn
                 run { await go(to: .at(.random(in: lawn)), running: false) }

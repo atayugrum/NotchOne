@@ -135,7 +135,7 @@ struct PetSheetTests {
     @Test func cutsTheSheetIntoEqualCells() throws {
         let image = try #require(sheet(width: 1536, height: 1024))
         let image2 = try #require(sheet(width: 1024, height: 1536))
-        let frames = try #require(PetSheet.cut(image2, columns: PetSheet.columns, rows: PetSheet.rows))
+        let frames = try #require(PetSheet.cut(image2, columns: PetSheet.columns(in: image2), rows: PetSheet.rows))
         #expect(frames.count == 6)
         #expect(frames.allSatisfy { $0.count == 4 })
         #expect(frames[5][3].width == 256)
@@ -472,5 +472,103 @@ struct PashaVisitTests {
         runner.run { passes += 1 }
         runner.run { passes += 1 }
         #expect(passes == 2)
+    }
+}
+
+struct SmootherArtTests {
+    @Test func eightFramesPlayTheSameCycleTwiceAsSmoothly() {
+        let half = PetSheet.duration(of: .walk) / 2
+        // Halfway through: frame 2 of 4, frame 4 of 8.
+        #expect(PetSheet.frameIndex(elapsed: half, animation: .walk, loops: true, count: 4) == 2)
+        #expect(PetSheet.frameIndex(elapsed: half, animation: .walk, loops: true, count: 8) == 4)
+        #expect(PetSheet.frameIndex(elapsed: 10, animation: .walk, loops: false, count: 8) == 7)
+    }
+
+    @Test func framesToARowComeFromTheArtsShape() throws {
+        func sheet(_ width: Int) throws -> CGImage {
+            let context = try #require(CGContext(data: nil, width: width, height: 1152, bitsPerComponent: 8, bytesPerRow: 0,
+                                                 space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+            return try #require(context.makeImage())
+        }
+        #expect(PetSheet.columns(in: try sheet(768)) == 4)
+        #expect(PetSheet.columns(in: try sheet(1536)) == 8)
+    }
+}
+
+@MainActor
+struct PetDressTests {
+    @Test func everyAnimationOfTheSmootherArtHasItsHeadMarked() throws {
+        let dress = try #require(PetDress.shared)
+        let sheet = try #require(PetSheet.golden)
+        // Spinning round after his tail and rolling over are too quick to dress.
+        for animation in PetAnimation.allCases where ![.chaseTail, .rollOver].contains(animation) {
+            #expect(dress.covers(animation, count: sheet.count(animation)), "\(animation)")
+        }
+    }
+
+    @Test func itemsAreCutToSize() throws {
+        let dress = try #require(PetDress.shared)
+        // Sizes measured on the sheet itself.
+        let hat = try #require(dress.picture(PetDress.rainHat, side: false))
+        #expect(abs(hat.width - 159) <= 2 && abs(hat.height - 91) <= 2)
+        let glasses = try #require(dress.picture(PetDress.sunglasses, side: true))
+        #expect(abs(glasses.width - 85) <= 2 && abs(glasses.height - 30) <= 2)
+        let bow = try #require(dress.picture(PetDress.bowTie, side: false))
+        #expect(abs(bow.width - 48) <= 2 && abs(bow.height - 24) <= 2)
+    }
+
+    @Test func aHatSitsOnTheHeadAndHidesUnderHeadphones() throws {
+        let dress = try #require(PetDress.shared)
+        let (_, place) = try #require(dress.placement(PetDress.beanie, animation: .idle, index: 0))
+        // The brim's middle on the head's top (133, 50).
+        #expect(abs(place.rect.minX + place.pivot.x - 133) < 3)
+        #expect(abs(place.rect.minY + place.pivot.y - 50) < 3)
+        #expect(dress.placement(PetDress.beanie, animation: .music, index: 0) == nil)
+        #expect(dress.placement(PetDress.sunglasses, animation: .sleep, index: 0) == nil)
+        // From behind (a spin), no bow tie.
+        #expect(dress.placement(PetDress.bowTie, animation: .spin, index: 3) == nil)
+    }
+}
+
+struct PetSurfaceTests {
+    // A 1470 × 956 screen with the Dock: usable from y 64 to 923.
+    private let screen = CGRect(x: 0, y: 64, width: 1470, height: 859)
+
+    @Test func aWindowTopIsALedgeWhereNothingCoversIt() {
+        let back = (id: 2, frame: CGRect(x: 100, y: 200, width: 600, height: 400))    // top at 600
+        let front = (id: 1, frame: CGRect(x: 400, y: 300, width: 500, height: 400))   // covers 400…900 at y 600
+        let ledges = PetSurfaceLogic.ledges(floorY: 64, screen: screen, windows: [front, back], petSize: 96)
+        let backPieces = ledges.filter { $0.id == 2 }
+        #expect(backPieces.count == 1)
+        #expect(backPieces.first?.minX == 100 && backPieces.first?.maxX == 400)
+        #expect(ledges.contains { $0.id == 1 && $0.y == 700 })
+        #expect(ledges.contains { $0.isFloor })
+    }
+
+    @Test func noLedgeWithoutRoomUnderTheMenuBar() {
+        // A maximised window's top is right under the menu bar: no room for him on it.
+        let full = (id: 3, frame: CGRect(x: 0, y: 64, width: 1470, height: 859))
+        let ledges = PetSurfaceLogic.ledges(floorY: 64, screen: screen, windows: [full], petSize: 96)
+        #expect(!ledges.contains { $0.id == 3 })
+    }
+
+    @Test func heStandsOnTheHighestLedgeUnderHim() {
+        let ledges = [
+            PetLedge(id: 0, minX: 0, maxX: 1470, y: 64),
+            PetLedge(id: 5, minX: 200, maxX: 500, y: 600),
+        ]
+        #expect(PetSurfaceLogic.support(x: 300, y: 600, in: ledges)?.id == 5)
+        #expect(PetSurfaceLogic.support(x: 300, y: 400, in: ledges)?.id == 0)     // below it: the floor
+        #expect(PetSurfaceLogic.support(x: 700, y: 600, in: ledges)?.id == 0)     // off its end: the floor
+    }
+
+    @Test func heJumpsOnlyToTopsWithinReach() {
+        let ledges = [
+            PetLedge(id: 0, minX: 0, maxX: 1470, y: 64),
+            PetLedge(id: 6, minX: 300, maxX: 600, y: 200),     // 136 up: reachable
+            PetLedge(id: 7, minX: 300, maxX: 600, y: 500),     // far too high
+        ]
+        #expect(PetSurfaceLogic.jumpTarget(x: 250, y: 64, in: ledges, petSize: 96)?.id == 6)
+        #expect(PetSurfaceLogic.jumpTarget(x: 1200, y: 64, in: ledges, petSize: 96) == nil)
     }
 }

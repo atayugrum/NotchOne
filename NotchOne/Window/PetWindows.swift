@@ -154,6 +154,10 @@ final class RoamingPetLook {
     var balloon = false
     /// Smaller, settling into (or stepping out of) his seat beside the notch.
     var scale: CGFloat = 1
+    /// Below 1 for a moment on landing: squashed down and out, then springing back.
+    var squash: CGFloat = 1
+    /// On the ground (not held, not on a balloon, not in the air): his shadow shows.
+    var grounded = true
 
     /// While he's held, only the dangling pose shows, whatever else asks to show something.
     var isHeld = false
@@ -204,7 +208,18 @@ struct RoamingPetView: View {
                         }
                         .transition(.identity)
                 } else {
-                    sprite
+                    ZStack(alignment: .bottom) {
+                        // A soft shadow keeps him on the ground; it goes when he's up in the air.
+                        Ellipse()
+                            .fill(.black.opacity(0.22))
+                            .frame(width: size * 0.5, height: size * 0.07)
+                            .blur(radius: 2.5)
+                            .offset(y: -size * 0.02)
+                            .opacity(look.grounded && !look.isHeld ? 1 : 0)
+                            .animation(.easeOut(duration: 0.2), value: look.grounded)
+                        sprite
+                            .scaleEffect(x: 1 + (1 - look.squash) * 0.7, y: look.squash, anchor: .bottom)
+                    }
                 }
             }
             .scaleEffect(look.scale, anchor: .bottom)

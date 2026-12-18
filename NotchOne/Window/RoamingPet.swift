@@ -41,7 +41,19 @@ final class RoamingPet {
     private var defaultsObserver: NSObjectProtocol?
 
     private var isHeld = false
+    /// How many times he's been picked up, so a game can tell it was interrupted.
+    private var grabs = 0
     private var isAirborne = true
+    /// Where he can stand on his screen (the floor and window tops), looked at again often.
+    private var ledges: [PetLedge] = []
+    private var windowFrames: [Int: CGRect] = [:]
+    /// The window he stands on, and where it was: when it moves he goes with it, when it
+    /// goes he falls.
+    private var standingOn: Int?
+    private var standingFrame: CGRect?
+    /// The floor came up under him (the Dock moved to his screen): he hops up onto it.
+    private var needsLift = false
+    private var surfaceWatch: Task<Void, Never>?
     /// Files are being dragged over him: he stops and waits for them.
     private var filesHovering = false
     private var screenObserver: NSObjectProtocol?
@@ -101,6 +113,12 @@ final class RoamingPet {
         activity.pasha.onNewFile = { [weak self] url, picture in self?.request = .fetchFile(url, picture) }
         activity.pasha.onCharging = { [weak self] in self?.request = .charged }
         life = Task { [weak self] in await self?.live() }
+        surfaceWatch = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(250))
+                self?.checkFooting()
+            }
+        }
     }
 
     func stop() {
@@ -124,6 +142,8 @@ final class RoamingPet {
         if !handingOver { looseToys.forEach { $0.remove() } }
         looseToys.removeAll()
         life?.cancel()
+        surfaceWatch?.cancel()
+        surfaceWatch = nil
         clock?.stop()
         clock = nil
         life = nil
@@ -152,7 +172,57 @@ final class RoamingPet {
     }
 
     /// The floor: just above the Dock, or the bottom of the screen when the Dock is elsewhere.
-    private var ground: CGFloat { screen?.visibleFrame.minY ?? 0 }
+    /// Read each time: the Dock moves to whichever screen the pointer last went down on.
+    private var floorY: CGFloat { screen?.visibleFrame.minY ?? 0 }
+
+    /// What he stands on (or would land on) where he is: a window top or the floor.
+    private var ground: CGFloat {
+        max(floorY, PetSurfaceLogic.support(x: centerX, y: origin.y, in: ledges)?.y ?? floorY)
+    }
+
+    private func refreshLedges() {
+        guard let screen else { return }
+        (ledges, windowFrames) = PetSurfaces.ledges(on: screen, petSize: Self.size)
+    }
+
+    /// Notes what he's standing on after landing, so it can carry him or drop him.
+    private func noteFooting() {
+        let support = PetSurfaceLogic.support(x: centerX, y: origin.y, in: ledges)
+        if let support, !support.isFloor, abs(support.y - origin.y) < 2 {
+            standingOn = support.id
+            standingFrame = windowFrames[support.id]
+        } else {
+            standingOn = nil
+            standingFrame = nil
+        }
+    }
+
+    /// Every quarter second while he's on his feet: carried along by the window he's on, a
+    /// fall when it goes (closed, minimised, moved away), a hop up when the floor rises.
+    private func checkFooting() {
+        guard panel?.isVisible == true, panel?.level == .floating, !isHeld, !isAirborne, !look.balloon, !handingOver else { return }
+        refreshLedges()
+        if let id = standingOn {
+            if let now = windowFrames[id], let was = standingFrame {
+                let dx = now.minX - was.minX, dy = now.maxY - was.maxY
+                if abs(dx) > 0.5 || abs(dy) > 0.5 {
+                    origin = CGPoint(x: origin.x + dx, y: origin.y + dy)
+                    standingFrame = now
+                }
+            } else {
+                standingOn = nil
+                standingFrame = nil
+                isAirborne = true
+                return
+            }
+        }
+        if origin.y < floorY - 1 {
+            needsLift = true
+            return
+        }
+        let support = PetSurfaceLogic.support(x: centerX, y: origin.y, in: ledges)
+        if support == nil || support!.y < origin.y - 1 { isAirborne = true }
+    }
 
     private var walkRange: ClosedRange<CGFloat> {
         guard let frame = screen?.visibleFrame else { return 0...0 }
@@ -344,6 +414,11 @@ final class RoamingPet {
                 await fall()
                 continue
             }
+            if needsLift {
+                needsLift = false
+                await leap(toY: floorY, x: centerX)
+                continue
+            }
             if panel?.isVisible == false || screen?.frame.contains(origin) == false {
                 panel?.orderFrontRegardless()
                 await comeOut()
@@ -411,14 +486,29 @@ final class RoamingPet {
             switch PetLogic.move(roll: .random(in: 0..<1)) {
             case .walk:
                 let range = walkRange
-                let target = PetLogic.walkTarget(
+                var target = PetLogic.walkTarget(
                     from: origin.x, minX: range.lowerBound, maxX: range.upperBound,
                     distanceRoll: .random(in: 0..<1), leftward: Bool.random()
                 )
+                // Up on a window he mostly strolls along it; now and then off the end he goes.
+                if let id = standingOn, Double.random(in: 0..<1) < 0.8,
+                   let ledge = ledges.first(where: { $0.id == id && $0.minX <= centerX && centerX <= $0.maxX }) {
+                    let low = ledge.minX - Self.size / 2 + 16, high = max(low, ledge.maxX - Self.size / 2 - 16)
+                    target = min(max(target, low), high)
+                }
                 await go(to: target, running: false, interruptible: true)
+                // Somewhere new: now and then a good sniff of it.
+                if Double.random(in: 0..<1) < 0.3 { await moment(.sniff, cycles: 2) }
             case .fidget:
-                look.show(.idle, loops: false)
-                await rest(PetSheet.duration(of: .idle))
+                // A scratch, a head tilt, a yawn, or just a fidget.
+                if let pick = PetAnimation.moments.filter({ PetSheet.golden?.has($0) == true }).randomElement(),
+                   Double.random(in: 0..<1) < 0.6 {
+                    if pick == .headTilt { look.facesLeft = NSEvent.mouseLocation.x < centerX }
+                    await moment(pick, cycles: pick == .scratch ? 2 : 1)
+                } else {
+                    look.show(.idle, loops: false)
+                    await rest(PetSheet.duration(of: .idle))
+                }
             case .sit:
                 break
             case .zoomies:
@@ -426,18 +516,32 @@ final class RoamingPet {
             case .butterfly:
                 await chaseButterfly()
             case .hop:
-                await pounce(height: .random(in: 36...70), forward: 0)
+                // Up onto a window near enough, or just a hop on the spot.
+                refreshLedges()
+                if Bool.random(), let up = PetSurfaceLogic.jumpTarget(x: centerX, y: origin.y, in: ledges, petSize: Self.size) {
+                    let x = PetSurfaceLogic.closest(centerX, in: up)
+                    if abs(x - centerX) > 140 {
+                        await go(to: clampX(x - Self.size / 2 + (x > centerX ? -110 : 110)), running: false, interruptible: true)
+                    }
+                    if !isHeld, !isAirborne { await leap(toY: up.y, x: x) }
+                } else {
+                    await pounce(height: .random(in: 36...70), forward: 0)
+                }
             case .dance:
                 // A happy wiggle, or now and then a trick of his own.
-                if Bool.random(), let trick = PetAnimation.tricks.randomElement() {
+                if Double.random(in: 0..<1) < 0.25, await moment(.chaseTail, cycles: 3) {
+                } else if Bool.random(), let trick = PetAnimation.tricks.randomElement() {
                     await perform(trick)
                 } else {
                     look.show(.happy)
                     await rest(2.2)
                 }
             case .snooze:
+                await moment(.yawn, cycles: 1)
                 look.show(.sleep)
                 await rest(.random(in: 8...16))
+                // Up again: a good stretch first.
+                await moment(.stretch, cycles: 1)
             case .bow:
                 look.facesLeft = NSEvent.mouseLocation.x < centerX
                 look.show(.playBow)
@@ -497,7 +601,7 @@ final class RoamingPet {
         while left > 0, !Task.isCancelled {
             try? await Task.sleep(for: .seconds(min(0.25, left)))
             left -= 0.25
-            if isHeld || isAirborne { return }
+            if isHeld || isAirborne || needsLift { return }
             guard interruptible else { continue }
             if request != nil { return }
             if (activity.nowPlaying?.isPlaying == true) != musicAtStart { return }
@@ -530,6 +634,13 @@ final class RoamingPet {
         while abs(origin.x - target) > 1, !Task.isCancelled, !isHeld, !isAirborne, !filesHovering {
             let move = min(speed * (await frame()), abs(target - origin.x))
             origin.x += target < origin.x ? -move : move
+            // Walked off the end of a window top: down he goes, then on his way.
+            if ground < origin.y - 1 {
+                await fall()
+                if isHeld || Task.isCancelled { break }
+                look.facesLeft = target < origin.x
+                look.show(drawsBall ? .carry : (running ? .run : .walk))
+            }
             if let toy { toy.center = mouth }
             if interruptible, request != nil || newNotification() != nil || activity.nowPlaying?.isPlaying == true { break }
         }
@@ -565,16 +676,78 @@ final class RoamingPet {
     }
 
     private func fall() async {
+        refreshLedges()
         look.show(.held)
+        look.grounded = false
         var speed: CGFloat = 0
+        var landed = false
         while !Task.isCancelled, !isHeld {
             let next = PetLogic.fall(y: origin.y, speed: speed, ground: ground, dt: await frame())
             origin.y = next.y
             speed = next.speed
-            if next.landed { break }
+            if next.landed {
+                landed = true
+                break
+            }
         }
         isAirborne = isHeld
         look.show(.idle, loops: true, playing: false)
+        if landed { land() }
+        noteFooting()
+    }
+
+    /// One of his own little moments, where he stands; false (and nothing) when the art
+    /// doesn't have it yet, so a stand-in never plays in its place.
+    @discardableResult
+    private func moment(_ animation: PetAnimation, cycles: Int) async -> Bool {
+        guard PetSheet.golden?.has(animation) == true else { return false }
+        look.show(animation, loops: cycles > 1)
+        await rest(PetSheet.duration(of: animation) * Double(cycles))
+        look.show(.idle, loops: true, playing: false)
+        return true
+    }
+
+    /// A jump to height `y` with his middle at `x` (up onto a window, or the Dock that came
+    /// up under him). He lands on whatever's under him on the way down, so a miss is a fall.
+    private func leap(toY y: CGFloat, x: CGFloat) async {
+        refreshLedges()
+        let rise = max(0, y - origin.y)
+        let launch = PetLogic.leapSpeed(height: rise + 28)
+        let g = PetLogic.gravity
+        let airtime = (launch + max(0, launch * launch - 2 * g * rise).squareRoot()) / g
+        let vx = airtime > 0 ? (x - centerX) / airtime : 0
+        if abs(vx) > 1 { look.facesLeft = vx < 0 }
+        look.show(.jump, playing: false)
+        look.frame = 0
+        try? await Task.sleep(for: .seconds(0.16))
+        isAirborne = true
+        look.grounded = false
+        var speed = launch
+        while !Task.isCancelled, !isHeld {
+            let step = await frame()
+            speed -= g * step
+            origin.x = clampX(origin.x + vx * step)
+            let next = origin.y + speed * step
+            if speed < 0, next <= ground {
+                origin.y = ground
+                break
+            }
+            origin.y = next
+            look.frame = PetLogic.leapFrame(speed: speed, launch: launch)
+        }
+        isAirborne = isHeld
+        look.frame = 0
+        land()
+        noteFooting()
+        try? await Task.sleep(for: .seconds(0.1))
+        look.show(.idle, loops: true, playing: false)
+    }
+
+    /// Feet back on the ground: a quick squash that springs back, and his shadow under him.
+    private func land() {
+        look.grounded = true
+        look.squash = 0.84
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.45)) { look.squash = 1 }
     }
 
     // MARK: - On his own
@@ -598,6 +771,8 @@ final class RoamingPet {
     /// pictures follow the leap itself: crouched before, launching on the way up, stretched
     /// at the top, tucked coming down, crouched again on landing.
     private func pounce(height: CGFloat, forward: CGFloat) async {
+        // Only off solid ground: let go of in mid-air, he falls instead.
+        guard !isHeld, !isAirborne else { return }
         let floor = origin.y
         let launch = PetLogic.leapSpeed(height: height)
         let airtime = 2 * launch / PetLogic.gravity
@@ -606,6 +781,7 @@ final class RoamingPet {
         look.show(.jump, playing: false)
         look.frame = 0
         try? await Task.sleep(for: .seconds(0.14))
+        look.grounded = false
         var speed = launch
         repeat {
             let step = await frame()
@@ -616,27 +792,34 @@ final class RoamingPet {
             look.frame = PetLogic.leapFrame(speed: speed, launch: launch)
         } while origin.y > floor
         look.frame = 0
+        land()
         try? await Task.sleep(for: .seconds(0.1))
         look.show(.idle, loops: true, playing: false)
     }
 
     /// A butterfly flutters by; he chases it, jumping at it, until it flies off.
     private func chaseButterfly() async {
+        // Picked up at any point (even put straight back down in the air): the chase is off,
+        // and the main loop lets him fall.
+        let grabsAtStart = grabs
+        var interrupted: Bool { isHeld || isAirborne || Task.isCancelled || grabs != grabsAtStart }
         let way: CGFloat = centerX < (walkRange.lowerBound + walkRange.upperBound) / 2 ? 1 : -1
         let butterfly = PetToy(kind: .butterfly, center: CGPoint(x: centerX - way * 120, y: ground + Self.size * 1.4))
         defer { butterfly.remove() }
         await butterfly.flutter(to: CGPoint(x: centerX + way * 30, y: ground + Self.size * 1.2), seconds: 1.4)
+        if interrupted { return }
         look.facesLeft = way < 0
         look.show(.alert, loops: false)
         await rest(0.6, interruptible: false)
         for _ in 0..<3 {
+            if interrupted { return }
             // It flits on ahead; he runs after it and stops a pounce away.
             let target = CGPoint(x: clampX(butterfly.center.x + way * .random(in: 140...240)) + Self.size / 2,
                                  y: ground + Self.size * .random(in: 0.9...1.15))
             let flight = Task { await butterfly.flutter(to: target, seconds: 1.1) }
             await go(to: clampX(target.x - Self.size / 2 - way * 80), running: true, interruptible: false)
             await withTaskCancellationHandler { await flight.value } onCancel: { flight.cancel() }
-            if isHeld || Task.isCancelled { return }
+            if interrupted { return }
             // He pounces; it darts up out of reach just in time.
             let dodge = Task {
                 try? await Task.sleep(for: .seconds(0.2))
@@ -644,8 +827,9 @@ final class RoamingPet {
             }
             await pounce(height: 64, forward: way * 70)
             await withTaskCancellationHandler { await dodge.value } onCancel: { dodge.cancel() }
-            if isHeld || Task.isCancelled { return }
+            if interrupted { return }
         }
+        if interrupted { return }
         let top = screen?.visibleFrame.maxY ?? ground + 600
         let away = Task { await butterfly.flutter(to: CGPoint(x: butterfly.center.x + way * 260, y: top + 40), seconds: 2) }
         look.show(.playBow, loops: false)
@@ -709,7 +893,7 @@ final class RoamingPet {
         let file = PetToy(kind: .file, center: CGPoint(x: clampX(origin.x + way * .random(in: 160...300)) + Self.size / 2, y: top), picture: picture)
         look.facesLeft = way < 0
         look.show(.alert, loops: false)
-        await file.toss(vx: 0, vy: 0, ground: ground, minX: range.lowerBound, maxX: range.upperBound + Self.size)
+        await file.toss(vx: 0, vy: 0, ground: floorY, minX: range.lowerBound, maxX: range.upperBound + Self.size)
         await reach({ file.center.x - (file.center.x < self.centerX ? Self.size * 0.15 : Self.size * 0.85) }, running: true)
         guard !Task.isCancelled else {
             file.remove()
@@ -764,7 +948,7 @@ final class RoamingPet {
         let top = (screen?.visibleFrame.maxY ?? origin.y + 400) - PetToy.size
         let treat = PetToy(kind: .treat, center: CGPoint(x: x, y: top))
         look.show(.playBow, loops: false)
-        await treat.toss(vx: 0, vy: 0, ground: ground, minX: range.lowerBound, maxX: range.upperBound + Self.size)
+        await treat.toss(vx: 0, vy: 0, ground: floorY, minX: range.lowerBound, maxX: range.upperBound + Self.size)
         await reach({ treat.center.x - (treat.center.x < self.centerX ? Self.size * 0.2 : Self.size * 0.8) }, running: true)
         guard !Task.isCancelled else {
             treat.remove()
@@ -800,7 +984,7 @@ final class RoamingPet {
         look.facesLeft = throwing.vx < 0
         look.show(.alert, loops: false)
         await ball.toss(vx: throwing.vx, vy: throwing.vy,
-                        ground: ground, minX: range.lowerBound, maxX: range.upperBound + Self.size)
+                        ground: floorY, minX: range.lowerBound, maxX: range.upperBound + Self.size)
         await reach({ ball.center.x - (ball.center.x < self.centerX ? Self.size * 0.1 : Self.size * 0.9) }, running: true)
         guard !Task.isCancelled else {
             ball.remove()
@@ -810,7 +994,7 @@ final class RoamingPet {
         await reach({ start }, running: false, carrying: ball)
         ball.isHidden = false
         look.facesLeft = false
-        await ball.toss(vx: 0, vy: 0, ground: ground, minX: range.lowerBound, maxX: range.upperBound + Self.size)
+        await ball.toss(vx: 0, vy: 0, ground: floorY, minX: range.lowerBound, maxX: range.upperBound + Self.size)
         await hop(hearts: true)
         ball.remove()
     }
@@ -892,6 +1076,7 @@ final class RoamingPet {
     // MARK: - Mouse and files
 
     private func grab() {
+        grabs += 1
         isHeld = true
         look.isHeld = true
         look.show(.held)
@@ -901,8 +1086,10 @@ final class RoamingPet {
         isHeld = false
         look.isHeld = false
         // Dropped on the Dock: back up onto the floor, not walking behind it.
-        if origin.y < ground { origin.y = ground }
+        refreshLedges()
+        if origin.y < floorY { origin.y = floorY }
         isAirborne = origin.y > ground + 0.5
+        if !isAirborne { noteFooting() }
         if !isAirborne { look.show(.idle, loops: true, playing: false) }
         // A click without a drag is a pat.
         if !dragged, !isAirborne { ask(.petted) }
