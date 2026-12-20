@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// Background of the open notch: glass, black where the notch is, fading out to the sides
-/// and just below it, so the panel looks like it pours out of the notch.
+/// Background of the open notch: glass right up to the hardware notch, which sits on it as
+/// it is. Black around the notch was tried as a fade and read as a blur, and the screen's
+/// black never quite matches the notch's.
 ///
 /// With Reduce Transparency or the Classic style it is a solid surface instead.
 struct GlassPanel<S: Shape>: View {
@@ -9,38 +10,26 @@ struct GlassPanel<S: Shape>: View {
     let style: NotchStyle
     /// 0...1, see `AppearanceLogic.glass(strength:)`.
     let strength: Double
-    /// Height of the hardware notch. 0 for none.
-    let neckHeight: CGFloat
-    /// Width of the hardware notch: the black is full there and fades out to each side.
-    var neckWidth: CGFloat = 0
     /// Light colour wash over the glass (album colour), or nil.
     let accent: Color?
-
-    /// How far the neck fades into the glass.
-    static var neckFade: CGFloat { 18 }
 
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
-        GeometryReader { proxy in
-            ZStack {
-                if style == .classic {
-                    shape.fill(.black)
-                } else if reduceTransparency {
-                    shape.fill(Palette.solid)
-                    accentWash(1)
-                } else {
-                    let look = AppearanceLogic.glass(strength: strength)
-                    Color.clear
-                        .notchGlass(darkness: look.darkness, in: shape)
-                    // Less glass: a frosted surface over it, so the slider goes from frosted to
-                    // clear rather than from dark to light.
-                    shape.fill(Palette.frost.opacity(look.frost))
-                    accentWash(look.wash)
-                }
-                if style == .glass, neckHeight > 0 {
-                    neck(in: proxy.size)
-                }
+        ZStack {
+            if style == .classic {
+                shape.fill(.black)
+            } else if reduceTransparency {
+                shape.fill(Palette.solid)
+                accentWash(1)
+            } else {
+                let look = AppearanceLogic.glass(strength: strength)
+                Color.clear
+                    .notchGlass(darkness: look.darkness, in: shape)
+                // Less glass: a frosted surface over it, so the slider goes from frosted to
+                // clear rather than from dark to light.
+                shape.fill(Palette.frost.opacity(look.frost))
+                accentWash(look.wash)
             }
         }
     }
@@ -58,30 +47,6 @@ struct GlassPanel<S: Shape>: View {
             )
             // Keeps white text readable on a light album colour.
             shape.fill(.black.opacity(0.14 * amount))
-        }
-    }
-
-    /// The black pouring out of the notch (see `NeckShade`); a plain fade down if the
-    /// notch's width isn't known.
-    @ViewBuilder
-    private func neck(in size: CGSize) -> some View {
-        if neckWidth > 0, let image = NeckShade.image(width: size.width, notchWidth: neckWidth, notchHeight: neckHeight) {
-            Image(decorative: image, scale: 1)
-                .resizable()
-                .interpolation(.high)
-                .frame(width: size.width, height: neckHeight + NeckShade.reachDown)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .clipShape(shape)
-        } else {
-            shape.fill(LinearGradient(
-                stops: [
-                    .init(color: .black, location: 0),
-                    .init(color: .black, location: min(1, neckHeight / max(size.height, 1))),
-                    .init(color: .black.opacity(0), location: min(1, (neckHeight + Self.neckFade) / max(size.height, 1))),
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            ))
         }
     }
 }

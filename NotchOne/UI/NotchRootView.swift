@@ -50,8 +50,6 @@ struct NotchRootView: View {
                     shape: shape,
                     style: style,
                     strength: glassStrength,
-                    neckHeight: isPill ? 0 : notch.height,
-                    neckWidth: isPill ? 0 : notch.width,
                     accent: accent
                 )
                 .transition(.opacity)
