@@ -65,7 +65,7 @@ On a display with a notch it grows out of the notch; on one without, it can be a
 
 ## What it does
 
-**The notch.** Hover (70 ms) or click to open. It's black where it meets the hardware notch,
+**The notch.** Rest the pointer on it and it swells a little, then opens (550 ms), like the iPhone's Dynamic Island; or click to open. It's black where it meets the hardware notch,
 then pours into Liquid Glass tinted with the album colour. Style, glass strength, size,
 pill shape (displays without a notch) and tab order are in Settings → Appearance.
 Trackpad: swipe sideways on the tab bar to switch tabs, on Now Playing to skip tracks;

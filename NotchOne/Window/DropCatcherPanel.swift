@@ -22,6 +22,12 @@ final class DropCatcherPanel: NSPanel {
         set { catcher.onClick = newValue }
     }
 
+    /// The button is down (true) or up again (false) on the notch.
+    var onPress: ((Bool) -> Void)? {
+        get { catcher.onPress }
+        set { catcher.onPress = newValue }
+    }
+
     private let catcher = DropCatcherView()
 
     init(frame: CGRect) {
@@ -51,12 +57,22 @@ private final class DropCatcherView: NSView {
     var onDragEnter: (([URL]) -> Void)?
     var onDrop: (([URL]) -> Void)?
     var onClick: (() -> Void)?
+    var onPress: ((Bool) -> Void)?
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
-    // This window sits over the notch, so clicks on the middle of it land here.
+    // This window sits over the notch, so clicks on the middle of it land here. Down gives a
+    // little; up opens, like a button, unless the pointer slid off the notch first.
     override func mouseDown(with event: NSEvent) {
-        onClick?()
+        onPress?(true)
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        onPress?(false)
+        // The swollen notch reaches a little past this window; a release there still counts.
+        let swollen = ClosedNotchLogic.Swell.resting.growth
+        let area = bounds.insetBy(dx: -swollen.width / 2, dy: -swollen.height)
+        if area.contains(convert(event.locationInWindow, from: nil)) { onClick?() }
     }
 
     override init(frame frameRect: NSRect) {

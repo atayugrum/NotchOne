@@ -43,8 +43,9 @@ enum HoverLogic {
     }
 
     /// How long the pointer must rest on the closed notch before it takes clicks. A click on
-    /// the way past (a browser tab under the menu bar) still reaches the app below.
-    static let clickDwell: Duration = .milliseconds(300)
+    /// the way past (a browser tab under the menu bar) still reaches the app below. The same
+    /// moment it swells, so the swell, once it shows, can be clicked.
+    static let clickDwell: Duration = ClosedNotchLogic.swellDelay
 
     /// The open notch takes clicks at once; the closed one only after `clickDwell`.
     static func takesClicksAtOnce(state: NotchState) -> Bool {

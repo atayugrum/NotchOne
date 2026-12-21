@@ -25,9 +25,12 @@ struct NotchRootView: View {
         let ears = isOpen ? nil : model.activity.ears
         let drop = ears == nil ? 0 : model.activity.earDrop
         let notch = model.notchSize
+        // The closed shape's own size: the notch, or on a display without one, a pill that
+        // fits inside the menu bar.
+        let closedNotch = isPill && !model.hasHardwareNotch ? ClosedNotchLogic.pillSize(notch: notch) : notch
         let topRadius = isPill ? 0 : (isOpen ? NotchRadius.openTop : (model.hasHardwareNotch ? 0 : NotchRadius.drawnTop))
         let bottomRadius = isPill
-            ? (isOpen ? Radius.xl : min(notch.height / 2 + drop, Radius.l))
+            ? (isOpen ? Radius.xl : min(closedNotch.height / 2 + drop, Radius.l))
             : (isOpen ? NotchRadius.openBottom : (drop > 0 ? NotchRadius.droppedBottom : NotchRadius.closedBottom))
         let shape = NotchShape(topCornerRadius: topRadius, bottomCornerRadius: bottomRadius, isPill: isPill)
         let topGap = isPill ? NotchLayout.pillGap : 0
@@ -38,7 +41,7 @@ struct NotchRootView: View {
                 height: model.openSize.height - topGap
             )
             : ClosedNotchLogic.closedSize(
-                notch: notch, hasHardwareNotch: model.hasHardwareNotch, isPill: isPill, drop: drop
+                notch: closedNotch, hasHardwareNotch: model.hasHardwareNotch, isPill: isPill, drop: drop, swell: model.swell
             ).widened(by: topRadius * 2)
         let usesGlass = isOpen && style == .glass
 
@@ -66,21 +69,27 @@ struct NotchRootView: View {
                     .padding(.top, NotchLayout.contentTopInset(outline: model.outline, notchHeight: notch.height))
                     .padding(.horizontal, topRadius + 18)
                     .padding(.bottom, Space.l)
-                    .transition(
-                        .opacity
-                            .combined(with: .scale(scale: 0.92, anchor: .top))
-                            .animation(.easeOut(duration: 0.18))
-                    )
+                    .transition(.islandContent)
             } else if let ears {
-                EarsView(content: ears, activity: model.activity, notchHeight: notch.height)
+                EarsView(content: ears, activity: model.activity, notchHeight: closedNotch.height)
                     .frame(width: size.width, height: size.height, alignment: .top)
-                    .transition(.opacity.animation(Motion.quick))
+                    .transition(.islandEvent)
             }
         }
         .frame(width: size.width, height: size.height, alignment: .top)
         .clipShape(shape)
         .contentShape(shape)
+        // Closed: a press gives a little and a release opens it, like a button. The click is a
+        // tap (a press that slides away to drag a new file out isn't one); the give rides along
+        // beside it in global space, since the shape it's on changes size as it gives. Only on
+        // the closed notch, so the open notch's own controls and drags are left alone.
         .onTapGesture { model.clickClosed() }
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 0, coordinateSpace: .global)
+                .onChanged { _ in model.pressClosed(true) }
+                .onEnded { _ in model.pressClosed(false) },
+            including: isOpen ? .subviews : .all
+        )
         // Files dropped outside the drop zones go to the shelf.
         .dropDestination(for: URL.self) { urls, _ in
             model.activity.shelf.add(urls)
@@ -88,10 +97,6 @@ struct NotchRootView: View {
             model.dragChanged([])
             return !urls.isEmpty
         }
-        // A small bump while the cursor is on the closed notch, but not one resting inside the
-        // hardware notch: the bump would push screen black out past it.
-        .scaleEffect(!isOpen && model.isHovering && !(model.hasHardwareNotch && !isPill && drop == 0)
-                     ? CGSize(width: 1.04, height: 1.1) : CGSize(width: 1, height: 1), anchor: .top)
         .shadow(color: .black.opacity(isOpen ? 0.45 : 0), radius: 14, y: 6)
         .padding(.top, topGap)
         .offset(x: model.horizontalOffset)
@@ -121,4 +126,52 @@ struct NotchRootView: View {
 
 private extension CGSize {
     func widened(by amount: CGFloat) -> CGSize { CGSize(width: width + amount, height: height) }
+}
+
+/// How content comes and goes with the notch, like the Dynamic Island's: it arrives a moment
+/// after the shape starts to grow, out of a blur and a little small, settling down into place;
+/// it leaves shrinking and blurring inside the closing shape, which crops it.
+private struct IslandLook: ViewModifier {
+    var away: Bool
+    var blur: CGFloat
+    var scale: CGFloat
+    var y: CGFloat
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(away ? 0 : 1)
+            .blur(radius: away ? blur : 0)
+            .scaleEffect(away ? scale : 1, anchor: .top)
+            .offset(y: away ? y : 0)
+    }
+}
+
+extension AnyTransition {
+    /// The open notch's content.
+    static var islandContent: AnyTransition {
+        .asymmetric(
+            insertion: .modifier(
+                active: IslandLook(away: true, blur: 4, scale: 0.9, y: -8),
+                identity: IslandLook(away: false, blur: 4, scale: 0.9, y: -8)
+            ).animation(Motion.contentIn),
+            removal: .modifier(
+                active: IslandLook(away: true, blur: 4, scale: 0.55, y: -12),
+                identity: IslandLook(away: false, blur: 4, scale: 0.55, y: -12)
+            ).animation(Motion.contentOut)
+        )
+    }
+
+    /// An event under the closed notch: the same, smaller.
+    static var islandEvent: AnyTransition {
+        .asymmetric(
+            insertion: .modifier(
+                active: IslandLook(away: true, blur: 4, scale: 0.9, y: -4),
+                identity: IslandLook(away: false, blur: 4, scale: 0.9, y: -4)
+            ).animation(Motion.contentIn),
+            removal: .modifier(
+                active: IslandLook(away: true, blur: 4, scale: 0.85, y: -2),
+                identity: IslandLook(away: false, blur: 4, scale: 0.85, y: -2)
+            ).animation(Motion.contentOut)
+        )
+    }
 }

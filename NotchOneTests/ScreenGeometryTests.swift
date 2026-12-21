@@ -73,7 +73,16 @@ struct ScreenGeometryTests {
         let frame = ScreenGeometry.panelFrame(notchRect: notch, screenFrame: screen)
         #expect(frame.maxY == screen.maxY)
         #expect(abs(frame.midX - notch.midX) < 0.001)
-        #expect(frame.width == NotchLayout.maxOpenSize.width + NotchLayout.shadowPadding * 2)
+        #expect(frame.width == NotchLayout.maxOpenSize.width * (1 + NotchLayout.bounceRoom) + NotchLayout.shadowPadding * 2)
+    }
+
+    @Test func theOpenSpringsOvershootFitsTheWindow() {
+        let notch = CGRect(x: 640, y: 924, width: 185, height: 32)
+        let frame = ScreenGeometry.panelFrame(notchRect: notch, screenFrame: screen)
+        // Bounce 0.4 overshoots by about 9.5% of the travel; the largest size must still fit.
+        let tallest = NotchLayout.openSize(NotchLayout.maxOpenSize, outline: .notch, notchHeight: notch.height)
+        #expect(frame.height >= tallest.height * 1.095)
+        #expect(frame.width >= NotchLayout.maxOpenSize.width * 1.095)
     }
 
     @Test func panelIsClampedInsideNarrowScreen() {

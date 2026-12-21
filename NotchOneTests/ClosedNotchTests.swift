@@ -77,6 +77,37 @@ struct ClosedNotchSizeTests {
         #expect(ClosedNotchLogic.closedSize(notch: notch, hasHardwareNotch: false, isPill: true, drop: 20) == CGSize(width: 179, height: 52))
     }
 
+    @Test func thePillFitsInsideTheMenuBar() {
+        let menuBar = CGSize(width: 190, height: 30)
+        let pill = ClosedNotchLogic.pillSize(notch: menuBar)
+        // Clear of the menu bar's edges: the gap above it, the same below.
+        #expect(NotchLayout.pillGap + pill.height + NotchLayout.pillGap <= menuBar.height)
+        #expect(pill.width < menuBar.width)
+        // A very short menu bar still gets a usable pill.
+        #expect(ClosedNotchLogic.pillSize(notch: CGSize(width: 190, height: 18)).height >= ClosedNotchLogic.minimumPillHeight)
+    }
+
+    @Test func restingThePointerSwellsItPastTheHardwareNotch() {
+        let rest = ClosedNotchLogic.closedSize(notch: notch, hasHardwareNotch: true, isPill: false, drop: 0)
+        let swollen = ClosedNotchLogic.closedSize(notch: notch, hasHardwareNotch: true, isPill: false, drop: 0, swell: .resting)
+        let pressed = ClosedNotchLogic.closedSize(notch: notch, hasHardwareNotch: true, isPill: false, drop: 0, swell: .pressed)
+        // Visible: wider and taller than the notch itself, not just than the resting shape.
+        #expect(swollen.width > notch.width && swollen.height > notch.height)
+        // A press gives a little: smaller than the swell, still past the notch.
+        #expect(pressed.width < swollen.width && pressed.width > notch.width)
+        #expect(rest.width < notch.width)
+        // With an event showing, the swell adds to it rather than cutting it short.
+        let event = ClosedNotchLogic.closedSize(notch: notch, hasHardwareNotch: true, isPill: false, drop: 40, swell: .resting)
+        #expect(event.height > notch.height + 40)
+    }
+
+    @Test func itOpensAfterTheSwellHasShown() {
+        #expect(SettingsDefault.openDelayMs >= 400)
+        #expect(ClosedNotchLogic.swellDelay / .milliseconds(1) < SettingsDefault.openDelayMs)
+        // The swell, once it shows, takes clicks.
+        #expect(HoverLogic.clickDwell <= ClosedNotchLogic.swellDelay)
+    }
+
     @Test func onlyEventsShow() {
         let start = Date.now
         func item(_ status: LiveActivity.Status) -> LiveActivity {
@@ -87,5 +118,69 @@ struct ClosedNotchSizeTests {
         #expect(EarLayout.isEvent(item(.succeeded)))
         #expect(EarLayout.isEvent(item(.failed)))
         #expect(EarLayout.isEvent(item(.info)))
+    }
+}
+
+
+@MainActor
+struct SwellTests {
+    private func makeModel() -> NotchViewModel {
+        let metrics = NotchMetrics(notchRect: CGRect(x: 645, y: 924, width: 179, height: 32), hasHardwareNotch: true)
+        return NotchViewModel(activity: ActivityState(), metrics: metrics, panelFrame: CGRect(x: 351, y: 450, width: 768, height: 506))
+    }
+
+    private func rest() async throws {
+        try await Task.sleep(for: ClosedNotchLogic.swellDelay + .milliseconds(150))
+    }
+
+    @Test func itSwellsAfterARestAndDropsItOnLeaving() async throws {
+        let model = makeModel()
+        model.setHovering(true)
+        #expect(model.swell == .none)
+        try await rest()
+        #expect(model.swell == .resting)
+        model.setHovering(false)
+        #expect(model.swell == .none)
+    }
+
+    @Test func aPressGivesAndLeavingClearsIt() async throws {
+        let model = makeModel()
+        model.setHovering(true)
+        try await rest()
+        model.pressClosed(true)
+        #expect(model.swell == .pressed)
+        model.pressClosed(false)
+        #expect(model.swell == .resting)
+        model.pressClosed(true)
+        model.setHovering(false)
+        #expect(model.swell == .none)
+        // Back on it: a fresh swell, not a stuck press.
+        model.setHovering(true)
+        try await rest()
+        #expect(model.swell == .resting)
+    }
+
+    @Test func openingClearsItAndNothingSwellsWhileOpen() async throws {
+        let model = makeModel()
+        model.setHovering(true)
+        try await rest()
+        model.pressClosed(true)
+        model.open()
+        #expect(model.swell == .none)
+        model.pressClosed(true)
+        #expect(model.swell == .none)
+        model.setHovering(false)
+        model.setHovering(true)
+        try await rest()
+        #expect(model.swell == .none)
+    }
+
+    @Test func closedUnderThePointerItSwellsAgain() async throws {
+        let model = makeModel()
+        model.open()
+        model.setHovering(true)
+        model.close()
+        try await rest()
+        #expect(model.swell == .resting)
     }
 }

@@ -164,8 +164,13 @@ final class NotchViewModel {
     /// Bumped to put the cursor in the showing tab's text field (after a hotkey).
     private(set) var focusRequest = 0
     private(set) var outline: NotchOutline = .notch
-    /// True while the cursor is over the closed notch (for the small hover bump).
+    /// True while the cursor is over the closed notch (it swells, see `swell`).
     private(set) var isHovering = false
+    /// The closed notch answering the pointer: it swells a little a moment after the pointer
+    /// rests on it, and gives a little while pressed (see `ClosedNotchLogic.Swell`).
+    private(set) var swell: ClosedNotchLogic.Swell = .none
+    @ObservationIgnored private var swellTask: Task<Void, Never>?
+    @ObservationIgnored private var isPressed = false
     /// Opened by a hotkey or an action rather than by hovering: stays open until the
     /// cursor has visited the notch and left again.
     private(set) var isHeld = false
@@ -304,10 +309,41 @@ final class NotchViewModel {
     func setHovering(_ hovering: Bool) {
         guard hovering != isHovering else { return }
         withAnimation(Motion.hover) { isHovering = hovering }
+        swellTask?.cancel()
+        if hovering, !isOpen {
+            armSwell()
+        } else if !hovering {
+            isPressed = false
+            setSwell(.none, animation: Motion.close)
+        }
+    }
+
+    /// Swells once the pointer has rested on the closed notch a moment.
+    private func armSwell() {
+        swellTask?.cancel()
+        swellTask = Task { [weak self] in
+            try? await Task.sleep(for: ClosedNotchLogic.swellDelay)
+            guard !Task.isCancelled, let self, self.isHovering, !self.isOpen else { return }
+            self.setSwell(self.isPressed ? .pressed : .resting, animation: Motion.swell)
+        }
+    }
+
+    /// A press on the closed notch: it gives a little now, and opens on release.
+    func pressClosed(_ pressed: Bool) {
+        guard !isOpen, pressed != isPressed else { return }
+        isPressed = pressed
+        swellTask?.cancel()
+        setSwell(pressed ? .pressed : (isHovering ? .resting : .none), animation: Motion.press)
+    }
+
+    private func setSwell(_ new: ClosedNotchLogic.Swell, animation: Animation) {
+        guard new != swell else { return }
+        withAnimation(animation) { swell = new }
     }
 
     /// A click on the closed notch.
     func clickClosed() {
+        isPressed = false
         guard !isOpen else { return }
         switch ClosedNotchLogic.click(ears: activity.ears) {
         case .activateNotification(let item): activity.live.activate(item)
@@ -339,12 +375,19 @@ final class NotchViewModel {
         activity.weather.refreshIfNeeded()
         activity.updates.checkIfDue()
         activity.devices.refreshIfNeeded()
-        withAnimation(Motion.open) { state = .open }
+        swellTask?.cancel()
+        isPressed = false
+        withAnimation(Motion.open) {
+            state = .open
+            swell = .none
+        }
     }
 
     func close() {
         guard state != .closed else { return }
         isHeld = false
+        // Closed with the pointer still on it (a hotkey): it swells again, ready to open.
+        if isHovering { armSwell() }
         withAnimation(Motion.close) {
             state = .closed
             isExpanded = false

@@ -184,6 +184,7 @@ final class NotchWindowController {
             self.hover?.evaluate()
         }
         catcher.onClick = { [weak model] in model?.clickClosed() }
+        catcher.onPress = { [weak model] pressed in model?.pressClosed(pressed) }
         catcher.onDrop = { [weak self] urls in
             guard let self, let model = self.model else { return }
             self.activity.shelf.add(urls)

@@ -61,7 +61,9 @@ enum SettingsKey {
 }
 
 enum SettingsDefault {
-    static let openDelayMs: Double = 70
+    /// Long enough to see the swell first: rest the pointer and it swells, keep it there
+    /// and it opens.
+    static let openDelayMs: Double = 550
     static let closeDelayMs: Double = 300
     static let showOnDisplaysWithoutNotch = true
     static let nowPlayingEnabled = true

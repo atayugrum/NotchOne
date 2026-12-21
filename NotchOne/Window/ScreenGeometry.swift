@@ -59,6 +59,9 @@ enum NotchLayout {
 
     /// Room around the open shape so its shadow is not clipped by the window.
     static let shadowPadding: CGFloat = 24
+    /// How far the open spring (`Motion.open`, bounce 0.4) overshoots its size, as a fraction:
+    /// about 9.5%, with a little to spare.
+    static let bounceRoom: CGFloat = 0.11
     /// Size used to draw a notch on displays that have none.
     static let fallbackNotchWidth: CGFloat = 190
     static let fallbackNotchHeight: CGFloat = 24
@@ -109,10 +112,12 @@ enum ScreenGeometry {
     static func panelFrame(notchRect: CGRect, screenFrame: CGRect) -> CGRect {
         let padding = NotchLayout.shadowPadding
         let contentWidth = max(NotchLayout.maxOpenSize.width, notchRect.width)
-        let width = min(contentWidth + padding * 2, screenFrame.width)
+        // Room for the open spring's overshoot too, so its bounce isn't cut flat at the edge.
+        let bounce = NotchLayout.bounceRoom
+        let width = min(contentWidth * (1 + bounce) + padding * 2, screenFrame.width)
         // Tall enough for the largest size on either outline.
         let tallest = NotchLayout.openSize(NotchLayout.maxOpenSize, outline: .notch, notchHeight: notchRect.height)
-        let height = tallest.height + padding
+        let height = tallest.height * (1 + bounce) + padding
 
         var x = notchRect.midX - width / 2
         x = min(max(x, screenFrame.minX), screenFrame.maxX - width)
