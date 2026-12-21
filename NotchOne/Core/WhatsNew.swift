@@ -15,6 +15,13 @@ enum WhatsNew {
     /// Newest first. Add the coming release at the top when its build is made.
     static var releases: [ReleaseNotes] {
         [
+            ReleaseNotes(version: "0.9.4", items: [
+                String(localized: "The notch moves like the iPhone's Dynamic Island: rest the pointer on it and it swells a little, then opens with a gentle bounce. In click mode it gives like a button when you press it."),
+                String(localized: "Nothing sits beside the notch any more: it stays out of sight until something happens, then opens downward, right under the notch."),
+                String(localized: "When music starts, sound bars fill the strip under the notch for a moment, in the colours of the album cover."),
+                String(localized: "Pasha peeks out from under the notch now and then, and finds his way to the notch on whichever display it's on."),
+                String(localized: "On displays without a notch, the pill now fits inside the menu bar. Fixes: Pasha no longer jumps to the main display when you drop him on another one."),
+            ]),
             ReleaseNotes(version: "0.9.3", items: [
                 String(localized: "Pasha moves more smoothly, has new moments like sniffing, yawning and chasing his tail, and wears his outfit in every pose."),
                 String(localized: "Pasha stands on the Dock and on top of your windows, and rides along when you move one."),
