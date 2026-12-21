@@ -3,6 +3,24 @@
 (() => {
   const releases = [
     {
+      label: { en: "Beta 5", tr: "Beta 5", de: "Beta 5", es: "Beta 5" },
+      date: "2026-12-21",
+      items: {
+        en: [
+          "Fixes: a monitor NotchOne took out of the display layout always comes back now, also when NotchOne quits unexpectedly.",
+        ],
+        tr: [
+          "Düzeltme: NotchOne'ın ekran düzeninden çıkardığı bir monitör artık her zaman geri geliyor, NotchOne beklenmedik şekilde kapansa bile.",
+        ],
+        de: [
+          "Fehlerbehebung: Ein Monitor, den NotchOne aus der Bildschirmanordnung genommen hat, kommt jetzt immer zurück, auch wenn NotchOne unerwartet beendet wird.",
+        ],
+        es: [
+          "Corrección: un monitor que NotchOne quitó de la disposición de pantallas ahora siempre vuelve, incluso si NotchOne se cierra de forma inesperada.",
+        ],
+      },
+    },
+    {
       label: { en: "Beta 4", tr: "Beta 4", de: "Beta 4", es: "Beta 4" },
       date: "2026-12-21",
       items: {
