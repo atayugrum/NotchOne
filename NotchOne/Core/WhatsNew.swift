@@ -15,6 +15,9 @@ enum WhatsNew {
     /// Newest first. Add the coming release at the top when its build is made.
     static var releases: [ReleaseNotes] {
         [
+            ReleaseNotes(version: "0.9.5", items: [
+                String(localized: "Fixes: a monitor NotchOne took out of the display layout always comes back now, also when NotchOne quits unexpectedly."),
+            ]),
             ReleaseNotes(version: "0.9.4", items: [
                 String(localized: "The notch moves like the iPhone's Dynamic Island: rest the pointer on it and it swells a little, then opens with a gentle bounce. In click mode it gives like a button when you press it."),
                 String(localized: "Nothing sits beside the notch any more: it stays out of sight until something happens, then opens downward, right under the notch."),
