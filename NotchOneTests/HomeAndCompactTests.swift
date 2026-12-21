@@ -101,10 +101,4 @@ struct HomeLayoutTests {
         #expect(LayoutLogic.setting("a", in: "a,b", to: false) == "b")
         #expect(!LayoutLogic.contains("ab", in: "abc"))
     }
-
-    @Test func musicFirstKeepsOnlyUrgentThingsOverTheMusic() {
-        #expect(EarPriority.music.beatsMusic(70))
-        #expect(!EarPriority.music.beatsMusic(60))
-        #expect(EarPriority.balanced.beatsMusic(40))
-    }
 }

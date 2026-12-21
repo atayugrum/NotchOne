@@ -89,41 +89,6 @@ struct HoverAndEarsTests {
     }
 }
 
-struct StatusIndicatorTests {
-    private let notch = CGRect(x: 645, y: 924, width: 180, height: 32)
-
-    @Test func indicatorNextToTheNotchNarrowsTheEars() {
-        // macOS's mic dot 50 pt right of the notch: 50 - 6 (corner) - 4 (gap) left.
-        let mic = CGRect(x: 875, y: 926, width: 28, height: 28)
-        let limit = EarLayout.limit(notchRect: notch, indicators: [mic], corner: 6)
-        #expect(limit == 40)
-        #expect(EarLayout.width(for: .peek(.focus(on: true)), limit: limit) == 40)
-        #expect(EarLayout.width(for: .nowPlaying, limit: limit) == EarLayout.nowPlayingWidth)
-    }
-
-    @Test func farOrLowerIndicatorsDontMatter() {
-        let farRight = CGRect(x: 1443, y: 926, width: 28, height: 28)
-        #expect(EarLayout.limit(notchRect: notch, indicators: [farRight], corner: 6) == 608)
-        let belowMenuBar = CGRect(x: 830, y: 500, width: 28, height: 28)
-        #expect(EarLayout.limit(notchRect: notch, indicators: [belowMenuBar], corner: 6) == nil)
-        #expect(EarLayout.limit(notchRect: notch, indicators: [], corner: 6) == nil)
-    }
-
-    @Test func tooLittleRoomHidesTheEars() {
-        let close = CGRect(x: 830, y: 926, width: 28, height: 28)
-        let limit = EarLayout.limit(notchRect: notch, indicators: [close], corner: 6)
-        #expect(EarLayout.width(for: .nowPlaying, limit: limit) == 0)
-        let left = CGRect(x: 600, y: 926, width: 28, height: 28)
-        #expect(EarLayout.limit(notchRect: notch, indicators: [left], corner: 6) == 7)
-    }
-
-    @Test func onlyTheWindowServersTopWindowCounts() {
-        #expect(StatusIndicatorWatcher.isIndicator(owner: "Window Server", name: "StatusIndicator", layer: 0))
-        #expect(StatusIndicatorWatcher.isIndicator(owner: "Window Server", name: nil, layer: 2_147_483_630))
-        #expect(!StatusIndicatorWatcher.isIndicator(owner: "Window Server", name: "Menubar", layer: 24))
-        #expect(!StatusIndicatorWatcher.isIndicator(owner: "Teams", name: "StatusIndicator", layer: 2_147_483_630))
-    }
-}
 
 struct LockScreenCardTests {
     @Test func staysCentredUnderTheNotchWhereverTheScreenIs() {
@@ -136,27 +101,3 @@ struct LockScreenCardTests {
     }
 }
 
-struct MenuClearanceTests {
-    private let notch = CGRect(x: 645, y: 924, width: 180, height: 32)
-
-    @Test func earsStopBeforeTheNearestMenu() {
-        let menus = [CGRect(x: 560, y: 930, width: 52, height: 24), CGRect(x: 850, y: 930, width: 60, height: 24)]
-        // Left gap 33, right gap 25: the tighter one wins, less the corner and gap.
-        #expect(EarLayout.menuLimit(notchRect: notch, menus: menus, corner: 6) == 15)
-    }
-
-    @Test func menusBehindTheNotchAndEmptyOnesDontCount() {
-        let behind = CGRect(x: 700, y: 930, width: 50, height: 24)
-        let empty = CGRect(x: 830, y: 930, width: 0, height: 24)
-        #expect(EarLayout.menuLimit(notchRect: notch, menus: [behind, empty], corner: 6) == nil)
-    }
-
-    @Test @MainActor func onlyEarsThatStayKeepClear() {
-        let activity = ActivityState()
-        activity.menuEarLimit = 22
-        activity.nowPlaying = NowPlayingInfo(source: .spotify, title: "T", artist: "", album: "", duration: nil, position: 0, isPlaying: true, updatedAt: .now)
-        #expect(activity.earWidth == 22)
-        activity.showPeek(.focus(on: true))
-        #expect(activity.earWidth == EarLayout.islandWidth)
-    }
-}

@@ -165,10 +165,19 @@ final class RoamingPet {
 
     private var centerX: CGFloat { origin.x + Self.size / 2 }
 
-    /// The screen he is on, or the menu bar's screen if he is on none.
+    /// His middle is on some display (dropped anywhere, a display can hold him).
+    private var isOnAScreen: Bool {
+        let middle = CGPoint(x: centerX, y: origin.y + Self.size / 2)
+        return NSScreen.screens.contains { $0.frame.contains(middle) }
+    }
+
+    /// The screen he is on, or the nearest one if he is on none (dropped half off a
+    /// display's outer edge): that display catches him, not the menu bar's screen.
     private var screen: NSScreen? {
         let middle = CGPoint(x: centerX, y: origin.y + Self.size / 2)
-        return NSScreen.screens.first { $0.frame.contains(middle) } ?? NSScreen.screens.first
+        let screens = NSScreen.screens
+        return screens.first { $0.frame.contains(middle) }
+            ?? PetLogic.nearest(to: middle, in: screens.map(\.frame)).map { screens[$0] }
     }
 
     /// The floor: just above the Dock, or the bottom of the screen when the Dock is elsewhere.
@@ -235,8 +244,22 @@ final class RoamingPet {
         return CGPoint(x: origin.x + Self.size * forward, y: origin.y + Self.size * 0.42)
     }
 
-    /// The notch's bottom edge, on the menu bar's screen: Pasha goes in and out through it.
+    /// The screen with the notch he goes in and out through. With the notch following the
+    /// pointer that isn't always the menu bar's screen; heading for the menu bar's screen
+    /// then sent him to the wrong display.
+    private var notchScreen: NSScreen? {
+        if let notch = activity.notchRect, notch.height > 0,
+           let screen = NSScreen.screens.first(where: { $0.frame.contains(CGPoint(x: notch.midX, y: notch.midY)) }) {
+            return screen
+        }
+        return NSScreen.screens.first
+    }
+
+    /// The notch's bottom edge: Pasha goes in and out through it.
     private var door: CGPoint? {
+        if let notch = activity.notchRect, notch.height > 0 {
+            return CGPoint(x: notch.midX, y: notch.minY)
+        }
         guard let main = NSScreen.screens.first else { return nil }
         let notchHeight = max(main.safeAreaInsets.top, main.frame.maxY - main.visibleFrame.maxY)
         return CGPoint(x: main.frame.midX, y: main.frame.maxY - notchHeight)
@@ -248,12 +271,12 @@ final class RoamingPet {
     /// Over the notch itself, while he settles into his seat in it or steps out of it.
     private static let seatLevel = NSWindow.Level(rawValue: SystemPromptWatcher.normalLevel.rawValue + 1)
 
-    /// His seat in the notch: where the little Pasha sits beside it, as this window's origin
-    /// and the scale that matches him there.
+    /// His seat in the notch: under it, in the middle, where he shows when he peeks out of
+    /// the closed notch (`EarsView`), as this window's origin and the scale that matches him
+    /// there. Never beside the notch: nothing shows beside it.
     private var seat: (origin: CGPoint, scale: CGFloat)? {
         guard let notch = activity.notchRect, notch.height > 0 else { return nil }
-        let height = notch.height
-        return (CGPoint(x: notch.minX - height / 2 - Self.size / 2, y: notch.minY), height / Self.size)
+        return PetLogic.seat(under: notch, petSize: Self.size)
     }
 
     /// Moves to `target` and `scale` together, easing, over `seconds`.
@@ -282,7 +305,7 @@ final class RoamingPet {
     /// and the balloon floats back up into the notch.
     private func comeOut() async {
         isAirborne = false
-        guard let door, let main = NSScreen.screens.first else { return }
+        guard let door, let main = notchScreen else { return }
         look.facesLeft = false
         let care = activity.pasha
         if activity.notchIsOpen, let spot = care.gardenSpot {
@@ -382,6 +405,21 @@ final class RoamingPet {
         case "butterfly": await chaseButterfly()
         case "zoomies": await zoomies()
         case "wish": await say(.food)
+        case "dropother", "dropedge":
+            // Picked up and let go on the other display, or half off this one's outer edge.
+            let edge = UserDefaults.standard.string(forKey: "debugPetPlay") == "dropedge"
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(1))
+                guard let self, let here = self.screen else { return }
+                self.grab()
+                if edge {
+                    self.origin = CGPoint(x: here.frame.minX - Self.size * 0.7, y: here.frame.midY)
+                } else if let there = NSScreen.screens.first(where: { $0 != here }) {
+                    self.origin = CGPoint(x: there.frame.midX, y: there.frame.maxY - 300)
+                }
+                try? await Task.sleep(for: .seconds(0.6))
+                self.release(dragged: true)
+            }
         case "file":
             let url = URL(fileURLWithPath: UserDefaults.standard.string(forKey: "debugPetFile") ?? "/tmp/sample.png")
             request = .fetchFile(url, NSImage(contentsOf: url))
@@ -419,7 +457,7 @@ final class RoamingPet {
                 await leap(toY: floorY, x: centerX)
                 continue
             }
-            if panel?.isVisible == false || screen?.frame.contains(origin) == false {
+            if panel?.isVisible == false || !isOnAScreen {
                 panel?.orderFrontRegardless()
                 await comeOut()
                 continue
@@ -1001,16 +1039,16 @@ final class RoamingPet {
 
     /// Runs to the notch, leaps up into it and lives there from then on.
     private func goHome(visit: Bool = false) async {
-        guard let main = NSScreen.screens.first else { return }
+        guard let main = notchScreen else { return }
         if screen != main {
-            // On another display: he runs off its edge towards the menu bar's screen, and comes
+            // On another display: he runs off its edge towards the notch's screen, and comes
             // in from that side.
             let fromLeft = centerX < main.frame.midX
             await reach({ fromLeft ? self.walkRange.upperBound : self.walkRange.lowerBound }, running: true)
             origin = CGPoint(x: fromLeft ? main.visibleFrame.minX : main.visibleFrame.maxX - Self.size, y: main.visibleFrame.minY)
         }
         // Where he's headed: the middle of his garden if his tab is open, else his seat
-        // beside the closed notch. Looked at again on arrival: the notch may have changed.
+        // under the closed notch. Looked at again on arrival: the notch may have changed.
         let care = activity.pasha
         let underX: CGFloat = if activity.notchIsOpen, let spot = care.gardenSpot {
             spot.midX - Self.size / 2
@@ -1085,6 +1123,8 @@ final class RoamingPet {
     private func release(dragged: Bool) {
         isHeld = false
         look.isHeld = false
+        // Dropped half off a display's edge: onto that display, not sent back out of the notch.
+        origin.x = clampX(origin.x)
         // Dropped on the Dock: back up onto the floor, not walking behind it.
         refreshLedges()
         if origin.y < floorY { origin.y = floorY }

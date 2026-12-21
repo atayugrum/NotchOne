@@ -38,7 +38,7 @@ struct LiveActivity: Identifiable, Equatable, Sendable {
     /// Name of the app a notification came from.
     var appName: String?
 
-    /// Higher wins the ears. Now Playing is 10 (see `ActivityState.ears`).
+    /// Higher wins the closed notch (see `ActivityState.ears`).
     var priority: Int {
         switch (source, status) {
         // Anyone can open a link, so it never pushes aside a real job or notification.

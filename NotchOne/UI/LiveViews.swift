@@ -48,8 +48,9 @@ struct NotificationText: View {
 
     var body: some View {
         HStack(spacing: Space.s) {
+            // Small enough to leave the text room under a narrow notch.
             LiveLeading(item: item)
-                .frame(width: 34, height: 34)
+                .frame(width: 26, height: 26)
                 .background(.white.opacity(0.12), in: Circle())
             VStack(alignment: .leading, spacing: 1) {
                 Text(item.title)
@@ -71,36 +72,6 @@ struct NotificationText: View {
         }
         .frame(maxWidth: .infinity, maxHeight: EarLayout.notificationDrop, alignment: .topLeading)
         .padding(.horizontal, Space.m)
-    }
-}
-
-/// Right side of the closed notch for a live activity.
-struct LiveTrailing: View {
-    let item: LiveActivity
-
-    var body: some View {
-        switch item.status {
-        case .meeting(let mic, let camera, let muted):
-            MeetingIndicators(mic: mic, camera: camera, muted: muted)
-        case .running(let fraction):
-            if let fraction {
-                ProgressRing(fraction: fraction, tint: LiveStyle.tint(for: item))
-                    .frame(width: 14, height: 14)
-            } else {
-                SpinnerView(tint: NSColor(LiveStyle.tint(for: item)))
-                    .frame(width: 14, height: 14)
-            }
-        case .succeeded, .failed:
-            Text(item.duration.map(LiveStyle.duration) ?? "")
-                .font(Typo.number(12))
-                .foregroundStyle(LiveStyle.tint(for: item))
-        case .info:
-            Text(item.source == .notification ? (item.appName ?? "") : item.title)
-                .font(Typo.captionStrong)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .padding(.horizontal, Space.xs)
-        }
     }
 }
 
@@ -220,26 +191,5 @@ struct LiveLeading: View {
                 .font(Typo.icon(13))
                 .foregroundStyle(LiveStyle.tint(for: item))
         }
-    }
-}
-
-/// Mic (muted or not) and camera state for meeting mode.
-struct MeetingIndicators: View {
-    let mic: Bool
-    let camera: Bool
-    let muted: Bool
-
-    var body: some View {
-        HStack(spacing: Space.s) {
-            if camera {
-                Image(systemName: "video.fill")
-                    .foregroundStyle(.green)
-            }
-            if mic || muted {
-                Image(systemName: muted ? "mic.slash.fill" : "mic.fill")
-                    .foregroundStyle(muted ? .red : .orange)
-            }
-        }
-        .font(Typo.icon(12))
     }
 }

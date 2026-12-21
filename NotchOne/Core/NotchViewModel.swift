@@ -193,8 +193,6 @@ final class NotchViewModel {
 
     var isOpen: Bool { state == .open }
 
-    /// Width of the side indicators while closed (0 when there are none).
-    var closedEarWidth: CGFloat { isOpen ? 0 : activity.earWidth }
 
     func update(metrics: NotchMetrics, panelFrame: CGRect) {
         notchSize = metrics.notchRect.size
@@ -309,22 +307,11 @@ final class NotchViewModel {
     }
 
     /// A click on the closed notch.
-    func clickClosed(on side: ClosedNotchSide) {
+    func clickClosed() {
         guard !isOpen else { return }
-        let defaults = UserDefaults.standard
-        let click = ClosedNotchLogic.click(
-            ears: activity.ears,
-            side: side,
-            left: defaults.value(forKey: SettingsKey.leftEarClick, default: SettingsDefault.leftEarClick),
-            right: defaults.value(forKey: SettingsKey.rightEarClick, default: SettingsDefault.rightEarClick)
-        )
-        switch click {
+        switch ClosedNotchLogic.click(ears: activity.ears) {
         case .activateNotification(let item): activity.live.activate(item)
-        case .open, .ear(.open): open()   // click-to-open; also skips the hover delay
-        case .ear(.openPlayer): activity.openPlayingApp()
-        case .ear(.playPause): activity.player?.perform(.playPause)
-        case .ear(.nextTrack): activity.player?.perform(.next)
-        case .ear(.keepAwake): activity.toggleKeepAwake()
+        case .open: open()   // click-to-open; also skips the hover delay
         }
     }
 

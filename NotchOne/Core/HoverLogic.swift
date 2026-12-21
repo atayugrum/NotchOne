@@ -50,10 +50,4 @@ enum HoverLogic {
     static func takesClicksAtOnce(state: NotchState) -> Bool {
         state == .open
     }
-
-    /// The track's name shows under a hovered ear only below a hardware notch. On a display
-    /// without one, it would cover the top of the windows under the menu bar (browser tabs).
-    static func showsEarPreview(onEar: Bool, enabled: Bool, hasHardwareNotch: Bool) -> Bool {
-        onEar && enabled && hasHardwareNotch
-    }
 }

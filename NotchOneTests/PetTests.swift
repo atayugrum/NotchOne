@@ -75,28 +75,51 @@ struct PetLogicTests {
         #expect((30...60).contains(steps))
     }
 
-    @Test func petEarIsWideEnoughAndStepsAsideForMenus() {
-        #expect(EarLayout.width(for: .pet) == EarLayout.petWidth)
-        #expect(EarLayout.canTuck(.pet))
-        #expect(EarLayout.drop(for: .pet) == 0)
-    }
 
-    @Test func clickingTheDogOpensTheNotch() {
-        for side in [ClosedNotchSide.left, .center, .right] {
-            #expect(ClosedNotchLogic.click(ears: .pet, side: side, left: .playPause, right: .nextTrack) == .open)
-        }
-    }
 }
 
 @MainActor
-struct PetEarTests {
-    @Test func dogShowsOnlyWhenOnAndNothingElseIsGoingOn() {
+struct PetInNotchTests {
+    @Test func theDogNoLongerSitsInTheClosedNotch() {
+        let defaults = UserDefaults.standard
+        let saved = defaults.object(forKey: SettingsKey.petEnabled)
+        defer { defaults.set(saved, forKey: SettingsKey.petEnabled) }
+        defaults.set(true, forKey: SettingsKey.petEnabled)
         let activity = ActivityState()
         #expect(activity.ears == nil)
+        #expect(activity.earDrop == 0)
+    }
+
+    @Test func inTheNotchHePeeksOutUnderItNowAndThen() async throws {
+        let activity = ActivityState()
         activity.petInNotch = true
+        defer { activity.petInNotch = false }
+        #expect(activity.ears == nil)
+        try await Task.sleep(for: .seconds(ActivityState.petArrivalDelay + 0.5))
         #expect(activity.ears == .pet)
+        #expect(activity.earDrop == EarLayout.petDrop)
+        // Anything else that shows comes first.
         activity.showPeek(.focus(on: true))
         #expect(activity.ears == .peek(.focus(on: true)))
+    }
+
+    @Test func offTheEdgeTheNearestDisplayCatchesHim() {
+        let main = CGRect(x: 0, y: 0, width: 2560, height: 1440)
+        let side = CGRect(x: -1920, y: 360, width: 1920, height: 1080)
+        // Half off the side display's left edge: the side display, not the main one.
+        #expect(PetLogic.nearest(to: CGPoint(x: -1960, y: 900), in: [main, side]) == 1)
+        #expect(PetLogic.nearest(to: CGPoint(x: 1000, y: 700), in: [main, side]) == 0)
+        #expect(PetLogic.nearest(to: .zero, in: []) == nil)
+    }
+
+    @Test func hisSeatIsUnderTheNotchNotBesideIt() {
+        let notch = CGRect(x: 645, y: 924, width: 179, height: 32)
+        let seat = PetLogic.seat(under: notch, petSize: 90)
+        // Centred under the notch, his paws within the strip the peek opens below it.
+        #expect(seat.origin.x + 45 == notch.midX)
+        #expect(seat.origin.y < notch.minY)
+        #expect(seat.origin.y >= notch.minY - EarLayout.petDrop)
+        #expect(seat.scale * 90 == EarLayout.petHeight)
     }
 
     @Test func offByDefaultAndRoamsWhenTurnedOn() {

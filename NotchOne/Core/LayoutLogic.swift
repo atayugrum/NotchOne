@@ -31,24 +31,6 @@ enum CompactItem: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
-/// What wins the closed notch while music plays.
-enum EarPriority: String, CaseIterable, Identifiable, Sendable {
-    case balanced
-    /// Only meetings and failures take over from the music.
-    case music
-
-    var id: String { rawValue }
-    var title: String { self == .balanced ? String(localized: "Balanced") : String(localized: "Music first") }
-
-    /// True when a live activity of this priority shows instead of the music.
-    func beatsMusic(_ priority: Int) -> Bool {
-        priority > (self == .music ? Self.musicFirstThreshold : ActivityState.nowPlayingPriority)
-    }
-
-    /// A running job's priority: anything above it is urgent.
-    private static let musicFirstThreshold = 60
-}
-
 /// Pure helpers for the comma-separated lists the layout is saved in.
 enum LayoutLogic {
     static func contains(_ name: String, in list: String) -> Bool {

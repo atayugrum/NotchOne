@@ -12,7 +12,6 @@ struct GeneralPage: View {
     /// The bars heard only silence while music played: macOS hasn't allowed it.
     @AppStorage(SystemAudioMeter.silencedKey) private var barsSilenced = false
     @AppStorage(SettingsKey.gesturesEnabled) private var gesturesEnabled = SettingsDefault.gesturesEnabled
-    @AppStorage(SettingsKey.earPreview) private var earPreview = SettingsDefault.earPreview
     @AppStorage(SettingsKey.hideFromCapture) private var hideFromCapture = SettingsDefault.hideFromCapture
     @AppStorage(SettingsKey.lockScreenWidget) private var lockScreenWidget = SettingsDefault.lockScreenWidget
 
@@ -95,15 +94,6 @@ struct GeneralPage: View {
                     detail: "Sideways on the tabs switches tabs, on Now Playing or the closed notch skips tracks; down on the closed notch opens it.",
                     isOn: $gesturesEnabled
                 )
-                // Only a real notch has sides to point at; elsewhere the switch would do nothing.
-                if NSScreen.screens.contains(where: \.hasHardwareNotch) {
-                    RowDivider()
-                    ToggleRow(
-                        title: "Song name on hover",
-                        detail: "Pointing at the sides of the closed notch shows what's playing.",
-                        isOn: $earPreview
-                    )
-                }
             }
 
             SettingsGroup(

@@ -307,15 +307,14 @@ struct PetSprite: View {
     }
 }
 
-/// The pet beside the closed notch when nothing else is going on: it fidgets now and then
-/// and naps when the Mac is left alone.
+/// Pasha peeking out under the closed notch: he fidgets and naps like the one on the screen.
 struct PetEar: View {
     let brain: PetBrain
     let height: CGFloat
     var outfit: PetOutfit?
 
     var body: some View {
-        ZStack(alignment: .bottomTrailing) {
+        ZStack(alignment: .bottom) {
             Color.clear
             if let sheet = PetSheet.golden {
                 PetSprite(sheet: sheet, animation: brain.animation, started: brain.started,
@@ -324,26 +323,6 @@ struct PetEar: View {
         }
         .onAppear { brain.appeared() }
         .onDisappear { brain.disappeared() }
-    }
-}
-
-/// The pet for a moment: plays `animation` from the start, once or over and over.
-struct PetMoment: View {
-    let animation: PetAnimation
-    var loops = true
-    let height: CGFloat
-    @State private var started = Date()
-    @State private var isPlaying = true
-
-    var body: some View {
-        if let sheet = PetSheet.golden {
-            PetSprite(sheet: sheet, animation: animation, started: started, isPlaying: isPlaying, loops: loops, height: height)
-                .task {
-                    guard !loops else { return }
-                    try? await Task.sleep(for: .seconds(PetSheet.duration(of: animation)))
-                    isPlaying = false
-                }
-        }
     }
 }
 

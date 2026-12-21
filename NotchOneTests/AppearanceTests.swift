@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Testing
 @testable import NotchOne
@@ -110,6 +111,66 @@ struct AppearanceTests {
         #expect(colour.blue > colour.red)
         #expect(DominantColor.dominant(in: Array(repeating: AccentColor(red: 0.5, green: 0.5, blue: 0.5), count: 50)) == nil)
         #expect(DominantColor.dominant(in: []) == nil)
+    }
+
+    @Test func aTwoToneCoverGivesBothColoursBiggestFirst() {
+        let blue = AccentColor(red: 0.1, green: 0.2, blue: 0.9)
+        let yellow = AccentColor(red: 0.9, green: 0.8, blue: 0.1)
+        let black = AccentColor(red: 0.03, green: 0.03, blue: 0.03)
+        let cover = Array(repeating: blue, count: 50) + Array(repeating: yellow, count: 20) + Array(repeating: black, count: 30)
+        let colours = DominantColor.palette(in: cover, limit: 4)
+        #expect(colours.count == 2)
+        #expect(colours.first.map { $0.blue > $0.red } == true)
+        #expect(colours.last.map { $0.red > $0.blue } == true)
+    }
+
+    @Test func shadesOfOneHueAndSpecksDontCount() {
+        let red = AccentColor(red: 0.9, green: 0.1, blue: 0.1)
+        let darkerRed = AccentColor(red: 0.7, green: 0.12, blue: 0.08)
+        let speck = AccentColor(red: 0.1, green: 0.9, blue: 0.2)
+        let cover = Array(repeating: red, count: 300) + Array(repeating: darkerRed, count: 300) + [speck]
+        #expect(DominantColor.palette(in: cover, limit: 4).count == 1)
+        #expect(DominantColor.palette(in: Array(repeating: AccentColor(red: 0.5, green: 0.5, blue: 0.5), count: 50), limit: 4).isEmpty)
+    }
+
+    @Test func barColoursGoRoundTheWheelWithoutJumping() {
+        // Hues 345°, 15°, 285°, 315°: smooth from purple through pink to orange.
+        let pink = AccentColor(red: 1, green: 0, blue: 0.25)
+        let orange = AccentColor(red: 1, green: 0.25, blue: 0)
+        let purple = AccentColor(red: 0.75, green: 0, blue: 1)
+        let magenta = AccentColor(red: 1, green: 0, blue: 0.75)
+        #expect(DominantColor.inHueOrder([pink, orange, purple, magenta]) == [purple, magenta, pink, orange])
+        #expect(DominantColor.inHueOrder([orange, pink]) == [orange, pink])
+    }
+
+    @Test @MainActor func soundBarsFillTheWidthAndShareTheBands() {
+        #expect(AudioBarsNSView.barCount(for: 150) > 20)
+        #expect(AudioBarsNSView.barCount(for: 10) == 5)
+        #expect(AudioBarsNSView.barCount(for: .nan) == 5)
+        #expect(AudioBarsNSView.barCount(for: .infinity) == 5)
+        let bands: [Float] = [1, 0, 0, 0, 0]
+        #expect(AudioBarsNSView.level(forBar: 0, of: 25, bands: bands) > 0.7)
+        #expect(AudioBarsNSView.level(forBar: 24, of: 25, bands: bands) == 0)
+        #expect(AudioBarsNSView.level(forBar: 3, of: 25, bands: []) == 0)
+    }
+
+    @Test @MainActor func soundBarsRunThroughThePalette() {
+        let red = NSColor(srgbRed: 1, green: 0, blue: 0, alpha: 1)
+        let blue = NSColor(srgbRed: 0, green: 0, blue: 1, alpha: 1)
+        let left = AudioBarsNSView.colour(at: 0, in: [red, blue]).usingColorSpace(.sRGB)
+        #expect(left?.redComponent == 1 && left?.blueComponent == 0)
+        // Red and blue meet in magenta, the short way round, not in a dull mix.
+        let middle = AudioBarsNSView.colour(at: 0.5, in: [red, blue]).usingColorSpace(.sRGB)
+        #expect(middle.map { $0.redComponent > 0.95 && $0.blueComponent > 0.95 && $0.greenComponent < 0.05 } == true)
+        // Red and cyan, opposite: still a full colour, never grey.
+        let cyan = NSColor(srgbRed: 0, green: 1, blue: 1, alpha: 1)
+        let between = AudioBarsNSView.colour(at: 0.5, in: [red, cyan]).usingColorSpace(.sRGB)
+        #expect(between.map { max($0.redComponent, $0.greenComponent, $0.blueComponent) - min($0.redComponent, $0.greenComponent, $0.blueComponent) > 0.9 } == true)
+        #expect(AudioBarsNSView.colour(at: 1, in: [red, blue]).usingColorSpace(.sRGB)?.blueComponent == 1)
+        // Without colours: white in sRGB, which `highlight` can read (greyscale white raised).
+        let white = AudioBarsNSView.colour(at: 0.5, in: [])
+        #expect(white.colorSpace == .sRGB)
+        #expect(AudioBarsNSView.highlight(of: .white).alphaComponent == 1)
     }
 
     @Test func clickModeNeverOpensOnHover() {

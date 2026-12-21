@@ -4,9 +4,6 @@ import SwiftUI
 struct LayoutPage: View {
     @AppStorage(SettingsKey.hiddenHeaderItems) private var hiddenHeader = ""
     @AppStorage(SettingsKey.hiddenCompactItems) private var hiddenCompact = ""
-    @AppStorage(SettingsKey.earPriority) private var earPriority = SettingsDefault.earPriority
-    @AppStorage(SettingsKey.leftEarClick) private var leftEar = SettingsDefault.leftEarClick
-    @AppStorage(SettingsKey.rightEarClick) private var rightEar = SettingsDefault.rightEarClick
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.l) {
@@ -19,14 +16,6 @@ struct LayoutPage: View {
                 }
             }
 
-            SettingsGroup(title: "Closed notch", footer: "Clicking the middle of the notch always opens it.") {
-                ChoiceRow(title: "While music plays", options: EarPriority.allCases, selection: $earPriority) { $0.title }
-                RowDivider()
-                earRow("Left side click", value: leftEar) { leftEar = $0 }
-                RowDivider()
-                earRow("Right side click", value: rightEar) { rightEar = $0 }
-            }
-
             SettingsGroup(title: "Compact row") {
                 ForEach(Array(CompactItem.allCases.enumerated()), id: \.element) { index, item in
                     if index > 0 { RowDivider() }
@@ -37,14 +26,6 @@ struct LayoutPage: View {
     }
 
     // MARK: - Shared rows
-
-    private func earRow(_ title: LocalizedStringKey, value: EarClick, choose: @escaping (EarClick) -> Void) -> some View {
-        SettingsRow(title: title) {
-            PillMenu(value: value.title, options: EarClick.allCases.map { ($0.rawValue, $0.title) }) { name in
-                if let click = EarClick(rawValue: name) { choose(click) }
-            }
-        }
-    }
 
     private func shown(_ name: String, hiddenIn list: Binding<String>) -> Binding<Bool> {
         Binding {

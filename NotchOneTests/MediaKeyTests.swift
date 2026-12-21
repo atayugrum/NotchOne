@@ -67,10 +67,10 @@ struct LevelMathTests {
         #expect(LevelSymbols.volume(level: 0.9, muted: true) == "speaker.slash.fill")
     }
 
-    @Test func levelPeeksGetWiderEars() {
-        #expect(EarLayout.width(for: .peek(.volume(level: 0.5, muted: false))) == EarLayout.levelWidth)
-        #expect(EarLayout.width(for: .peek(.brightness(level: 0.5))) == EarLayout.levelWidth)
-        #expect(EarLayout.width(for: .peek(.bluetooth(symbol: "airpods", connected: true, battery: nil))) == EarLayout.islandWidth)
+    @Test func levelPeeksOpenUnderTheNotch() {
+        #expect(EarLayout.drop(for: .peek(.volume(level: 0.5, muted: false))) == EarLayout.levelDrop)
+        #expect(EarLayout.drop(for: .peek(.brightness(level: 0.5))) == EarLayout.levelDrop)
+        #expect(EarLayout.drop(for: .peek(.bluetooth(symbol: "airpods", connected: true, battery: nil))) == EarLayout.islandDrop)
     }
 }
 

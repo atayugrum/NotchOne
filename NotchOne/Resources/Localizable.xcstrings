@@ -1896,28 +1896,6 @@
         }
       }
     },
-    "Clicking the middle of the notch always opens it.": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Notch'un ortasına tıklamak her zaman açar."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ein Klick in die Mitte der Notch öffnet sie immer."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Al hacer clic en el centro del notch, siempre se abre."
-          }
-        }
-      }
-    },
     "Clock": {
       "localizations": {
         "tr": {
@@ -1936,28 +1914,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reloj"
-          }
-        }
-      }
-    },
-    "Closed notch": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kapalı notch"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geschlossene Notch"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Notch cerrado"
           }
         }
       }
@@ -5271,28 +5227,6 @@
         }
       }
     },
-    "Left side click": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sol taraf tıklaması"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Klick auf die linke Seite"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clic en el lado izquierdo"
-          }
-        }
-      }
-    },
     "Less glass": {
       "localizations": {
         "tr": {
@@ -6169,28 +6103,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Música y Spotify se leen directamente. Las demás apps se leen de la información de En reproducción del sistema."
-          }
-        }
-      }
-    },
-    "Music first": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Önce müzik"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Musik zuerst"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Música primero"
           }
         }
       }
@@ -7562,28 +7474,6 @@
         }
       }
     },
-    "Open the player": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oynatıcıyı aç"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Player öffnen"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abrir el reproductor"
-          }
-        }
-      }
-    },
     "Open Weather": {
       "localizations": {
         "tr": {
@@ -8360,28 +8250,6 @@
         }
       }
     },
-    "Pointing at the sides of the closed notch shows what's playing.": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kapalı notch'un yanlarına gelince çalan şarkıyı gösterir."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zeigst du auf die Seiten der geschlossenen Notch, siehst du, was läuft."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Al apuntar a los lados del notch cerrado se ve lo que suena."
-          }
-        }
-      }
-    },
     "Press ? next to the tabs to see this tour again. Settings are behind the gear.": {
       "localizations": {
         "tr": {
@@ -8950,28 +8818,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reinicia NotchOne para cambiar el idioma"
-          }
-        }
-      }
-    },
-    "Right side click": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sağ taraf tıklaması"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Klick auf die rechte Seite"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clic en el lado derecho"
           }
         }
       }
@@ -9918,28 +9764,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chubascos de nieve"
-          }
-        }
-      }
-    },
-    "Song name on hover": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Üzerine gelince şarkı adı"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Titel beim Darüberfahren"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nombre de la canción al pasar el puntero"
           }
         }
       }
@@ -11677,28 +11501,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Donde estoy"
-          }
-        }
-      }
-    },
-    "While music plays": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Müzik çalarken"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Während Musik läuft"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mientras suena música"
           }
         }
       }

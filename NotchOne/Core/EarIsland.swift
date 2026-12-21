@@ -20,8 +20,8 @@ struct EarIsland: Equatable, Sendable {
     var detail: String?
     var gauges: [Gauge] = []
 
-    /// Long-running things (music, meetings, jobs) and level popups stay beside the notch;
-    /// a new file does too, so its thumbnail can be dragged.
+    /// An event as a card under the closed notch: a title, a detail and any gauges. Levels
+    /// and a new file have rows of their own; a notification has its own text.
     static func make(for content: EarContent?, devices: [DeviceBattery]) -> EarIsland? {
         switch content {
         case .peek(.bluetooth(let symbol, let connected, let battery, let name)):

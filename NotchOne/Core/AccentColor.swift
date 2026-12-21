@@ -39,7 +39,61 @@ enum DominantColor {
 
     /// `pixels` are sRGB colours from a small copy of the cover.
     static func dominant(in pixels: [AccentColor]) -> AccentColor? {
-        guard !pixels.isEmpty else { return nil }
+        palette(in: pixels, limit: 1).first
+    }
+
+    /// The cover's vivid colours, the biggest first: up to `limit` hues at least 30° apart,
+    /// each covering a fair part of the cover, so a two-tone cover gives two colours and not
+    /// two shades of one.
+    static func palette(in pixels: [AccentColor], limit: Int) -> [AccentColor] {
+        guard !pixels.isEmpty, limit > 0 else { return [] }
+        let (weights, sums) = buckets(pixels)
+        let total = Double(pixels.count)
+        guard let first = weights.indices.max(by: { weights[$0] < weights[$1] }),
+              weights[first] / total >= minimumVividShare
+        else { return [] }
+        var chosen: [Int] = []
+        // The others need a small share of the cover and of the biggest colour.
+        let extraShare = max(minimumExtraShare, weights[first] / total * extraShareOfFirst)
+        for bucket in weights.indices.sorted(by: { weights[$0] > weights[$1] }) {
+            guard chosen.count < limit else { break }
+            guard weights[bucket] / total >= (chosen.isEmpty ? minimumVividShare : extraShare) else { break }
+            let apart = chosen.allSatisfy { other in
+                let distance = abs(bucket - other)
+                return min(distance, hueBuckets - distance) >= minimumBucketsApart
+            }
+            if apart { chosen.append(bucket) }
+        }
+        return chosen.map { bucket in
+            let sum = sums[bucket], weight = weights[bucket]
+            return AccentColor(red: sum.red / weight, green: sum.green / weight, blue: sum.blue / weight)
+        }
+    }
+
+    /// Below this share a second colour is a speck, not part of the cover.
+    private static let minimumExtraShare = 0.004
+    private static let extraShareOfFirst = 0.02
+    /// 2 buckets of 15° each: 30°.
+    private static let minimumBucketsApart = 2
+
+    /// `colours` in hue order, starting after the widest gap between them, so running
+    /// across them goes smoothly round the colour wheel instead of jumping back.
+    static func inHueOrder(_ colours: [AccentColor]) -> [AccentColor] {
+        guard colours.count > 2 else { return colours }
+        let hues = colours.map { colour in
+            hue(of: colour, top: max(colour.red, colour.green, colour.blue), low: min(colour.red, colour.green, colour.blue))
+        }
+        let order = colours.indices.sorted { hues[$0] < hues[$1] }
+        let gaps = order.indices.map { index -> Double in
+            let next = hues[order[(index + 1) % order.count]]
+            let gap = next - hues[order[index]]
+            return gap < 0 ? gap + 1 : gap
+        }
+        guard let widest = gaps.indices.max(by: { gaps[$0] < gaps[$1] }) else { return colours }
+        return (1...order.count).map { colours[order[(widest + $0) % order.count]] }
+    }
+
+    private static func buckets(_ pixels: [AccentColor]) -> ([Double], [AccentColor]) {
         var weights = [Double](repeating: 0, count: hueBuckets)
         var sums = [AccentColor](repeating: AccentColor(red: 0, green: 0, blue: 0), count: hueBuckets)
         for pixel in pixels {
@@ -54,11 +108,7 @@ enum DominantColor {
             sums[bucket].green += pixel.green * weight
             sums[bucket].blue += pixel.blue * weight
         }
-        guard let bucket = weights.indices.max(by: { weights[$0] < weights[$1] }),
-              weights[bucket] / Double(pixels.count) >= minimumVividShare
-        else { return nil }
-        let sum = sums[bucket], weight = weights[bucket]
-        return AccentColor(red: sum.red / weight, green: sum.green / weight, blue: sum.blue / weight)
+        return (weights, sums)
     }
 
     private static func hue(of pixel: AccentColor, top: Double, low: Double) -> Double {
@@ -80,6 +130,19 @@ enum ArtworkColor {
     private static let sampleSize = 32
 
     static func accent(for image: NSImage?) -> AccentColor? {
+        guard let pixels = pixels(of: image) else { return nil }
+        guard let dominant = DominantColor.dominant(in: pixels) else { return .graphite }
+        return AccentColor.tint(fromAverage: dominant)
+    }
+
+    /// The cover's colours for the sound bars, tuned like the accent and in hue order;
+    /// empty without colour.
+    static func palette(for image: NSImage?, limit: Int = 4) -> [AccentColor] {
+        guard let pixels = pixels(of: image) else { return [] }
+        return DominantColor.inHueOrder(DominantColor.palette(in: pixels, limit: limit).map(AccentColor.tint(fromAverage:)))
+    }
+
+    private static func pixels(of image: NSImage?) -> [AccentColor]? {
         guard let image,
               let cgImage = image.cgImage(forProposedRect: nil, context: nil, hints: nil),
               let space = CGColorSpace(name: CGColorSpace.sRGB),
@@ -92,14 +155,12 @@ enum ArtworkColor {
         context.draw(cgImage, in: CGRect(x: 0, y: 0, width: sampleSize, height: sampleSize))
         guard let data = context.data else { return nil }
         let bytes = data.assumingMemoryBound(to: UInt8.self)
-        let pixels = (0..<sampleSize * sampleSize).map { index in
+        return (0..<sampleSize * sampleSize).map { index in
             AccentColor(
                 red: Double(bytes[index * 4]) / 255,
                 green: Double(bytes[index * 4 + 1]) / 255,
                 blue: Double(bytes[index * 4 + 2]) / 255
             )
         }
-        guard let dominant = DominantColor.dominant(in: pixels) else { return .graphite }
-        return AccentColor.tint(fromAverage: dominant)
     }
 }

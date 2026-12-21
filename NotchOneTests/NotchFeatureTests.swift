@@ -87,28 +87,53 @@ struct PaletteCommandTests {
     }
 }
 
-struct EarExtraTests {
-    @Test @MainActor func keepAwakeShowsWhenNothingElseDoes() {
+struct ClosedNotchContentTests {
+    @Test @MainActor func theSoundBarsComeWithTheMusic() async throws {
         let activity = ActivityState()
-        #expect(activity.ears == nil)
         activity.keepAwake.toggle()
         defer { activity.keepAwake.toggle() }
-        #expect(activity.ears == .keepAwake)
-        #expect(activity.earWidth == EarLayout.nowPlayingWidth)
+        activity.live.set(LiveActivity(id: "job", source: .job, title: "Build", status: .running(fraction: nil), startedAt: .now))
+        #expect(activity.ears == nil)
+        #expect(activity.earDrop == 0)
+        activity.nowPlaying = NowPlayingInfo(source: .spotify, title: "T", artist: "", album: "", duration: nil, position: 0, isPlaying: true, updatedAt: .now)
+        // They wait a moment for the cover first (there's none here).
+        #expect(activity.ears == nil)
+        try await Task.sleep(for: ActivityState.musicBarsCoverWait + .milliseconds(400))
+        #expect(activity.ears == .music)
+        #expect(activity.earDrop == EarLayout.musicDrop)
+        // Paused: nothing.
+        activity.nowPlaying = NowPlayingInfo(source: .spotify, title: "T", artist: "", album: "", duration: nil, position: 0, isPlaying: false, updatedAt: .now)
+        #expect(activity.ears == nil)
     }
 
-    @Test @MainActor func aSecondActivitySitsBesideTheMusic() {
+    @Test func soundBarsShowWhenMusicStartsOrTheSongChanges() {
+        func song(_ title: String, playing: Bool) -> NowPlayingInfo {
+            NowPlayingInfo(source: .spotify, title: title, artist: "", album: "", duration: nil, position: 0, isPlaying: playing, updatedAt: .now)
+        }
+        #expect(MusicBarsLogic.shows(was: nil, now: song("A", playing: true)))
+        #expect(MusicBarsLogic.shows(was: song("A", playing: false), now: song("A", playing: true)))
+        #expect(MusicBarsLogic.shows(was: song("A", playing: true), now: song("B", playing: true)))
+        // The same song playing on, or a pause: no.
+        #expect(!MusicBarsLogic.shows(was: song("A", playing: true), now: song("A", playing: true)))
+        #expect(!MusicBarsLogic.shows(was: song("A", playing: true), now: song("A", playing: false)))
+        #expect(!MusicBarsLogic.shows(was: song("A", playing: true), now: nil))
+    }
+
+    @Test @MainActor func anEventGoesOverTheMusic() {
         let activity = ActivityState()
         activity.nowPlaying = NowPlayingInfo(source: .spotify, title: "T", artist: "", album: "", duration: nil, position: 0, isPlaying: true, updatedAt: .now)
-        #expect(activity.earExtra == nil)
-        activity.keepAwake.toggle()
-        defer { activity.keepAwake.toggle() }
-        #expect(activity.earExtra == .keepAwake)
-        #expect(activity.earWidth == EarLayout.nowPlayingWidth + EarLayout.extraWidth)
+        activity.showPeek(.volume(level: 0.4, muted: false))
+        #expect(activity.ears == .peek(.volume(level: 0.4, muted: false)))
     }
 
-    @Test func keepAwakeEarClicksToggleIt() {
-        #expect(ClosedNotchLogic.click(ears: .keepAwake, side: .left, left: .open, right: .open) == .ear(.keepAwake))
-        #expect(ClosedNotchLogic.click(ears: .keepAwake, side: .center, left: .open, right: .open) == .open)
+    @Test @MainActor func anEventShowsUnderTheNotch() {
+        let activity = ActivityState()
+        activity.live.set(LiveActivity(id: "job", source: .job, title: "Build", status: .succeeded, startedAt: .now))
+        guard case .live(let item) = activity.ears else {
+            Issue.record("no event")
+            return
+        }
+        #expect(item.id == "job")
+        #expect(activity.earDrop == EarLayout.islandDrop)
     }
 }

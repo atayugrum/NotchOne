@@ -32,10 +32,7 @@ enum SettingsKey {
     static let catchDownloads = "catchDownloads"
     static let meetingModeEnabled = "meetingModeEnabled"
     static let gesturesEnabled = "gesturesEnabled"
-    static let earPreview = "earPreview"
     static let hideFromCapture = "hideFromCapture"
-    static let leftEarClick = "leftEarClick"
-    static let rightEarClick = "rightEarClick"
     static let focusIndicatorEnabled = "focusIndicatorEnabled"
     static let lockScreenWidget = "lockScreenWidget"
     static let notificationsEnabled = "notificationsEnabled"
@@ -51,7 +48,6 @@ enum SettingsKey {
     static let notchMode = "notchMode"
     static let hiddenHeaderItems = "hiddenHeaderItems"
     static let hiddenCompactItems = "hiddenCompactItems"
-    static let earPriority = "earPriority"
     /// Language identifiers ("tr", "en-GB", "zh-Hans"); From can also be "auto".
     static let translateFrom = "translateFrom"
     static let translateTo = "translateTo"
@@ -96,11 +92,7 @@ enum SettingsDefault {
     static let catchDownloads = true
     static let meetingModeEnabled = true
     static let gesturesEnabled = true
-    static let earPreview = true
     static let hideFromCapture = false
-    static let leftEarClick = EarClick.openPlayer
-    /// Not play/pause: a stray click beside the notch shouldn't stop the music.
-    static let rightEarClick = EarClick.openPlayer
     static let focusIndicatorEnabled = false
     /// Experimental (private API), so off until turned on.
     static let lockScreenWidget = false
@@ -110,7 +102,6 @@ enum SettingsDefault {
     static let weatherLocationSource = WeatherLocationSource.current
     static let weatherUnit = WeatherUnit.system
     static let notchMode = NotchMode.full
-    static let earPriority = EarPriority.balanced
     static let translateFrom = TranslateLogic.auto
     static let translateTo = TranslateLogic.defaultTarget()
     static let translateOtherwise = TranslateLogic.defaultOtherwise()

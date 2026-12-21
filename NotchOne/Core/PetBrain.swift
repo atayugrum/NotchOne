@@ -3,7 +3,7 @@ import Foundation
 
 /// Where the pet lives.
 enum PetHome: String, CaseIterable, Identifiable, Sendable {
-    /// Beside the closed notch, when nothing else is there.
+    /// In the closed notch: he peeks out under it now and then, when nothing else is there.
     case notch
     /// Out on the screen: it walks along the bottom and can be picked up.
     case screen
@@ -20,6 +20,25 @@ enum PetHome: String, CaseIterable, Identifiable, Sendable {
 
 /// Pure rules for the notch's pet.
 enum PetLogic {
+    /// The index of the frame nearest `point` (0 away when it's inside one), or nil for none.
+    static func nearest(to point: CGPoint, in frames: [CGRect]) -> Int? {
+        func distance(_ frame: CGRect) -> CGFloat {
+            let dx = max(frame.minX - point.x, 0, point.x - frame.maxX)
+            let dy = max(frame.minY - point.y, 0, point.y - frame.maxY)
+            return dx * dx + dy * dy
+        }
+        return frames.indices.min { distance(frames[$0]) < distance(frames[$1]) }
+    }
+
+    /// Where the Pasha on the screen sits to hand over to the one peeking out of the notch:
+    /// under the notch, in the middle, as his window's origin (paws at the bottom) and the
+    /// scale he is there.
+    static func seat(under notch: CGRect, petSize: CGFloat) -> (origin: CGPoint, scale: CGFloat) {
+        let height = EarLayout.petHeight
+        let bottom = notch.minY - EarLayout.petDrop + (EarLayout.petDrop - height) / 2
+        return (CGPoint(x: notch.midX - petSize / 2, y: bottom), height / petSize)
+    }
+
     /// No keyboard or mouse for this long and the pet lies down for a nap.
     static let napAfter: TimeInterval = 120
 

@@ -11,23 +11,18 @@ final class HoverController {
     private let model: NotchViewModel
     private let hoverRect: @MainActor (NotchState) -> CGRect
     private let onInsideChange: @MainActor (Bool) -> Void
-    private let notchRect: @MainActor () -> CGRect?
 
     private var monitors: [Any] = []
     private var pending: HoverDecision?
     private var pendingTask: Task<Void, Never>?
     private var pollTimer: Timer?
     private var lastInside: Bool?
-    private var untuckTask: Task<Void, Never>?
-    private static let untuckDelay: Duration = .milliseconds(1500)
 
     init(
         model: NotchViewModel,
         hoverRect: @escaping @MainActor (NotchState) -> CGRect,
-        notchRect: @escaping @MainActor () -> CGRect?,
         onInsideChange: @escaping @MainActor (Bool) -> Void
     ) {
-        self.notchRect = notchRect
         self.model = model
         self.hoverRect = hoverRect
         self.onInsideChange = onInsideChange
@@ -69,7 +64,6 @@ final class HoverController {
         #endif
         // The notch can also be opened from outside (a file drag), so sync polling here.
         setPolling(model.isOpen)
-        updateTuck()
         let inside = hoverRect(model.state).contains(NSEvent.mouseLocation)
         if inside != lastInside {
             lastInside = inside
@@ -89,16 +83,8 @@ final class HoverController {
         let holdOpen = HoverLogic.holdsOpen(state: model.state, mouseButtonsDown: NSEvent.pressedMouseButtons != 0)
             || model.isPinnedOpen
 
-        let onEar = inside && !model.isOpen && model.activity.ears == .nowPlaying
-            && (notchRect().map { EarLayout.pointerOnEar(NSEvent.mouseLocation, notchRect: $0) } ?? false)
-        setEarPreview(HoverLogic.showsEarPreview(
-            onEar: onEar,
-            enabled: UserDefaults.standard.bool(forKey: SettingsKey.earPreview, default: SettingsDefault.earPreview),
-            hasHardwareNotch: model.hasHardwareNotch
-        ))
-
         let opensOnHover = UserDefaults.standard.bool(forKey: SettingsKey.openOnHover, default: SettingsDefault.openOnHover)
-            && !model.activity.isShowingFilePeek && !model.activity.isShowingNotification && !onEar
+            && !model.activity.isShowingFilePeek && !model.activity.isShowingNotification
         switch HoverLogic.decide(
             state: model.state,
             isInside: inside || holdOpen,
@@ -118,46 +104,6 @@ final class HoverController {
         case .none:
             break
         }
-    }
-
-    /// Ears move out of the way when the pointer heads for the menu bar beside them, and come
-    /// back a moment after it leaves, so a menu that's open stays readable.
-    private func updateTuck() {
-        guard let notchRect = notchRect(), !model.isOpen else { return setTucked(false) }
-        let pointer = NSEvent.mouseLocation
-        let activity = model.activity
-        let near = EarLayout.pointerNearEars(pointer, notchRect: notchRect, earWidth: EarLayout.width(for: activity.ears, limit: activity.earLimit))
-        if near || (activity.earsTucked && EarLayout.pointerOnMenuBar(pointer, notchRect: notchRect)) {
-            untuckTask?.cancel()
-            untuckTask = nil
-            setTucked(true)
-        } else if activity.earsTucked, untuckTask == nil {
-            untuckTask = Task { [weak self] in
-                try? await Task.sleep(for: Self.untuckDelay)
-                guard !Task.isCancelled else { return }
-                self?.untuckTask = nil
-                self?.setTucked(false)
-            }
-        }
-    }
-
-    /// With a notch on every display, the ear state is shared: only the notch on the
-    /// pointer's display may change it, or the others would undo it on the same move.
-    private var pointerIsOnThisDisplay: Bool {
-        guard let rect = notchRect() else { return true }
-        let pointer = NSEvent.mouseLocation
-        guard let screen = NSScreen.screens.first(where: { $0.frame.contains(CGPoint(x: rect.midX, y: rect.midY)) }) else { return true }
-        return NSMouseInRect(pointer, screen.frame, false)
-    }
-
-    private func setEarPreview(_ previewing: Bool) {
-        guard model.activity.earPreview != previewing, pointerIsOnThisDisplay else { return }
-        withAnimation(Motion.hover) { model.activity.earPreview = previewing }
-    }
-
-    private func setTucked(_ tucked: Bool) {
-        guard model.activity.earsTucked != tucked, pointerIsOnThisDisplay else { return }
-        withAnimation(Motion.quick) { model.activity.earsTucked = tucked }
     }
 
     private func schedule(

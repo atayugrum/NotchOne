@@ -122,12 +122,11 @@ enum ScreenGeometry {
 
     /// Area that counts as "on the notch" for hover purposes.
     /// Extends above the screen top so a cursor pinned to the top edge still counts.
-    /// `earWidth` widens the closed area when side indicators are showing.
+    /// `earDrop` lengthens the closed area when an event shows under the notch.
     static func hoverRect(
         notchRect: CGRect,
         isOpen: Bool,
         panelFrame: CGRect,
-        earWidth: CGFloat = 0,
         earDrop: CGFloat = 0,
         openSize: CGSize = NotchLayout.openSize
     ) -> CGRect {
@@ -140,7 +139,7 @@ enum ScreenGeometry {
                 height: openSize.height + 4
             )
         }
-        let margin = 12 + max(0, earWidth)
+        let margin: CGFloat = 12
         return CGRect(
             x: notchRect.minX - margin,
             y: notchRect.minY - 6 - earDrop,

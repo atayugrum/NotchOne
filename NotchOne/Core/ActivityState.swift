@@ -19,140 +19,62 @@ enum Peek: Equatable, Sendable {
     case newFile(URL, isScreenshot: Bool)
 }
 
-/// What the closed notch shows on its left/right sides.
+/// What the closed notch shows, always under the notch: an event, Pasha for a moment, or the
+/// sound bars while music plays. Other things that last (Keep Awake, a running job, a call)
+/// don't show while it's closed; those are in the open notch.
 enum EarContent: Equatable {
-    case nowPlaying
     case peek(Peek)
     case live(LiveActivity)
-    /// Nothing else to show while Keep Awake is on.
-    case keepAwake
-    /// Nothing at all going on: the dog peeks out of the notch.
+    /// Pasha, living in the notch, peeking out under it for a moment.
     case pet
-}
-
-/// A second thing going on, shown small beside the main ear.
-enum EarExtra: Equatable {
+    /// Music is playing: the sound bars, in a thin strip under the notch.
     case music
-    case live(LiveActivity)
-    case keepAwake
 }
 
+/// What the closed notch shows only ever opens downward, at the notch's own width.
 enum EarLayout {
-    static let nowPlayingWidth: CGFloat = 34
-    /// Room for the dog's head on one side and its tail on the other.
-    static let petWidth: CGFloat = 38
-    /// The mini player needs room for the song and its buttons.
-    static let previewWidth: CGFloat = 76
-    /// Room for an `EarExtra` beside the main ear.
-    static let extraWidth: CGFloat = 22
-    static let peekWidth: CGFloat = 62
-    /// Room for a level bar (volume, brightness).
-    static let levelWidth: CGFloat = 76
-    /// Room for a project name or "✓ 1m 4s".
-    static let liveWidth: CGFloat = 84
-    /// Room for a short message or a project name.
-    static let liveTextWidth: CGFloat = 150
-
-    /// Narrower than this, an ear can't show anything, so it isn't shown.
-    static let minimumWidth: CGFloat = 20
-    /// Space kept between an ear and macOS's own indicator.
-    static let indicatorGap: CGFloat = 4
-
-    /// The ear width, kept within `limit` (room left before macOS's mic or camera indicator).
-    static func width(for content: EarContent?, limit: CGFloat?) -> CGFloat {
-        width(for: width(for: content), limit: limit)
-    }
-
-    static func width(for width: CGFloat, limit: CGFloat?) -> CGFloat {
-        guard let limit, limit < width else { return width }
-        return limit >= minimumWidth ? limit : 0
-    }
-
-    /// How far a notification reaches below the closed notch, to fit its text.
+    /// How far each event reaches below the closed notch.
+    static let levelDrop: CGFloat = 26
+    static let fileDrop: CGFloat = 34
+    static let islandDrop: CGFloat = 46
+    /// An event with several gauges (AirPods' parts) puts them on a row of their own.
+    static let islandGaugesDrop: CGFloat = 78
     static let notificationDrop: CGFloat = 62
-    /// A notification opens downward, so it only widens the notch a little.
-    static let notificationWidth: CGFloat = 70
+    static let petDrop: CGFloat = 36
+    static let musicDrop: CGFloat = 26
+    /// How tall Pasha is when he peeks out.
+    static let petHeight: CGFloat = 30
 
-    /// How far the track's name reaches below the closed notch while an ear is hovered.
-    static let previewDrop: CGFloat = 46
-
-    /// A short event opens downward as a card under the notch.
-    static let islandDrop: CGFloat = 50
-    static let islandWidth: CGFloat = 104
-
-    static func drop(for content: EarContent?, previewing: Bool = false) -> CGFloat {
-        if case .live(let item) = content, item.source == .notification { return notificationDrop }
-        if EarIsland.make(for: content, devices: []) != nil { return islandDrop }
-        if case .nowPlaying = content, previewing { return previewDrop }
-        return 0
-    }
-
-    /// Ears that stay for a long time step aside for the menu bar. Short or urgent ones don't.
-    static func canTuck(_ content: EarContent?) -> Bool {
+    static func drop(for content: EarContent?, devices: [DeviceBattery] = []) -> CGFloat {
         switch content {
-        case .nowPlaying, .keepAwake, .pet: true
-        case .live(let item):
-            if case .meeting = item.status { true } else { item.source == .job }
-        default: false
+        case nil: return 0
+        case .pet: return petDrop
+        case .music: return musicDrop
+        case .live(let item) where item.source == .notification: return notificationDrop
+        case .peek(.volume), .peek(.brightness), .peek(.keyboardBacklight): return levelDrop
+        case .peek(.newFile): return fileDrop
+        default:
+            let island = EarIsland.make(for: content, devices: devices)
+            return (island?.gauges.count ?? 0) > 1 ? islandGaugesDrop : islandDrop
         }
     }
 
-    /// Room beside the notch before the app's menus. Macs hide the menus that would fall behind
-    /// the notch, so anything over it isn't a menu that shows.
-    static func menuLimit(notchRect: CGRect, menus: [CGRect], corner: CGFloat) -> CGFloat? {
-        let visible = menus.filter { $0.width > 0 && !$0.intersects(notchRect) }
-        return limit(notchRect: notchRect, indicators: visible, corner: corner)
-    }
-
-    /// Extra reach beside the ears that already counts as heading for the menu bar.
-    static let tuckReach: CGFloat = 40
-    /// The hover margin around the notch that still means the notch itself.
-    static let notchMargin: CGFloat = 12
-
-    /// True when the pointer is on the menu bar just past the ears, not on the notch or the
-    /// ears themselves (those can be clicked).
-    static func pointerNearEars(_ pointer: CGPoint, notchRect: CGRect, earWidth: CGFloat) -> Bool {
-        let notch = notchRect.insetBy(dx: -(notchMargin + earWidth), dy: -6)
-        let band = notchRect.insetBy(dx: -(earWidth + tuckReach), dy: -6)
-        return band.contains(pointer) && !notch.contains(pointer)
-    }
-
-    /// True when a pointer already on the closed notch is beside it or below it.
-    static func pointerOnEar(_ pointer: CGPoint, notchRect: CGRect) -> Bool {
-        abs(pointer.x - notchRect.midX) > notchRect.width / 2 + notchMargin || pointer.y < notchRect.minY - 6
-    }
-
-    /// True while the pointer stays anywhere on the menu bar's row.
-    static func pointerOnMenuBar(_ pointer: CGPoint, notchRect: CGRect) -> Bool {
-        pointer.y >= notchRect.minY - 6
-    }
-
-    /// How wide an ear can be without covering an indicator next to the notch, or nil when
-    /// none is close. `corner` is the notch's flared top corner, outside each ear.
-    static func limit(notchRect: CGRect, indicators: [CGRect], corner: CGFloat) -> CGFloat? {
-        let room = indicators
-            .filter { $0.maxY > notchRect.minY && $0.minY < notchRect.maxY }
-            .compactMap { rect -> CGFloat? in
-                if rect.minX >= notchRect.maxX { return rect.minX - notchRect.maxX }
-                if rect.maxX <= notchRect.minX { return notchRect.minX - rect.maxX }
-                return 0
-            }
-            .min()
-        return room.map { max(0, $0 - corner - indicatorGap) }
-    }
-
-    static func width(for content: EarContent?) -> CGFloat {
-        if EarIsland.make(for: content, devices: []) != nil { return islandWidth }
-        return switch content {
-        case nil: 0
-        case .nowPlaying, .keepAwake: nowPlayingWidth
-        case .pet: petWidth
-        case .peek(.volume), .peek(.brightness), .peek(.keyboardBacklight): levelWidth
-        case .peek(.newFile): liveTextWidth
-        case .peek: peekWidth
-        case .live(let item) where item.source == .notification: notificationWidth
-        case .live(let item): item.status == .info ? liveTextWidth : liveWidth
+    /// Only events show in the closed notch: a finished or failed job, a message, a
+    /// notification. Ones that run on (a job in progress, a call) don't.
+    static func isEvent(_ item: LiveActivity) -> Bool {
+        switch item.status {
+        case .running, .meeting: false
+        case .succeeded, .failed, .info: true
         }
+    }
+}
+
+/// When the sound bars show under the closed notch.
+enum MusicBarsLogic {
+    /// Music started playing, or a new song came on while playing.
+    static func shows(was old: NowPlayingInfo?, now new: NowPlayingInfo?) -> Bool {
+        guard let new, new.isPlaying else { return false }
+        return old?.isPlaying != true || old?.trackKey != new.trackKey
     }
 }
 
@@ -161,31 +83,40 @@ enum EarLayout {
 @Observable
 final class ActivityState {
     var nowPlaying: NowPlayingInfo? {
-        didSet { lingerAfterPause(was: oldValue?.isPlaying == true) }
+        didSet {
+            if MusicBarsLogic.shows(was: oldValue, now: nowPlaying) { showMusicBars() }
+            if nowPlaying?.isPlaying != true, isShowingMusic { hideMusicBars() }
+        }
     }
 
-    /// The ear stays a moment after pausing, so playing again is one click away.
-    private(set) var isLingering = false
-    @ObservationIgnored private var lingerTask: Task<Void, Never>?
-    private static let lingerSeconds: Double = 6
+    /// The sound bars show for a moment when music starts or the song changes, then go.
+    private(set) var isShowingMusic = false
+    @ObservationIgnored private var musicTask: Task<Void, Never>?
+    nonisolated static let musicBarsSeconds: Double = 5
 
-    private func lingerAfterPause(was playing: Bool) {
-        guard nowPlaying?.isPlaying != true else {
-            lingerTask?.cancel()
-            isLingering = false
-            return
-        }
-        guard playing, nowPlaying != nil else {
-            if nowPlaying == nil { isLingering = false }
-            return
-        }
-        isLingering = true
-        lingerTask?.cancel()
-        lingerTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(Self.lingerSeconds))
+    /// How long the bars wait for a new song's cover, so they come in its colours, not white.
+    nonisolated static let musicBarsCoverWait: Duration = .seconds(1)
+
+    private func showMusicBars() {
+        musicTask?.cancel()
+        musicTask = Task { [weak self] in
+            // A new song's cover is fetched after the song is known (artwork is nil meanwhile).
+            let deadline = ContinuousClock.now + Self.musicBarsCoverWait
+            while self?.artwork == nil, ContinuousClock.now < deadline, !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(100))
+            }
+            guard !Task.isCancelled, let self else { return }
+            withAnimation(Motion.peekIn) { self.isShowingMusic = true }
+            try? await Task.sleep(for: .seconds(Self.musicBarsSeconds))
             guard !Task.isCancelled else { return }
-            withAnimation(Motion.peekOut) { self?.isLingering = false }
+            self.hideMusicBars()
         }
+    }
+
+    private func hideMusicBars() {
+        musicTask?.cancel()
+        musicTask = nil
+        withAnimation(Motion.peekOut) { isShowingMusic = false }
     }
 
     /// Brings the playing app forward (opens it if it has quit since).
@@ -198,8 +129,14 @@ final class ActivityState {
         }
     }
     var artwork: NSImage? {
-        didSet { if artwork !== oldValue { accent = ArtworkColor.accent(for: artwork) } }
+        didSet {
+            guard artwork !== oldValue else { return }
+            accent = ArtworkColor.accent(for: artwork)
+            palette = ArtworkColor.palette(for: artwork)
+        }
     }
+    /// The cover's colours, in hue order, for the sound bars; empty without colour.
+    private(set) var palette: [AccentColor] = []
     /// Tint taken from the artwork (album colour), nil without artwork.
     private(set) var accent: AccentColor?
     /// Set when the user denied Automation access for this player.
@@ -233,8 +170,6 @@ final class ActivityState {
     @ObservationIgnored var whatsNewNotes: [ReleaseNotes] = []
     /// The notch is open (any tab), so its closed shape isn't on screen.
     @ObservationIgnored var notchIsOpen = false
-    /// The pet lives in the closed notch rather than around the screen (Settings → Appearance).
-    var petInNotch = false
     let drops: DropActionRunner
     /// Set by meeting mode while it runs.
     @ObservationIgnored var onToggleMicMute: (() -> Void)?
@@ -260,32 +195,53 @@ final class ActivityState {
         }
     }
 
-    /// Priority: a peek, then live activities by their priority, with Now Playing at 10
-    /// (see `LiveActivity.priority`).
+    /// A peek first, then the most important live event, then Pasha if he's peeking out,
+    /// then the sound bars for a moment after music starts.
     var ears: EarContent? {
         if let peek { return .peek(peek) }
-        let top = live.top
-        let priority = UserDefaults.standard.value(forKey: SettingsKey.earPriority, default: SettingsDefault.earPriority)
-        let hasMusic = nowPlaying?.isPlaying == true
-        if let top, top.priority > Self.nowPlayingPriority, !hasMusic || priority.beatsMusic(top.priority) { return .live(top) }
-        if nowPlaying?.isPlaying == true || isLingering { return .nowPlaying }
-        if let top { return .live(top) }
-        if keepAwake.isOn { return .keepAwake }
-        return petInNotch ? .pet : nil
+        if let event = LiveActivityLogic.top(live.items.filter(EarLayout.isEvent)) { return .live(event) }
+        if petInNotch && isPetPeeking { return .pet }
+        return isShowingMusic && nowPlaying?.isPlaying == true ? .music : nil
     }
 
-    /// What's going on besides the main ear, most important first.
-    var earExtra: EarExtra? {
-        switch ears {
-        case .nowPlaying:
-            if let top = live.top, top.source != .notification { return .live(top) }
-            return keepAwake.isOn ? .keepAwake : nil
-        case .live(let item) where item.source != .notification:
-            if nowPlaying?.isPlaying == true { return .music }
-            return keepAwake.isOn ? .keepAwake : nil
-        default:
-            return nil
+    /// Pasha lives in the closed notch (Settings → Appearance, or a visit of his own). He
+    /// doesn't sit beside it: when he arrives, and now and then after, he peeks out under
+    /// the notch for a few seconds.
+    var petInNotch = false {
+        didSet {
+            guard petInNotch != oldValue else { return }
+            if petInNotch { schedulePetPeeks(firstAfter: Self.petArrivalDelay) } else { stopPetPeeks() }
         }
+    }
+    private(set) var isPetPeeking = false
+    @ObservationIgnored private var petPeekTask: Task<Void, Never>?
+    nonisolated static let petPeekSeconds: Double = 6
+    nonisolated static let petPeekEvery: ClosedRange<Double> = 180...480
+    /// Almost at once: the Pasha on the screen has just settled into his seat under the
+    /// notch, and this one takes over there.
+    nonisolated static let petArrivalDelay: Double = 0.2
+
+    private func schedulePetPeeks(firstAfter delay: Double) {
+        petPeekTask?.cancel()
+        petPeekTask = Task { [weak self] in
+            var wait = delay
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(wait))
+                wait = Double.random(in: Self.petPeekEvery)
+                guard !Task.isCancelled, let self else { return }
+                // Not over the open notch, and not over an event; he can stand in for the music.
+                guard !self.notchIsOpen, self.ears == nil || self.ears == .music else { continue }
+                withAnimation(Motion.peekIn) { self.isPetPeeking = true }
+                try? await Task.sleep(for: .seconds(Self.petPeekSeconds))
+                withAnimation(Motion.peekOut) { self.isPetPeeking = false }
+            }
+        }
+    }
+
+    private func stopPetPeeks() {
+        petPeekTask?.cancel()
+        petPeekTask = nil
+        isPetPeeking = false
     }
 
     func toggleKeepAwake() {
@@ -293,31 +249,8 @@ final class ActivityState {
         showPeek(.keepAwake(on: keepAwake.isOn))
     }
 
-    nonisolated static let nowPlayingPriority = 10
-
-    /// Room left before macOS's mic, camera or screen-recording indicator, when it's next to
-    /// the notch (see `StatusIndicatorWatcher`).
-    var earLimit: CGFloat?
-
-    /// The pointer is on the menu bar beside the notch, so ears that would stay there step aside.
-    var earsTucked = false
-
-    /// An ear is hovered, so the track's name shows below the notch.
-    var earPreview = false
-
-    var earDrop: CGFloat { EarLayout.drop(for: ears, previewing: earPreview) }
-
-    /// Room left before the front app's menus. Only ears that stay keep clear of them.
-    var menuEarLimit: CGFloat?
-
-    var earWidth: CGFloat {
-        guard EarLayout.canTuck(ears) else { return EarLayout.width(for: ears, limit: earLimit) }
-        if earsTucked { return 0 }
-        let limit = [earLimit, menuEarLimit].compactMap { $0 }.min()
-        if earPreview, ears == .nowPlaying { return EarLayout.width(for: EarLayout.previewWidth, limit: earLimit) }
-        let width = EarLayout.width(for: ears) + (earExtra == nil ? 0 : EarLayout.extraWidth)
-        return EarLayout.width(for: width, limit: limit)
-    }
+    /// How far the closed notch reaches below the hardware notch for `ears`.
+    var earDrop: CGFloat { EarLayout.drop(for: ears, devices: devices.devices) }
 
     /// While a new file peeks, hovering doesn't open the notch, so the thumbnail can be dragged.
     var isShowingFilePeek: Bool {

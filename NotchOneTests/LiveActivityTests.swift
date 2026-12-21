@@ -122,46 +122,9 @@ struct NotificationBannerTests {
         #expect(item.detail == "Mail")
         #expect(item.appPID == 42)
         #expect(item.expiresAt == now + NotificationBannerLogic.lifetime)
-        #expect(item.priority > ActivityState.nowPlayingPriority)
     }
 }
 
-struct EarTuckTests {
-    private let notch = CGRect(x: 645, y: 924, width: 180, height: 32)
-
-    @Test func theMenuBarBesideTheEarsTucksThem() {
-        #expect(EarLayout.pointerNearEars(CGPoint(x: 885, y: 940), notchRect: notch, earWidth: 34))
-        #expect(EarLayout.pointerNearEars(CGPoint(x: 580, y: 940), notchRect: notch, earWidth: 34))
-    }
-
-    @Test func thePointerIsOnAnEarBesideOrBelowTheNotch() {
-        #expect(EarLayout.pointerOnEar(CGPoint(x: 850, y: 940), notchRect: notch))
-        #expect(EarLayout.pointerOnEar(CGPoint(x: 735, y: 900), notchRect: notch))
-        #expect(!EarLayout.pointerOnEar(CGPoint(x: 735, y: 940), notchRect: notch))
-    }
-
-    @Test func theNotchAndTheRestOfTheScreenDoNot() {
-        #expect(!EarLayout.pointerNearEars(CGPoint(x: 735, y: 940), notchRect: notch, earWidth: 34))
-        #expect(!EarLayout.pointerNearEars(CGPoint(x: 830, y: 940), notchRect: notch, earWidth: 34))
-        // On the ear itself: it stays, so it can be clicked.
-        #expect(!EarLayout.pointerNearEars(CGPoint(x: 850, y: 940), notchRect: notch, earWidth: 34))
-        #expect(!EarLayout.pointerNearEars(CGPoint(x: 850, y: 800), notchRect: notch, earWidth: 34))
-        #expect(!EarLayout.pointerNearEars(CGPoint(x: 1200, y: 940), notchRect: notch, earWidth: 34))
-    }
-
-    @Test func staysTuckedAlongTheMenuBar() {
-        #expect(EarLayout.pointerOnMenuBar(CGPoint(x: 1200, y: 940), notchRect: notch))
-        #expect(!EarLayout.pointerOnMenuBar(CGPoint(x: 850, y: 800), notchRect: notch))
-    }
-
-    @Test func onlyLongLastingEarsTuck() {
-        #expect(EarLayout.canTuck(.nowPlaying))
-        #expect(!EarLayout.canTuck(.peek(.focus(on: true))))
-        #expect(!EarLayout.canTuck(nil))
-        let note = LiveActivity(id: "n", source: .notification, title: "t", status: .info, startedAt: .now)
-        #expect(!EarLayout.canTuck(.live(note)))
-    }
-}
 
 struct NotificationHistoryTests {
     private func record(_ id: String) -> NotificationRecord {
@@ -181,10 +144,10 @@ struct NotificationHistoryTests {
         #expect(history.first?.id == "new")
     }
 
-    @Test func aNotificationReachesBelowTheNotchAndOthersDont() {
+    @Test func aNotificationReachesFurthestBelowTheNotch() {
         let note = LiveActivity(id: "n", source: .notification, title: "t", status: .info, startedAt: .now)
         #expect(EarLayout.drop(for: .live(note)) == EarLayout.notificationDrop)
-        #expect(EarLayout.drop(for: .nowPlaying) == 0)
+        #expect(EarLayout.drop(for: nil) == 0)
         #expect(ScreenGeometry.hoverRect(notchRect: .init(x: 0, y: 100, width: 100, height: 32), isOpen: false, panelFrame: .zero, earDrop: 60).minY == 34)
     }
 }

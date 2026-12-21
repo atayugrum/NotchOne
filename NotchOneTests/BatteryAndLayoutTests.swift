@@ -62,22 +62,15 @@ struct BatteryPeekLogicTests {
 }
 
 struct LayoutTests {
-    @Test func earWidths() {
-        #expect(EarLayout.width(for: nil) == 0)
-        #expect(EarLayout.width(for: .nowPlaying) == EarLayout.nowPlayingWidth)
-        #expect(EarLayout.width(for: .peek(.lowBattery(percent: 9))) == EarLayout.islandWidth)
-    }
-
-    @Test func closedHoverAreaGrowsWithEars() {
+    @Test func closedHoverAreaGrowsDownWithAnEvent() {
         let notch = CGRect(x: 640, y: 924, width: 185, height: 32)
         let screen = CGRect(x: 0, y: 0, width: 1470, height: 956)
         let frame = ScreenGeometry.panelFrame(notchRect: notch, screenFrame: screen)
         let plain = ScreenGeometry.hoverRect(notchRect: notch, isOpen: false, panelFrame: frame)
-        let withEars = ScreenGeometry.hoverRect(notchRect: notch, isOpen: false, panelFrame: frame, earWidth: 34)
+        let withEvent = ScreenGeometry.hoverRect(notchRect: notch, isOpen: false, panelFrame: frame, earDrop: 40)
 
-        #expect(withEars.width == plain.width + 68)
-        #expect(withEars.contains(CGPoint(x: notch.minX - 30, y: notch.midY)))
-        #expect(!plain.contains(CGPoint(x: notch.minX - 30, y: notch.midY)))
+        #expect(withEvent.width == plain.width)
+        #expect(withEvent.minY == plain.minY - 40)
     }
 
     @Test func clockFormatting() {

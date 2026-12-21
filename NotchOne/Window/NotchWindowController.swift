@@ -12,8 +12,6 @@ final class NotchWindowController {
     private var hover: HoverController?
     private var swipes: SwipeController?
     private var promptWatcher: SystemPromptWatcher?
-    private var indicatorWatcher: StatusIndicatorWatcher?
-    private var menuWatcher: MenuBarWatcher?
     private var metrics: NotchMetrics?
     private var panelFrame: CGRect = .zero
     private var observers: [NSObjectProtocol] = []
@@ -162,12 +160,10 @@ final class NotchWindowController {
                     notchRect: metrics.notchRect,
                     isOpen: state == .open,
                     panelFrame: self.panelFrame,
-                    earWidth: self.model?.closedEarWidth ?? 0,
                     earDrop: self.activity.earDrop,
                     openSize: self.model?.openSize ?? NotchLayout.openSize
                 )
             },
-            notchRect: { [weak self] in self?.metrics?.notchRect },
             onInsideChange: { [weak self, weak model] inside in
                 // Let clicks through everywhere except the notch itself.
                 self?.setTakesClicks(inside)
@@ -187,7 +183,7 @@ final class NotchWindowController {
             self.panel?.ignoresMouseEvents = false
             self.hover?.evaluate()
         }
-        catcher.onClick = { [weak model] in model?.clickClosed(on: .center) }
+        catcher.onClick = { [weak model] in model?.clickClosed() }
         catcher.onDrop = { [weak self] urls in
             guard let self, let model = self.model else { return }
             self.activity.shelf.add(urls)
@@ -238,17 +234,6 @@ final class NotchWindowController {
         observeKeyboard()
         // The rest is app-wide and runs once, on the primary notch.
         guard isPrimary else { return }
-        let indicatorWatcher = StatusIndicatorWatcher(
-            activity: activity,
-            panel: { [weak self] in self?.panel },
-            notchRect: { [weak self] in self?.metrics?.notchRect }
-        )
-        indicatorWatcher.start()
-        self.indicatorWatcher = indicatorWatcher
-        let menuWatcher = MenuBarWatcher(activity: activity, notchRect: { [weak self] in self?.metrics?.notchRect })
-        menuWatcher.start()
-        self.menuWatcher = menuWatcher
-
         // A tour under way when the notch window was remade goes on at its step. Otherwise,
         // first launch: the tour; after an update: only the steps added since.
         if let tour = activity.tourInProgress {
@@ -457,10 +442,6 @@ final class NotchWindowController {
         swipes = nil
         promptWatcher?.stop()
         promptWatcher = nil
-        indicatorWatcher?.stop()
-        indicatorWatcher = nil
-        menuWatcher?.stop()
-        menuWatcher = nil
         panel?.orderOut(nil)
         panel?.close()
         dropCatcher?.orderOut(nil)
