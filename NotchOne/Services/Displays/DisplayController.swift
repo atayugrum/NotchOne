@@ -481,8 +481,10 @@ final class DisplayController {
             return false
         }
         let done = DisplayConnection.setEnabled(true, display: id)
-        // Unplugged in the meantime: nothing to put back, so forget it.
-        if done || DisplayConnection.displayID(forUUID: uuid) == nil { store.removeDisconnected(uuid) }
+        // Kept when macOS says no: a display out of the layout isn't found by its UUID, so
+        // that can't tell it from one that was unplugged. Forgetting it here once left a
+        // monitor out of the layout for good.
+        if done { store.removeDisconnected(uuid) }
         if !done { tell(String(localized: "macOS didn't let NotchOne connect this display again.")) }
         scheduleRefresh(after: .milliseconds(800))
         return done
@@ -491,13 +493,10 @@ final class DisplayController {
     /// On quit, and on launch after a crash: nothing stays out of the layout.
     func reconnectAll() {
         for saved in store.disconnected {
-            guard let id = DisplayConnection.displayID(forUUID: saved.uuid) else {
-                // Unplugged since: nothing to put back.
-                store.removeDisconnected(saved.uuid)
-                continue
-            }
-            // Kept when macOS says no, so the next try (a display change, the next launch)
-            // still knows to bring it back.
+            // A display out of the layout isn't found by its UUID on current macOS, so its
+            // saved id is the way back. Only a display that came back is forgotten: one that
+            // was unplugged stays listed and comes back when it's plugged in again.
+            let id = DisplayConnection.displayID(forUUID: saved.uuid) ?? saved.id
             if DisplayConnection.setEnabled(true, display: id) { store.removeDisconnected(saved.uuid) }
         }
     }

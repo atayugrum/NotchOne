@@ -1,6 +1,7 @@
 import AppKit
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    private var terminateSignal: (any DispatchSourceSignal)?
     private var services: ServiceCoordinator?
     private var notches: NotchScreens?
 
@@ -36,6 +37,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // After a crash: displays NotchOne took out come back even if monitor control was
         // turned off since.
         DisplayController.shared.reconnectAll()
+        // Ended with a signal (`kill`, a logout that doesn't wait), the app wouldn't reach
+        // applicationWillTerminate, and a display it took out would stay out: quit properly.
+        signal(SIGTERM, SIG_IGN)
+        let terminate = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
+        terminate.setEventHandler { NSApp.terminate(nil) }
+        terminate.resume()
+        self.terminateSignal = terminate
         if DisplayControl.isEnabled {
             DisplayController.shared.start()
             DisplayShortcuts.shared.registerAll()
