@@ -1,5 +1,5 @@
 import { panel } from "./panel.js";
-import { country, isAuthorized, isVisit, record, referrer, summary } from "./stats.js";
+import { appBuild, country, isAuthorized, isPerson, isVisit, record, referrer, summary } from "./stats.js";
 
 // Serves the site and counts downloads, update checks and visits. /panel is the private dashboard.
 const secureHeaders = {
@@ -16,7 +16,7 @@ async function download(context) {
   // The installer for people; the app's own updates use the zip.
   const name = release?.assets?.find((asset) => asset.name.endsWith(".dmg"))?.name;
   if (!name) return new Response("Download not available", { status: 404 });
-  record(context, "download", country(request));
+  if (isPerson(request)) record(context, "person-download", country(request));
   return Response.redirect(new URL(`/downloads/${name}`, request.url), 302);
 }
 
@@ -42,9 +42,9 @@ async function site(context) {
   const { request, env } = context;
   const response = await env.ASSETS.fetch(request);
   if (isVisit(request, response)) {
-    record(context, "visit", country(request));
+    record(context, "person-visit", country(request));
     const source = referrer(request);
-    if (source) record(context, "referrer", source);
+    if (source) record(context, "person-referrer", source);
   }
   return response;
 }
@@ -57,7 +57,11 @@ export default {
     if (pathname === "/panel/data" && request.method === "POST") return panelData(context);
     if (pathname === "/download") return download(context);
     if (pathname === "/update.json") {
-      record(context, "check", country(request));
+      const build = appBuild(request);
+      if (build) {
+        record(context, "app-check", country(request));
+        record(context, "app-build", build);
+      }
       return env.ASSETS.fetch(request);
     }
     return site(context);

@@ -64,6 +64,10 @@ final class UpdateStore {
     private func fetch(_ url: URL) async {
         var request = URLRequest(url: url)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+        #if DEBUG
+        // The site counts update checks as Macs running NotchOne; test builds aren't one.
+        request.setValue("1", forHTTPHeaderField: "X-NotchOne-Debug")
+        #endif
         // A failing feed is tried again tomorrow, not on every open.
         defaults.set(Date(), forKey: SettingsKey.updateLastCheck)
         do {

@@ -59,18 +59,21 @@ button.link { background: none; color: var(--soft); padding: 0; font-weight: 400
     <div class="tiles">
       <div class="card tile"><b id="visits">0</b><span>Ziyaret</span></div>
       <div class="card tile"><b id="downloads">0</b><span>İndirme</span></div>
-      <div class="card tile"><b id="checks">0</b><span>Güncelleme kontrolü</span></div>
+      <div class="card tile"><b id="installs">0</b><span>Aktif kurulum (son 7 gün ort.)</span></div>
     </div>
     <div class="charts">
       <div class="card"><h2>Günlük ziyaret</h2><div class="chart" id="visitChart"></div><div class="axis"><span id="from"></span><span id="to"></span></div></div>
       <div class="card"><h2>Günlük indirme</h2><div class="chart" id="downloadChart"></div><div class="axis"><span id="from2"></span><span id="to2"></span></div></div>
+      <div class="card"><h2>Günlük aktif kurulum</h2><div class="chart" id="installChart"></div><div class="axis"><span id="from3"></span><span id="to3"></span></div></div>
     </div>
     <div class="lists">
       <div class="card"><h2>Ziyaret: ülkeler</h2><div id="visitCountries"></div></div>
       <div class="card"><h2>İndirme: ülkeler</h2><div id="downloadCountries"></div></div>
+      <div class="card"><h2>Aktif kurulum: ülkeler</h2><div id="installCountries"></div></div>
+      <div class="card"><h2>Aktif kurulum: sürüm</h2><div id="builds"></div></div>
       <div class="card"><h2>Nereden geldiler</h2><div id="referrers"></div></div>
     </div>
-    <p class="note">Veriler günlük toplamdır; IP adresi ya da kişisel bilgi tutulmaz. Tarayıcı olmayan botlar sayılmaz.</p>
+    <p class="note">Veriler günlük toplamdır; IP adresi ya da kişisel bilgi tutulmaz. Ziyaret ve indirme yalnızca gerçek bir tarayıcıda açılan sayfalardır. Aktif kurulum yaklaşık bir sayıdır: uygulamanın günde en fazla bir kez yaptığı güncelleme kontrolü (elle "Şimdi kontrol et" de sayılır, kontrolü kapatanlar görünmez); Debug build'ler sayılmaz, kendi Mac'in 1 sayılır. Bu sayım 20 Aralık 2026'da başladı; öncesindeki bot dolu sayılar burada yok.</p>
   </section>
   <div class="tip" id="tip"></div>
 </main>
@@ -83,7 +86,6 @@ const shortDay = (day) => new Date(day + "T12:00:00Z").toLocaleDateString("tr-TR
 
 const label = (name) => {
   if (name === "direct") return "Doğrudan";
-  if (name === "pages.dev") return "pages.dev (ülke bilinmiyor)";
   if (/^[A-Z]{2}$/.test(name) && name !== "XX" && name !== "T1") {
     try { return regions.of(name); } catch { return name; }
   }
@@ -137,14 +139,17 @@ function rows(element, items) {
 }
 
 function show(data) {
-  for (const field of ["visits", "downloads", "checks"]) $(field).textContent = number.format(data.totals[field]);
+  for (const field of ["visits", "downloads", "installs"]) $(field).textContent = number.format(data.totals[field]);
   bars($("visitChart"), data.daily, "visits", "ziyaret");
   bars($("downloadChart"), data.daily, "downloads", "indirme");
+  bars($("installChart"), data.daily, "installs", "aktif kurulum");
   const first = shortDay(data.daily[0].day), last = shortDay(data.daily.at(-1).day);
-  $("from").textContent = $("from2").textContent = first;
-  $("to").textContent = $("to2").textContent = last;
+  $("from").textContent = $("from2").textContent = $("from3").textContent = first;
+  $("to").textContent = $("to2").textContent = $("to3").textContent = last;
   rows($("visitCountries"), data.visitCountries);
   rows($("downloadCountries"), data.downloadCountries);
+  rows($("installCountries"), data.installCountries);
+  rows($("builds"), data.builds.map((item) => ({ ...item, name: "build " + item.name })));
   rows($("referrers"), data.referrers);
   $("login").hidden = true;
   $("board").hidden = false;
