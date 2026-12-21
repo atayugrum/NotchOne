@@ -3,6 +3,40 @@
 (() => {
   const releases = [
     {
+      label: { en: "Beta 4", tr: "Beta 4", de: "Beta 4", es: "Beta 4" },
+      date: "2026-12-21",
+      items: {
+        en: [
+          "The notch moves like the iPhone's Dynamic Island: rest the pointer on it and it swells a little, then opens with a gentle bounce. In click mode it gives like a button when you press it.",
+          "Nothing sits beside the notch any more: it stays out of sight until something happens, then opens downward, right under the notch.",
+          "When music starts, sound bars fill the strip under the notch for a moment, in the colours of the album cover.",
+          "Pasha peeks out from under the notch now and then, and finds his way to the notch on whichever display it's on.",
+          "On displays without a notch, the pill now fits inside the menu bar. Fixes: Pasha no longer jumps to the main display when you drop him on another one.",
+        ],
+        tr: [
+          "Notch artık iPhone'daki Dynamic Island gibi hareket ediyor: imleci üstünde tutunca hafifçe şişiyor, sonra yumuşak bir sekmeyle açılıyor. Tıklama modunda basınca bir düğme gibi içe çöküyor.",
+          "Notch'un yanında artık hiçbir şey durmuyor: bir şey olana kadar görünmüyor, olunca hemen altına doğru açılıyor.",
+          "Müzik başlayınca ses çubukları, albüm kapağının renkleriyle bir anlığına notch'un altındaki şeridi dolduruyor.",
+          "Pasha arada bir notch'un altından görünüyor ve notch hangi ekrandaysa yolunu oraya buluyor.",
+          "Notch'u olmayan ekranlarda hap artık menü çubuğunun içine sığıyor. Düzeltme: Pasha'yı başka bir ekrana bırakınca artık ana ekrana atlamıyor.",
+        ],
+        de: [
+          "Die Notch bewegt sich wie die Dynamic Island des iPhone: Lass den Zeiger darauf ruhen, dann wölbt sie sich leicht und öffnet sich mit einem sanften Federn. Im Klickmodus gibt sie beim Drücken nach wie eine Taste.",
+          "Neben der Notch sitzt nichts mehr: Sie bleibt unsichtbar, bis etwas passiert, und öffnet sich dann nach unten, direkt unter der Notch.",
+          "Wenn Musik startet, füllen Klangbalken kurz den Streifen unter der Notch, in den Farben des Albumcovers.",
+          "Pasha schaut ab und zu unter der Notch hervor und findet den Weg zur Notch, egal auf welchem Bildschirm sie ist.",
+          "Auf Bildschirmen ohne Notch passt die Pille jetzt in die Menüleiste. Fehlerbehebung: Pasha springt nicht mehr auf den Hauptbildschirm, wenn du ihn auf einem anderen absetzt.",
+        ],
+        es: [
+          "El notch se mueve como la Dynamic Island del iPhone: deja el puntero encima y se hincha un poco, luego se abre con un rebote suave. En el modo de clic, cede como un botón al pulsarlo.",
+          "Ya no hay nada al lado del notch: no se ve hasta que pasa algo, y entonces se abre hacia abajo, justo debajo.",
+          "Cuando empieza la música, unas barras de sonido llenan por un momento la franja bajo el notch, con los colores de la portada.",
+          "Pasha se asoma de vez en cuando por debajo del notch y encuentra el camino hasta él en la pantalla donde esté.",
+          "En pantallas sin notch, la píldora ahora cabe dentro de la barra de menús. Corrección: Pasha ya no salta a la pantalla principal cuando lo sueltas en otra.",
+        ],
+      },
+    },
+    {
       label: { en: "Beta 3", tr: "Beta 3", de: "Beta 3", es: "Beta 3" },
       date: "2026-12-18",
       items: {
