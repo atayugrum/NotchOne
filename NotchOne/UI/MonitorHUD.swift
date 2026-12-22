@@ -1,10 +1,10 @@
 import AppKit
 import SwiftUI
 
-/// The classic macOS volume/brightness HUD (a rounded square near the bottom of the
-/// screen), drawn by NotchOne on the monitor that changed. macOS's own `OSDManager`
-/// accepts calls on this system but no longer draws anything, and the notch is only on
-/// one display.
+/// Shows a monitor's new brightness or volume: under the closed notch like the Mac's own, or,
+/// when there's no closed notch to show it, in the classic macOS HUD (a rounded square near the
+/// bottom of the screen) on the monitor that changed. NotchOne draws that itself: macOS's own
+/// `OSDManager` accepts calls on this system but no longer draws anything.
 @MainActor
 enum MonitorHUD {
     enum Kind {
@@ -19,11 +19,31 @@ enum MonitorHUD {
             case .muted: LevelSymbols.volume(level: 0, muted: true)
             }
         }
+
+        func peek(level: Float) -> Peek {
+            switch self {
+            case .brightness: .brightness(level: level)
+            case .volume: .volume(level: level, muted: false)
+            case .muted: .volume(level: level, muted: true)
+            }
+        }
+
+        /// Brightness belongs to one monitor, so only the notch on it will do; sound is heard
+        /// everywhere, so any notch does.
+        func notchDisplay(for display: CGDirectDisplayID) -> CGDirectDisplayID? {
+            self == .brightness ? display : nil
+        }
     }
 
     private static var panels: [CGDirectDisplayID: HUDPanel] = [:]
 
-    static func show(_ kind: Kind, level: Float, on display: CGDirectDisplayID) {
+    static func show(_ kind: Kind, level: Float, on display: CGDirectDisplayID, activity: ActivityState) {
+        if activity.showsClosedNotch(kind.notchDisplay(for: display)) {
+            // The HUD may still be up from a key pressed while the notch was open.
+            panels[display]?.orderOut(nil)
+            activity.showPeek(kind.peek(level: level), seconds: 1.5, on: kind.notchDisplay(for: display))
+            return
+        }
         guard let screen = NSScreen.screens.first(where: { $0.displayID == display }) else { return }
         let panel = panels[display] ?? HUDPanel()
         panels[display] = panel

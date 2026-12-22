@@ -89,14 +89,14 @@ struct InputsGroup: View {
                         .font(Typo.body)
                         .multilineTextAlignment(.trailing)
                         .frame(width: 130)
-                        .foregroundStyle(hidden ? .tertiary : .primary)
+                        .foregroundStyle(hidden ? Palette.faint : .white)
                         .onSubmit { save(port) }
                     Button {
                         controller.setHidden(!hidden, port: port, of: display)
                     } label: {
                         Image(systemName: hidden ? "eye.slash" : "eye")
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(hidden ? .tertiary : .secondary)
+                            .font(Typo.text(11, weight: .semibold))
+                            .foregroundStyle(hidden ? Palette.faint : Palette.dim)
                             .frame(width: 22, height: 22)
                             .contentShape(Rectangle())
                     }
@@ -160,7 +160,7 @@ private struct ShortcutRecorder: View {
         } label: {
             Text(recording ? String(localized: "Press keys…") : hotKey?.display ?? String(localized: "None"))
                 .font(Typo.captionStrong)
-                .foregroundStyle(recording ? .white : hotKey == nil ? .secondary : .primary)
+                .foregroundStyle(recording || hotKey != nil ? .white : Palette.dim)
                 .padding(.horizontal, Space.s + 2)
                 .frame(minWidth: 70)
                 .frame(height: 26)
@@ -229,6 +229,7 @@ struct MonitorControlGroup: View {
     @AppStorage(DisplayControl.enabledKey) private var enabled = false
     /// Rechecked below: the row goes once Accessibility is allowed in System Settings.
     @State private var keysAllowed = DisplayControl.keysAllowed
+    @State private var access = AccessibilityAccess.current
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.l) {
@@ -241,13 +242,9 @@ struct MonitorControlGroup: View {
             }
             if enabled, !keysAllowed {
                 SettingsGroup {
-                    SettingsRow(title: "Brightness and volume keys", detail: "Need Accessibility to reach the monitor under the pointer.") {
-                        // The prompt puts NotchOne in the Accessibility list and links to it,
-                        // the same as the other pages.
+                    SettingsRow(title: "Brightness and volume keys", detail: AccessibilityAccess.steps(for: access) ?? "Need Accessibility to reach the monitor under the pointer.") {
                         PillButton(title: "Allow…") {
-                            SystemPromptWatcher.expectPrompt()
-                            let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
-                            _ = AXIsProcessTrustedWithOptions(options)
+                            AccessibilityAccess.request()
                             keysAllowed = DisplayControl.keysAllowed
                         }
                     }
@@ -258,6 +255,7 @@ struct MonitorControlGroup: View {
             // Picks up Accessibility once it's granted in System Settings.
             while !Task.isCancelled, !keysAllowed {
                 try? await Task.sleep(for: .seconds(2))
+                access = .current
                 keysAllowed = DisplayControl.keysAllowed
             }
         }

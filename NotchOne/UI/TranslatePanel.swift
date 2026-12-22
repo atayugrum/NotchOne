@@ -96,7 +96,7 @@ struct TranslatePanel: View {
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.dim)
         .help("Recent translations")
     }
 }
@@ -120,9 +120,9 @@ private struct LanguageMenu: View {
             }
         } label: {
             HStack(spacing: Space.xs) {
-                Text(title).foregroundStyle(.secondary)
+                Text(title).foregroundStyle(Palette.dim)
                 Text(TranslateLogic.displayName(selection))
-                Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold)).foregroundStyle(.secondary)
+                Image(systemName: "chevron.down").font(Typo.text(8, weight: .bold)).foregroundStyle(Palette.dim)
             }
             .font(Typo.captionStrong)
             .padding(.horizontal, Space.s + 2)
@@ -146,17 +146,17 @@ private struct ResultView: View {
         case nil:
             Text("The translation shows here.")
                 .font(Typo.body)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.dim)
         case .reading:
             status("Reading the selection…")
         case .working:
             status("Translating…")
         case .done(_, let result, let from, let to):
             VStack(alignment: .leading, spacing: Space.xs) {
-                Text("\(from) → \(to)").font(Typo.micro).foregroundStyle(.secondary)
+                Text("\(from) → \(to)").font(Typo.micro).foregroundStyle(Palette.dim)
                 ScrollView(.vertical, showsIndicators: false) {
                     Text(result)
-                        .font(.system(size: 14, weight: .medium))
+                        .font(Typo.text(14, weight: .medium))
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -170,14 +170,14 @@ private struct ResultView: View {
                 }
             }
         case .failed(let message):
-            Text(message).font(Typo.body).foregroundStyle(.secondary)
+            Text(message).font(Typo.body).foregroundStyle(Palette.dim)
         }
     }
 
     private func status(_ text: LocalizedStringKey) -> some View {
         HStack(spacing: Space.s) {
             SpinnerView(tint: .white).frame(width: 12, height: 12)
-            Text(text).font(Typo.caption).foregroundStyle(.secondary)
+            Text(text).font(Typo.caption).foregroundStyle(Palette.dim)
         }
     }
 }

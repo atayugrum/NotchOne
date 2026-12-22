@@ -32,6 +32,18 @@ struct ScreenSweepTests {
                 }
             }
         }
+        TypeScale.shared.size = .large
+        for size in [PanelSize.compact, .regular] {
+            for playing in [false, true] {
+                let model = makeModel(size: size, playing: playing)
+                for tab in NotchTab.allCases where tab.inTabBar && (playing ? [.home, .nowPlaying].contains(tab) : true) {
+                    model.show(tab)
+                    report.append(try drawTab(model, name: "largetext-\(size.rawValue)-\(tab.rawValue)\(playing ? "-playing" : "")", folder: folder))
+                }
+            }
+        }
+        report.append(try drawTab(makeModel(size: .regular, playing: true, mode: .compact), name: "largetext-compactmode", folder: folder))
+        TypeScale.shared.size = .regular
         let compact = makeModel(size: .regular, playing: true, mode: .compact)
         report.append(try drawTab(compact, name: "compact-playing", folder: folder))
 

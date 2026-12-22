@@ -22,7 +22,7 @@ struct NotificationsPanel: View {
                 HStack {
                     Text("\(live.notifications.count) notifications")
                         .font(Typo.micro)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Palette.dim)
                     Spacer()
                     PillButton(title: "Clear", symbol: "trash") { live.clearNotifications() }
                 }
@@ -42,11 +42,11 @@ private struct NotificationRow: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(record.banner.title).font(Typo.captionStrong).lineLimit(2)
                     if !record.banner.body.isEmpty {
-                        Text(record.banner.body).font(Typo.caption).foregroundStyle(.secondary).lineLimit(3)
+                        Text(record.banner.body).font(Typo.caption).foregroundStyle(Palette.dim).lineLimit(3)
                     }
                 }
                 Spacer(minLength: 0)
-                Text(record.date, style: .time).font(Typo.micro).foregroundStyle(.secondary)
+                Text(record.date, style: .time).font(Typo.micro).foregroundStyle(Palette.dim)
             }
             .padding(Space.card)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -61,7 +61,7 @@ private struct NotificationRow: View {
         if let id = record.appBundleID, let image = AppInfo.icon(for: id) {
             Image(nsImage: image).resizable().frame(width: 22, height: 22)
         } else {
-            Image(systemName: "bell.fill").font(Typo.icon(13)).frame(width: 22, height: 22).foregroundStyle(.secondary)
+            Image(systemName: "bell.fill").font(Typo.icon(13)).frame(width: 22, height: 22).foregroundStyle(Palette.dim)
         }
     }
 }

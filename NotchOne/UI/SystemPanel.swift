@@ -68,7 +68,7 @@ private struct GaugeCard: View {
                 .contentTransition(.numericText())
             Text(detail ?? " ")
                 .font(Typo.micro)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.dim)
                 .lineLimit(1)
             Sparkline(values: history, maximum: maximum, tint: tint)
                 .frame(minHeight: 26, maxHeight: .infinity)
@@ -76,6 +76,7 @@ private struct GaugeCard: View {
         .padding(Space.card)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .glassCard()
+        .accessibilityElement(children: .combine)
         .animation(Motion.quick, value: value)
     }
 }
@@ -130,7 +131,7 @@ private struct DeviceRow: View {
             if devices.isEmpty {
                 Label("No devices with a battery connected", systemImage: "airpodspro")
                     .font(Typo.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.dim)
             } else {
                 ForEach(devices.prefix(4)) { device in
                     DeviceChip(device: device)
@@ -144,7 +145,7 @@ private struct DeviceRow: View {
                     Image(systemName: "internaldrive")
                 }
                 .font(Typo.micro)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.dim)
             }
         }
         .padding(.horizontal, Space.card)
@@ -165,8 +166,8 @@ struct DeviceChip: View {
                 HStack(spacing: Space.xs + 2) {
                     ForEach(DeviceBattery.Part.allCases, id: \.self) { part in
                         if let level = device.levels[part] {
-                            Text("\(label(part))\(level)%")
-                                .foregroundStyle(level <= DeviceBatteryLogic.lowLevel ? .red : .secondary)
+                            Text(part == .single ? "\(level)%" : "\(label(part)) \(level)%")
+                                .foregroundStyle(level <= DeviceBatteryLogic.lowLevel ? .red : Palette.dim)
                         }
                     }
                 }
@@ -179,9 +180,9 @@ struct DeviceChip: View {
     private func label(_ part: DeviceBattery.Part) -> String {
         switch part {
         case .single: ""
-        case .left: String(localized: "battery.left", defaultValue: "L ")
-        case .right: String(localized: "battery.right", defaultValue: "R ")
-        case .case: String(localized: "battery.case", defaultValue: "Case ")
+        case .left: String(localized: "battery.left", defaultValue: "L")
+        case .right: String(localized: "battery.right", defaultValue: "R")
+        case .case: String(localized: "battery.case", defaultValue: "Case")
         }
     }
 }

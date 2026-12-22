@@ -22,12 +22,10 @@ struct NotchRootView: View {
     var body: some View {
         let isOpen = model.isOpen
         let isPill = model.outline == .pill
-        let ears = isOpen ? nil : model.activity.ears
-        let drop = ears == nil ? 0 : model.activity.earDrop
+        let ears = isOpen ? nil : model.activity.ears(on: model.displayID)
+        let drop = ears == nil ? 0 : model.earDrop
         let notch = model.notchSize
-        // The closed shape's own size: the notch, or on a display without one, a pill that
-        // fits inside the menu bar.
-        let closedNotch = isPill && !model.hasHardwareNotch ? ClosedNotchLogic.pillSize(notch: notch) : notch
+        let closedNotch = model.closedNotch
         let topRadius = isPill ? 0 : (isOpen ? NotchRadius.openTop : (model.hasHardwareNotch ? 0 : NotchRadius.drawnTop))
         let bottomRadius = isPill
             ? (isOpen ? Radius.xl : min(closedNotch.height / 2 + drop, Radius.l))
@@ -62,6 +60,7 @@ struct NotchRootView: View {
                 // Pasha's tab opens onto his garden.
                 if model.selectedTab == .pasha, model.settingsPage == nil, !model.showsCompact, model.tourStep == nil {
                     PashaGarden(activity: model.activity)
+                        .accessibilityHidden(true)
                         .transition(.opacity.animation(.easeOut(duration: 0.25)))
                 }
 
@@ -70,10 +69,25 @@ struct NotchRootView: View {
                     .padding(.horizontal, topRadius + 18)
                     .padding(.bottom, Space.l)
                     .transition(.islandContent)
+
+                // The way out for VoiceOver, which has no pointer to move away.
+                Color.clear
+                    .frame(height: notch.height)
+                    .allowsHitTesting(false)
+                    .accessibilityElement()
+                    .accessibilityLabel("Close the notch")
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityAction { model.close() }
             } else if let ears {
                 EarsView(content: ears, activity: model.activity, notchHeight: closedNotch.height)
                     .frame(width: size.width, height: size.height, alignment: .top)
+                    .closedNotchButton(model.pressedByVoiceOver)
                     .transition(.islandEvent)
+            } else {
+                // Nothing drawn: its name for VoiceOver.
+                Color.clear
+                    .closedNotchButton(model.pressedByVoiceOver)
+                    .accessibilityLabel(Text(verbatim: "NotchOne"))
             }
         }
         .frame(width: size.width, height: size.height, alignment: .top)
@@ -138,11 +152,13 @@ private struct IslandLook: ViewModifier {
     var y: CGFloat
 
     func body(content: Content) -> some View {
+        // With Reduce Motion it only fades.
+        let moves = away && !Motion.isReduced
         content
             .opacity(away ? 0 : 1)
-            .blur(radius: away ? blur : 0)
-            .scaleEffect(away ? scale : 1, anchor: .top)
-            .offset(y: away ? y : 0)
+            .blur(radius: moves ? blur : 0)
+            .scaleEffect(moves ? scale : 1, anchor: .top)
+            .offset(y: moves ? y : 0)
     }
 }
 
@@ -173,5 +189,15 @@ extension AnyTransition {
                 identity: IslandLook(away: false, blur: 4, scale: 0.85, y: -2)
             ).animation(Motion.contentOut)
         )
+    }
+}
+
+private extension View {
+    /// The closed notch for VoiceOver: a button that opens it, named after the event it shows.
+    func closedNotchButton(_ open: @escaping () -> Void) -> some View {
+        accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint("Open the notch")
+            .accessibilityAction { open() }
     }
 }

@@ -55,6 +55,11 @@ final class NotchScreens {
     }
 
     func start() {
+        activity.showsClosedNotch = { [weak self] display in
+            self?.controllers.values.contains {
+                $0.showsClosedNotch && (display == nil || $0.displayID == display)
+            } ?? false
+        }
         let center = NotificationCenter.default
         observers.append(center.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.reconcile() }
@@ -150,12 +155,14 @@ final class NotchScreens {
     }
 
     /// Moves the `.pointer` notch when the pointer goes to another display, but never
-    /// while it's open (the pointer is in it then, or on its way out of it).
+    /// while it's open (the pointer is in it then, or on its way out of it), nor while Pasha
+    /// is floating up into it.
     private func startFollowingPointer() {
         pointerTimer?.invalidate()
         let timer = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self, let controller = self.controllers["pointer"], !controller.isOpen,
+                      !self.activity.petIsArriving,
                       let display = Self.displayUnderPointer(), display != self.pointerDisplay
                 else { return }
                 self.pointerDisplay = display

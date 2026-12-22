@@ -1,107 +1,6 @@
 import AppKit
 import SwiftUI
 
-/// Pasha's pictures bundled with the app.
-@MainActor
-enum PetArt {
-    private static var cache: [String: NSImage] = [:]
-
-    static func image(_ name: String) -> NSImage? {
-        if let cached = cache[name] { return cached }
-        guard let url = Bundle.main.url(forResource: name, withExtension: "png"),
-              let image = NSImage(contentsOf: url) else { return nil }
-        cache[name] = image
-        return image
-    }
-}
-
-/// Pasha's garden behind his tab: day or night by the clock, darkened where the notch's
-/// own controls sit so they stay readable. Nothing when the app has no garden picture.
-struct PashaGarden: View {
-    let activity: ActivityState
-
-    var body: some View {
-        TimelineView(.everyMinute) { context in
-            let hour = Calendar.current.component(.hour, from: context.date)
-            let night = hour >= 20 || hour < 7
-            let sky = activity.pashaSky
-            let name = switch sky {
-            case .rain: "pet-garden-rain"
-            case .snow: "pet-garden-snow"
-            case .fair: night ? "pet-garden-night" : "pet-garden-day"
-            }
-            if let image = PetArt.image(name) ?? PetArt.image("pet-garden-day") {
-                // Color.clear takes exactly the notch's size; the picture fills it from there and
-                // never asks for room of its own (which would push the tab's content aside).
-                Color.clear
-                    .overlay(alignment: .bottom) {
-                        Image(nsImage: image)
-                            .resizable()
-                            .interpolation(.high)
-                            .aspectRatio(contentMode: .fill)
-                    }
-                    .clipped()
-                    .overlay {
-                        LinearGradient(
-                            stops: [
-                                .init(color: .black, location: 0),
-                                .init(color: .black.opacity(0.15), location: 0.28),
-                                .init(color: .black.opacity(0), location: 0.6),
-                                .init(color: .black.opacity(0.45), location: 1),
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    }
-                    // Snow is bright: darker, so the white buttons on it stay readable.
-                    .overlay { if sky == .snow { Color.black.opacity(0.32) } }
-                    .overlay {
-                        if sky != .fair { Precipitation(snow: sky == .snow) }
-                    }
-            }
-        }
-        .allowsHitTesting(false)
-    }
-}
-
-/// Rain or snow falling over the garden, while his tab is open.
-private struct Precipitation: View {
-    let snow: Bool
-
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30)) { context in
-            Canvas { canvas, size in
-                let time = context.date.timeIntervalSinceReferenceDate
-                let count = snow ? 55 : 80
-                for index in 0..<count {
-                    let seed = Double(index) * 12.9898
-                    let r1 = fraction(sin(seed) * 43_758.5453)
-                    let r2 = fraction(sin(seed * 2.17) * 24_634.6345)
-                    let r3 = fraction(sin(seed * 3.31) * 12_345.6789)
-                    let speed = snow ? 16 + r2 * 16 : 280 + r2 * 140
-                    let span = Double(size.height) + 20
-                    let y = (time * speed + r3 * span).truncatingRemainder(dividingBy: span) - 10
-                    var x = r1 * Double(size.width)
-                    if snow {
-                        x += sin(time * 1.1 + seed) * 8
-                        let radius = 1 + r3 * 1.6
-                        canvas.fill(Path(ellipseIn: CGRect(x: x, y: y, width: radius * 2, height: radius * 2)), with: .color(.white.opacity(0.85)))
-                    } else {
-                        var drop = Path()
-                        drop.move(to: CGPoint(x: x, y: y))
-                        drop.addLine(to: CGPoint(x: x - 2.5, y: y + 9))
-                        canvas.stroke(drop, with: .color(.white.opacity(0.35)), lineWidth: 1)
-                    }
-                }
-            }
-        }
-    }
-
-    private func fraction(_ value: Double) -> Double {
-        value - value.rounded(.down)
-    }
-}
-
 /// Pasha's corner in the open notch: his house, his bed and his bowls. Fill a bowl and he
 /// goes to eat or drink; throw him the ball, send him to bed, pet him, or let him out on the
 /// screen (and call him back). Left alone he potters about: wanders, has a drink, naps,
@@ -113,28 +12,30 @@ struct PashaPanel: View {
     /// Set while he's in the notch on a visit of his own (he'll leave again by himself).
     @AppStorage(SettingsKey.petVisitUntil) private var visitUntil: Double = 0
 
-    private enum Spot: Equatable {
+    enum Spot: Equatable {
         case middle, food, water, bed, door
         case at(CGFloat)
     }
 
-    @State private var spot: Spot = .middle
-    @State private var animation: PetAnimation = .idle
-    @State private var started = Date()
-    @State private var isPlaying = false
-    @State private var loops = true
-    @State private var facesLeft = false
-    @State private var hearts = 0
-    @State private var inHouse = false
-    @State private var onBed = false
+    @State var spot: Spot = .middle
+    @State var animation: PetAnimation = .idle
+    @State var started = Date()
+    @State var isPlaying = false
+    @State var loops = true
+    /// How fast the cycle plays, so his paws keep up with the lawn.
+    @State var rate = 1.0
+    @State var facesLeft = false
+    @State var hearts = 0
+    @State var inHouse = false
+    @State var onBed = false
     /// The walk under way, so a new action can stop him where he really is.
-    @State private var walk: Walk?
+    @State var walk: Walk?
     /// The toy lying about or flying, and which one.
-    @State private var ball: CGPoint?
-    @State private var toy: PetPlaything = .ball
-    @State private var action: Task<Void, Never>?
-    @State private var busy = false
-    @State private var generation = 0
+    @State var ball: CGPoint?
+    @State var toy: PetPlaything = .ball
+    @State var action: Task<Void, Never>?
+    @State var busy = false
+    @State var generation = 0
     @State private var petting = PettingDetector()
     @State private var sceneSize: CGSize = .zero
     /// The button row turned into a choice of tricks or toys, kept inside the notch (a pop-up
@@ -145,7 +46,7 @@ struct PashaPanel: View {
         case tricks, toys
     }
 
-    private struct Walk {
+    struct Walk {
         let from: CGFloat
         let to: CGFloat
         let start: Date
@@ -157,8 +58,8 @@ struct PashaPanel: View {
         }
     }
 
-    private var care: PashaCare { activity.pasha }
-    private var isHome: Bool { home == .notch || PetLogic.isVisiting(until: visitUntil, now: Date()) }
+    var care: PashaCare { activity.pasha }
+    var isHome: Bool { home == .notch || PetLogic.isVisiting(until: visitUntil, now: Date()) }
 
     /// Out on to the screen: a visit ends and he lives out there again.
     private func letOut() {
@@ -225,7 +126,7 @@ struct PashaPanel: View {
 
     // MARK: - Scene
 
-    private struct Layout {
+    struct Layout {
         let size: CGSize
         var floor: CGFloat { size.height - 2 }
         var houseHeight: CGFloat { min(116, size.height - 8) }
@@ -259,7 +160,7 @@ struct PashaPanel: View {
         }
     }
 
-    private var layout: Layout { Layout(size: sceneSize) }
+    var layout: Layout { Layout(size: sceneSize) }
 
     private func scene(size: CGSize, now: Date) -> some View {
         let layout = Layout(size: size)
@@ -267,19 +168,25 @@ struct PashaPanel: View {
             item("pet-house", height: layout.houseHeight)
                 .position(x: layout.houseWidth / 2, y: layout.floor - layout.houseHeight / 2)
                 .onTapGesture { run { await visitHouse(for: .random(in: 4...8)) } }
+                .accessibilityButton("Into the house", isOn: isHome) { run { await visitHouse(for: .random(in: 4...8)) } }
                 .help("Into the house")
             item("pet-bed", width: layout.bedWidth)
                 .position(x: layout.bedX, y: layout.floor - layout.bedWidth * 102 / 189 / 2)
                 .onTapGesture { run { await nap(for: 3600) } }
+                .accessibilityButton("Bedtime", isOn: isHome) { run { await nap(for: 3600) } }
                 .help("Bedtime")
             item(care.hasFood(now: now) ? "pet-food-full" : "pet-food-empty", width: layout.bowlWidth)
                 .position(x: layout.foodX, y: layout.floor - layout.bowlWidth * 84 / 142 / 2)
                 .onTapGesture { feed() }
+                .accessibilityHidden(true)  // The Feed button says it.
             item(care.hasWater(now: now) ? "pet-water-full" : "pet-water-empty", width: layout.bowlWidth)
                 .position(x: layout.waterX, y: layout.floor - layout.bowlWidth * 80 / 143 / 2)
                 .onTapGesture { water() }
+                .accessibilityHidden(true)
             decorations(layout, now: now)
+                .accessibilityHidden(true)
             toyBox(layout)
+                .accessibilityHidden(true)  // The Play button says it.
             // Where he stands in the middle, on screen, for Pasha coming home from the screen
             // or leaving for it.
             Color.clear
@@ -332,7 +239,7 @@ struct PashaPanel: View {
                     .offset(y: -size * 0.02)
                     .opacity(inHouse || onBed ? 0 : 1)
                 PetSprite(sheet: sheet, animation: animation, started: started, isPlaying: isPlaying,
-                          loops: loops, flipped: facesLeft && sideways, outfit: activity.pashaOutfit, height: size)
+                          loops: loops, flipped: facesLeft && animation.isSideView, rate: rate, outfit: activity.pashaOutfit, height: size)
                     // Into the house: smaller and gone through the door.
                     .scaleEffect(inHouse ? 0.5 : 1, anchor: .bottom)
                     .opacity(inHouse ? 0 : 1)
@@ -346,6 +253,7 @@ struct PashaPanel: View {
             .contentShape(Circle().inset(by: size * 0.2))
             .position(x: layout.pashaX(spot), y: layout.floor - size / 2 - lift)
             .onTapGesture { run { await cheer() } }
+            .accessibilityButton("Pet Pasha", isOn: !inHouse) { run { await cheer() } }
             .onContinuousHover { phase in
                 guard case .active(let point) = phase else { return }
                 if petting.moved(to: point.x, at: Date().timeIntervalSinceReferenceDate) { run { await cheer() } }
@@ -353,10 +261,6 @@ struct PashaPanel: View {
             .help(RoamingPet.name)
             .allowsHitTesting(!inHouse)
         }
-    }
-
-    private var sideways: Bool {
-        [.walk, .run, .carry, .jump, .eat].contains(animation)
     }
 
     /// "Day 12 with Pasha", and a little party on a special day.
@@ -371,6 +275,7 @@ struct PashaPanel: View {
                 Text("Day \(day) with Pasha")
                     .font(Typo.micro)
             }
+            .accessibilityElement(children: .combine)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
             .background(.black.opacity(0.35), in: Capsule())
@@ -385,7 +290,7 @@ struct PashaPanel: View {
                 .font(Typo.captionStrong)
             Text("Fill his bowls or call him home.")
                 .font(Typo.micro)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.dim)
         }
         .multilineTextAlignment(.center)
         .fixedSize()
@@ -475,224 +380,6 @@ struct PashaPanel: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    // MARK: - What he does
-
-    private func show(_ next: PetAnimation, loops: Bool = true, playing: Bool = true) {
-        animation = next
-        self.loops = loops
-        started = Date()
-        isPlaying = playing
-    }
-
-    /// Runs one thing at a time: a new one stops the last where he is. He wakes up or comes
-    /// out of his house first, unless `keepingRest` (picking a nap back up).
-    private func run(keepingRest: Bool = false, _ work: @escaping @MainActor () async -> Void) {
-        action?.cancel()
-        stopWalking()
-        if !keepingRest {
-            care.napUntil = nil
-            care.insideUntil = nil
-        }
-        generation += 1
-        let mine = generation
-        busy = true
-        action = Task { @MainActor in
-            defer { if generation == mine { busy = false } }
-            if !keepingRest, inHouse { await leaveHouse() }
-            await work()
-            guard !Task.isCancelled else { return }
-            show(.idle, playing: false)
-        }
-    }
-
-    /// Back to standing in the middle, nothing going on.
-    private func reset() {
-        action?.cancel()
-        action = nil
-        walk = nil
-        busy = false
-        inHouse = false
-        onBed = false
-        spot = .middle
-        show(.idle, playing: false)
-    }
-
-    /// Picks up a nap or a visit to his house that was going on when the notch closed.
-    private func resume() {
-        guard isHome else { return }
-        let now = Date()
-        if let until = care.napUntil, until > now {
-            spot = .bed
-            onBed = true
-            show(.sleep)
-            run(keepingRest: true) {
-                await wait(until.timeIntervalSince(Date()))
-                guard !Task.isCancelled else { return }
-                care.napUntil = nil
-                await go(to: .middle, running: false)
-            }
-        } else if let until = care.insideUntil, until > now {
-            spot = .door
-            inHouse = true
-            run(keepingRest: true) {
-                await wait(until.timeIntervalSince(Date()))
-                guard !Task.isCancelled else { return }
-                care.insideUntil = nil
-                await leaveHouse()
-                await go(to: .middle, running: false)
-            }
-        }
-    }
-
-    /// Where he is right now, partway through a walk included.
-    private func currentX() -> CGFloat {
-        walk?.x(at: Date()) ?? layout.pashaX(spot)
-    }
-
-    /// Stops a walk at the point he has reached, without sliding on.
-    private func stopWalking() {
-        guard walk != nil else { return }
-        let x = currentX()
-        walk = nil
-        var transaction = Transaction()
-        transaction.disablesAnimations = true
-        withTransaction(transaction) { spot = .at(x) }
-    }
-
-    private func wait(_ seconds: Double) async {
-        try? await Task.sleep(for: .seconds(seconds))
-    }
-
-    private func feed() {
-        care.fillFood()
-        guard isHome else { return }
-        care.played()
-        run { await eat(at: .food) }
-    }
-
-    private func water() {
-        care.fillWater()
-        guard isHome else { return }
-        care.played()
-        run { await eat(at: .water) }
-    }
-
-    private func go(to target: Spot, running: Bool = true) async {
-        stopWalking()
-        if onBed {
-            // Off the bed first, then away.
-            withAnimation(.easeOut(duration: 0.2)) { onBed = false }
-            await wait(0.2)
-            guard !Task.isCancelled else { return }
-        }
-        let from = currentX()
-        let to = layout.pashaX(target)
-        guard abs(to - from) > 1 else {
-            spot = target
-            return
-        }
-        facesLeft = to < from
-        show(running ? .run : .walk)
-        let seconds = Double(abs(to - from) / (running ? 180 : 70))
-        walk = Walk(from: from, to: to, start: Date(), seconds: seconds)
-        withAnimation(.linear(duration: seconds)) { spot = target }
-        await wait(seconds)
-        if !Task.isCancelled { walk = nil }
-    }
-
-    private func eat(at bowl: Spot, cheering: Bool = true) async {
-        await go(to: bowl)
-        guard !Task.isCancelled else { return }
-        facesLeft = bowl == .food
-        show(.eat)
-        await wait(2.6)
-        guard !Task.isCancelled, cheering else { return }
-        hearts += 1
-        await go(to: .middle)
-        guard !Task.isCancelled else { return }
-        show(.alert, loops: false)
-        await wait(PetSheet.duration(of: .alert))
-    }
-
-    /// Throws the ball across the lawn; he runs after it and brings it back.
-    private func play(with plaything: PetPlaything) async {
-        care.played()
-        toy = plaything
-        let layout = self.layout
-        let floor = layout.floor - 10
-        let here = currentX()
-        show(.playBow)
-        await wait(0.7)
-        guard !Task.isCancelled else { return }
-        // Anywhere on the lawn, a little way off: somewhere new each time.
-        let lawn = layout.lawn
-        let target = PetLogic.landing(from: here, in: lawn, gap: layout.pashaSize * 0.6, roll: .random(in: 0..<1))
-        // Up and over (a frisbee glides, flatter and slower), then a bounce.
-        let gliding = plaything == .frisbee
-        let rise = gliding ? 0.5 : 0.35
-        ball = CGPoint(x: here, y: floor - layout.pashaSize * 0.6)
-        withAnimation(.easeOut(duration: rise)) { ball = CGPoint(x: (here + target) / 2, y: floor - layout.pashaSize * (gliding ? 0.8 : 1.1)) }
-        await wait(rise)
-        withAnimation(.easeIn(duration: rise)) { ball = CGPoint(x: target, y: floor) }
-        await wait(rise)
-        withAnimation(.easeOut(duration: 0.2)) { ball = CGPoint(x: target + (target > here ? 10 : -10), y: floor - 12) }
-        await wait(0.2)
-        withAnimation(.easeIn(duration: 0.2)) { ball = CGPoint(x: target + (target > here ? 16 : -16), y: floor) }
-        guard !Task.isCancelled else {
-            ball = nil
-            return
-        }
-        let ballX = target + (target > here ? 16 : -16)
-        let reach = layout.pashaSize * 0.42
-        await go(to: .at(ballX > here ? ballX - reach : ballX + reach))
-        guard !Task.isCancelled else {
-            ball = nil
-            return
-        }
-        // Back in his mouth. The carry pictures have the ball; any other toy is held in front.
-        let there = currentX()
-        facesLeft = here < there
-        let mouth = layout.pashaSize * 0.42
-        let mouthY = layout.floor - layout.pashaSize * 0.42
-        let drawnInMouth = plaything == .ball && PetSheet.golden?.has(.carry) == true
-        if drawnInMouth {
-            ball = nil
-            show(.carry)
-        } else {
-            ball = CGPoint(x: there + (facesLeft ? -mouth : mouth), y: mouthY)
-            show(.walk)
-        }
-        // The carry walk at the walk's pace, so his paws keep up with the ground.
-        let back = Double(abs(there - here) / 70)
-        walk = Walk(from: there, to: here, start: Date(), seconds: back)
-        withAnimation(.linear(duration: back)) {
-            spot = .at(here)
-            if !drawnInMouth { ball = CGPoint(x: here + (facesLeft ? -mouth : mouth), y: mouthY) }
-        }
-        await wait(back)
-        if !Task.isCancelled { walk = nil }
-        guard !Task.isCancelled else {
-            ball = nil
-            return
-        }
-        // Dropped at his feet.
-        if !drawnInMouth {
-            withAnimation(.easeIn(duration: 0.2)) { ball = CGPoint(x: ball?.x ?? here, y: floor) }
-        }
-        await cheer()
-        withAnimation(.easeOut(duration: 0.3)) { ball = nil }
-    }
-
-    /// A trick, where he stands.
-    private func perform(_ trick: PetAnimation) async {
-        facesLeft = false
-        show(trick, loops: trick.trickCycles > 1)
-        await wait(PetSheet.duration(of: trick) * Double(trick.trickCycles))
-        guard !Task.isCancelled else { return }
-        hearts += 1
-    }
-
-
     private func decorationItems(now: Date) -> [PetDecoration] {
         #if DEBUG
         if UserDefaults.standard.bool(forKey: "debugNoDecorations") { return [] }
@@ -740,92 +427,16 @@ struct PashaPanel: View {
                 .help("Toy box")
         }
     }
+}
 
-
-    private func cheer() async {
-        care.played()
-        hearts += 1
-        show(.happy)
-        await wait(1.8)
-    }
-
-    /// Off to bed for a while.
-    private func nap(for seconds: Double) async {
-        guard isHome else { return }
-        await go(to: .bed, running: false)
-        guard !Task.isCancelled else { return }
-        withAnimation(.easeOut(duration: 0.25)) { onBed = true }
-        show(.sleep)
-        care.napUntil = Date().addingTimeInterval(seconds)
-        await wait(seconds)
-        guard !Task.isCancelled else { return }
-        care.napUntil = nil
-        await go(to: .middle, running: false)
-    }
-
-    /// Into his house, a while inside, and out again.
-    private func visitHouse(for seconds: Double) async {
-        await go(to: .door, running: false)
-        guard !Task.isCancelled else { return }
-        show(.idle, playing: false)
-        withAnimation(.easeIn(duration: 0.4)) { inHouse = true }
-        care.insideUntil = Date().addingTimeInterval(0.4 + seconds)
-        await wait(0.4 + seconds)
-        guard !Task.isCancelled else { return }
-        care.insideUntil = nil
-        await leaveHouse()
-        await go(to: .middle, running: false)
-    }
-
-    private func leaveHouse() async {
-        spot = .door
-        show(.alert, loops: false)
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) { inHouse = false }
-        await wait(PetSheet.duration(of: .alert))
-    }
-
-    /// While nothing else is going on, every few seconds: a little idle cycle most often,
-    /// now and then a wander, a drink or a meal from a full bowl, a nap, a visit to his house.
-    private func potter() async {
-        while !Task.isCancelled {
-            await wait(.random(in: 4...8))
-            guard !Task.isCancelled, isHome, !busy else { continue }
-            let roll = Double.random(in: 0..<1)
-            switch roll {
-            case ..<0.4:
-                // A scratch, a sniff, a head tilt or a yawn now and then (once the art has
-                // them), else a fidget.
-                if Bool.random(), let pick = PetAnimation.moments.filter({ PetSheet.golden?.has($0) == true }).randomElement() {
-                    run {
-                        show(pick, loops: false)
-                        await wait(PetSheet.duration(of: pick) * (pick == .scratch ? 2 : 1))
-                    }
-                } else {
-                    show(.idle, loops: false)
-                    await wait(PetSheet.duration(of: .idle))
-                    if animation == .idle, !busy { isPlaying = false }
-                }
-            case ..<0.6:
-                let lawn = layout.lawn
-                run { await go(to: .at(.random(in: lawn)), running: false) }
-            case ..<0.68 where care.hasWater():
-                run { await eat(at: .water, cheering: false); await go(to: .middle, running: false) }
-            case ..<0.76 where care.hasFood():
-                run { await eat(at: .food, cheering: false); await go(to: .middle, running: false) }
-            case ..<0.84:
-                run { await visitHouse(for: .random(in: 6...14)) }
-            case ..<0.9:
-                run { await nap(for: .random(in: 8...16)) }
-            case ..<0.95:
-                // A trick of his own now and then.
-                if let trick = PetAnimation.tricks.randomElement() { run { await perform(trick) } }
-            default:
-                run {
-                    show(.playBow)
-                    await wait(1.4)
-                }
-            }
-        }
+private extension View {
+    /// A picture in the garden that does something, for VoiceOver; hidden when it can't.
+    func accessibilityButton(_ label: LocalizedStringKey, isOn: Bool, action: @escaping () -> Void) -> some View {
+        accessibilityElement()
+            .accessibilityLabel(label)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { action() }
+            .accessibilityHidden(!isOn)
     }
 }
 

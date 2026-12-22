@@ -1,8 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// Pasha's animations. The first six are rows of the first sheet, the rest rows of the
-/// second; one missing from the art plays its `fallback`.
+/// Pasha's animations, each a strip of its own (`pet-<name>.webp`); one missing from the art
+/// plays its `fallback`.
 enum PetAnimation: Int, CaseIterable, Sendable {
     case idle, sleep, music, alert
     /// Side view, facing right; mirrored to walk left.
@@ -21,9 +21,9 @@ enum PetAnimation: Int, CaseIterable, Sendable {
     case carry
     /// Front down, tail up: let's play.
     case playBow
-    // Tricks, the third sheet.
+    // Tricks.
     case shake, rollOver, spin, beg, lieDown, speak
-    // Little moments of his own, the fourth sheet.
+    // Little moments of his own.
     /// Front legs out, bottom up: after a nap.
     case stretch
     /// A big yawn: before a nap, or waking up.
@@ -40,10 +40,35 @@ enum PetAnimation: Int, CaseIterable, Sendable {
     /// His own little moments, for the idle routines (only those the art has).
     static let moments: [PetAnimation] = [.scratch, .sniff, .headTilt, .yawn]
 
-    static let perSheet = 6
+    /// How he holds himself: going from one to another, he sinks and springs for a moment.
+    enum Stance { case sitting, lying, standing, inTheAir }
 
-    var sheet: Int { rawValue / Self.perSheet }
-    var row: Int { rawValue % Self.perSheet }
+    var stance: Stance {
+        switch self {
+        case .idle, .music, .alert, .happy, .shake, .beg, .speak, .yawn, .scratch, .headTilt: .sitting
+        case .sleep, .lieDown, .rollOver: .lying
+        case .walk, .run, .carry, .eat, .playBow, .spin, .stretch, .sniff, .chaseTail: .standing
+        case .held, .jump: .inTheAir
+        }
+    }
+
+    /// Drawn from the side, facing right; mirrored when he faces left.
+    var isSideView: Bool {
+        switch self {
+        case .walk, .run, .carry, .jump, .eat, .stretch, .sniff: true
+        default: false
+        }
+    }
+
+    /// How far one cycle carries him over the ground, in parts of his height; nil when he
+    /// stays where he is. Measured in the art: how far a paw goes back while it's down.
+    var stride: CGFloat? {
+        switch self {
+        case .walk, .carry: 0.56
+        case .run: 0.94
+        default: nil
+        }
+    }
 
     var fallback: PetAnimation? {
         switch self {
@@ -89,10 +114,9 @@ enum PetAnimation: Int, CaseIterable, Sendable {
         }
     }
 
-    /// One cycle, in seconds, whatever the frame count. Set for the smoother art: calm
-    /// where he's still (a blink, a breath), quick where he's busy, and the walk and run
-    /// matched to how fast he moves so his paws don't slide (a trot cycle carries him about
-    /// half his length: 52 pt at 70 pt a second).
+    /// One cycle, in seconds, whatever the frame count: calm where he's still (a blink, a
+    /// breath), quick where he's busy. A walk or run plays faster or slower than this to keep
+    /// up with the ground (`PetLogic.gaitRate`).
     var cycleSeconds: Double {
         switch self {
         case .idle: 2.6
@@ -117,109 +141,246 @@ enum PetAnimation: Int, CaseIterable, Sendable {
         case .headTilt: 1.6
         }
     }
-
-    /// The rate for four frames (the first drawings); kept for whoever counts in fours.
-    var framesPerSecond: Double { Double(PetSheet.columns) / cycleSeconds }
 }
 
-/// Pasha drawn as sprite sheets: each sheet six rows of square frames, as many to a row as
-/// the art has (4 in the first drawings, 8 in smoother ones). A cycle lasts as long whatever
-/// the count, so more frames only make it smoother.
-struct PetSheet {
-    /// The frame count the timings were made for.
-    static let columns = 4
-    static let rows = PetAnimation.perSheet
+/// Pasha's art: a strip of square frames for each animation, as many as it needs. A cycle
+/// lasts as long whatever the count, so more frames only make it smoother.
+struct PetSheet: Sendable {
+    private let strips: Strips
+    private let counts: [PetAnimation: Int]
 
-    private let frames: [PetAnimation: [CGImage]]
+    /// The strips, and the films of the few animations that played last. All of them unpacked
+    /// would take some 180 MB, so one is unpacked when it first plays and let go when others took
+    /// its place.
+    private final class Strips: @unchecked Sendable {
+        /// The last strip asked for picture by picture, whole (only the tests look at the art so).
+        static let kept = 1
+        /// He mostly sits, walks and runs, with a moment or two in between.
+        static let keptFilms = 4
 
-    /// Frames to a row: the frames are square, so it's the width over a row's height.
-    static func columns(in image: CGImage, rows: Int = rows) -> Int {
-        let cell = image.height / max(1, rows)
-        return cell > 0 ? max(1, image.width / cell) : columns
+        private let load: [PetAnimation: () -> CGImage?]
+        private var recent: [(animation: PetAnimation, frames: [CGImage])] = []
+        private var films: [(look: Look, film: Film)] = []
+        private let lock = NSLock()
+
+        init(load: [PetAnimation: () -> CGImage?]) { self.load = load }
+
+        func frames(_ animation: PetAnimation, count: Int) -> [CGImage] {
+            lock.lock()
+            defer { lock.unlock() }
+            return unlockedFrames(animation, count: count)
+        }
+
+        private func unlockedFrames(_ animation: PetAnimation, count: Int) -> [CGImage] {
+            if let index = recent.firstIndex(where: { $0.animation == animation }) {
+                if index > 0 { recent.insert(recent.remove(at: index), at: 0) }
+                return recent[0].frames
+            }
+            // One that can't be read is remembered too, not tried again with every picture.
+            let frames = load[animation]?().flatMap { PetSheet.cut($0, columns: count, rows: 1)?.first } ?? []
+            recent.insert((animation, frames), at: 0)
+            if recent.count > Self.kept { recent.removeLast() }
+            return frames
+        }
+
+        func kept(_ look: Look) -> Film? {
+            lock.lock()
+            defer { lock.unlock() }
+            guard let index = films.firstIndex(where: { $0.look == look }) else { return nil }
+            if index > 0 { films.insert(films.remove(at: index), at: 0) }
+            return films[0].film
+        }
+
+        /// Not under the lock: it takes a few frames' time, and the main thread asks for `kept`.
+        func film(_ look: Look, count: Int, make: ([CGImage]) -> Film) -> Film {
+            if let film = kept(look) { return film }
+            let film = make(load[look.animation]?().flatMap { PetSheet.cut($0, columns: count, rows: 1)?.first } ?? [])
+            lock.lock()
+            defer { lock.unlock() }
+            films.removeAll { $0.look == look }
+            films.insert((look, film), at: 0)
+            if films.count > Self.keptFilms { films.removeLast() }
+            return film
+        }
     }
 
-    /// `sheets` in order; a missing later sheet leaves its animations to their fallbacks.
-    init?(sheets: [CGImage]) {
-        var frames: [PetAnimation: [CGImage]] = [:]
-        for (index, image) in sheets.enumerated() {
-            guard let rows = Self.cut(image, columns: Self.columns(in: image), rows: Self.rows) else { continue }
-            for animation in PetAnimation.allCases where animation.sheet == index {
-                frames[animation] = rows[animation.row]
+    /// An animation ready to play: its pictures, all cut to the part he takes up in any of them.
+    struct Film: @unchecked Sendable {
+        var pictures: [CGImage] = []
+        /// That part, in sides of his square frame counted from its bottom left; a hat reaches
+        /// over the top.
+        var part = CGRect(x: 0, y: 0, width: 1, height: 1)
+    }
+
+    /// One animation as it's shown: how big, and what he wears.
+    private struct Look: Equatable, Sendable {
+        let animation: PetAnimation
+        let pixels: Int
+        let outfit: PetOutfit?
+    }
+
+    /// Frames in a strip: they're square, so it's the width over the height.
+    static func frameCount(width: Int, height: Int) -> Int {
+        height > 0 ? max(1, width / height) : 1
+    }
+
+    /// Strips already in memory; an animation left out plays its fallback.
+    init?(strips: [PetAnimation: CGImage]) {
+        self.init(load: strips.mapValues { strip in { strip } },
+                  counts: strips.mapValues { Self.frameCount(width: $0.width, height: $0.height) })
+    }
+
+    private init?(load: [PetAnimation: () -> CGImage?], counts: [PetAnimation: Int]) {
+        guard counts[.idle] != nil else { return nil }
+        self.strips = Strips(load: load)
+        self.counts = counts
+    }
+
+    /// Pasha, bundled with the app. Only each strip's size is read here.
+    @MainActor static let golden: PetSheet? = {
+        var load: [PetAnimation: () -> CGImage?] = [:]
+        var counts: [PetAnimation: Int] = [:]
+        for animation in PetAnimation.allCases {
+            guard let url = Bundle.main.url(forResource: "pet-\(animation)", withExtension: "webp"),
+                  let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+                  let size = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+                  let width = size[kCGImagePropertyPixelWidth] as? Int,
+                  let height = size[kCGImagePropertyPixelHeight] as? Int else { continue }
+            counts[animation] = frameCount(width: width, height: height)
+            load[animation] = {
+                guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+                      let packed = CGImageSourceCreateImageAtIndex(source, 0, [kCGImageSourceShouldCache: false] as CFDictionary)
+                else { return nil }
+                return unpacked(packed)
             }
         }
-        guard frames[.idle] != nil else { return nil }
-        self.frames = frames
-    }
-
-    /// The smoother art: landscape sheets, four animations a sheet in this order, as many
-    /// frames to a row as fit (6 at 1536×1024). Any that are there replace the first drawings.
-    static let smoothLayouts: [(file: String, rows: [PetAnimation])] = [
-        ("pet-smooth-1", [.idle, .sleep, .music, .alert]),
-        ("pet-smooth-2", [.walk, .run, .carry, .held]),
-        ("pet-smooth-3", [.jump, .eat, .happy, .playBow]),
-        ("pet-smooth-4", [.shake, .rollOver, .spin, .beg]),
-        ("pet-smooth-5", [.lieDown, .speak, .stretch, .yawn]),
-        ("pet-smooth-6", [.scratch, .sniff, .chaseTail, .headTilt]),
-    ]
-
-    private init(frames: [PetAnimation: [CGImage]]) {
-        self.frames = frames
-    }
-
-    /// The same Pasha with whatever smoother rows `sheets` hold (`smoothLayouts` order).
-    func adding(smooth sheets: [(image: CGImage, rows: [PetAnimation])]) -> PetSheet {
-        var frames = self.frames
-        for sheet in sheets {
-            guard let rows = Self.cut(sheet.image, columns: Self.columns(in: sheet.image, rows: sheet.rows.count), rows: sheet.rows.count)
-            else { continue }
-            for (animation, row) in zip(sheet.rows, rows) { frames[animation] = row }
-        }
-        return PetSheet(frames: frames)
-    }
-
-    /// Pasha, bundled with the app.
-    @MainActor static let golden: PetSheet? = {
-        let load = { (name: String) -> CGImage? in
-            // The smoother sheets ship as WebP (a fifth of the PNG's size).
-            guard let url = Bundle.main.url(forResource: name, withExtension: "webp")
-                ?? Bundle.main.url(forResource: name, withExtension: "png") else { return nil }
-            return NSImage(contentsOf: url)?.cgImage(forProposedRect: nil, context: nil, hints: nil)
-        }
-        let first = ["pet-golden", "pet-golden-2", "pet-golden-3", "pet-golden-4"].compactMap(load)
-        let smooth = smoothLayouts.compactMap { layout in load(layout.file).map { ($0, layout.rows) } }
-        return PetSheet(sheets: first)?.adding(smooth: smooth)
+        return PetSheet(load: load, counts: counts)
     }()
 
+    /// The strip as plain pixels. Frames cut from it then share them; cut from the file's own
+    /// image, each would unpack the whole strip again and keep it (300 MB after a short run).
+    private static func unpacked(_ image: CGImage) -> CGImage? {
+        guard let context = bitmap(width: image.width, height: image.height, like: image) else { return nil }
+        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        return context.makeImage()
+    }
+
     /// True when the art has this animation itself rather than a stand-in.
-    func has(_ animation: PetAnimation) -> Bool { frames[animation] != nil }
+    func has(_ animation: PetAnimation) -> Bool { counts[animation] != nil }
 
     /// How many frames `animation` has in this art.
     func count(_ animation: PetAnimation) -> Int {
-        max(1, frames[resolved(animation)]?.count ?? Self.columns)
+        counts[resolved(animation)] ?? 1
     }
 
     /// What actually plays for `animation`.
     func resolved(_ animation: PetAnimation) -> PetAnimation {
         var current = animation
-        while frames[current] == nil, let next = current.fallback { current = next }
-        return frames[current] == nil ? .idle : current
+        while counts[current] == nil, let next = current.fallback { current = next }
+        return counts[current] == nil ? .idle : current
     }
 
-    /// The cycle's length in seconds (`framesPerSecond` is for four frames).
-    static func duration(of animation: PetAnimation) -> Double {
-        Double(columns) / animation.framesPerSecond
-    }
+    /// The cycle's length in seconds.
+    static func duration(of animation: PetAnimation) -> Double { animation.cycleSeconds }
 
     /// Which of `count` frames shows `elapsed` seconds into the animation; the last one once
     /// a single cycle has run out.
-    static func frameIndex(elapsed: Double, animation: PetAnimation, loops: Bool, count: Int = columns) -> Int {
+    static func frameIndex(elapsed: Double, animation: PetAnimation, loops: Bool, count: Int) -> Int {
         let index = Int(max(0, elapsed) / duration(of: animation) * Double(count))
         return loops ? index % count : min(index, count - 1)
     }
 
-    func frame(_ animation: PetAnimation, _ index: Int) -> CGImage {
-        let row = frames[resolved(animation)] ?? frames[.idle] ?? []
-        return row[max(0, min(index, row.count - 1))]
+    /// The frame a movement picked: `phase` runs from 0 to 1 over the cycle, ends included.
+    static func frameIndex(phase: Double, count: Int) -> Int {
+        Int((min(1, max(0, phase)) * Double(count - 1)).rounded())
+    }
+
+    /// He sits when the strip can't be read; nil only when that one can't be either.
+    func frame(_ animation: PetAnimation, _ index: Int) -> CGImage? {
+        let shown = resolved(animation)
+        let frames = strips.frames(shown, count: count(shown))
+        guard !frames.isEmpty else { return shown == .idle ? nil : frame(.idle, 0) }
+        return frames[max(0, min(index, frames.count - 1))]
+    }
+
+    /// `animation` as it's shown, `pixels` tall and wearing `outfit`: every picture is drawn
+    /// once, so playing them takes nothing but swapping one for the next. Takes a few frames'
+    /// time unless it's still kept, so not on the main thread.
+    func film(_ animation: PetAnimation, pixels: Int, outfit: PetOutfit?, dress: PetDress?) -> Film {
+        let look = look(animation, pixels: pixels, outfit: outfit, dress: dress)
+        let film = strips.film(look, count: count(look.animation)) { Self.film(of: $0, look: look, dress: dress) }
+        // He sits when the strip can't be read.
+        guard film.pictures.isEmpty, look.animation != .idle else { return film }
+        return self.film(.idle, pixels: pixels, outfit: outfit, dress: dress)
+    }
+
+    /// The same, only if it's there already.
+    func keptFilm(_ animation: PetAnimation, pixels: Int, outfit: PetOutfit?, dress: PetDress?) -> Film? {
+        let look = look(animation, pixels: pixels, outfit: outfit, dress: dress)
+        guard let film = strips.kept(look) else { return nil }
+        guard film.pictures.isEmpty, look.animation != .idle else { return film }
+        return keptFilm(.idle, pixels: pixels, outfit: outfit, dress: dress)
+    }
+
+    private func look(_ animation: PetAnimation, pixels: Int, outfit: PetOutfit?, dress: PetDress?) -> Look {
+        let shown = resolved(animation)
+        let fits = dress?.covers(shown, count: count(shown)) == true
+        return Look(animation: shown, pixels: max(1, pixels), outfit: fits ? outfit : nil)
+    }
+
+    private static func film(of frames: [CGImage], look: Look, dress: PetDress?) -> Film {
+        // Room round the frame while drawing: a hat reaches 45 of 256 over the top.
+        let side = look.pixels, room = Int((Double(side) * 0.1875).rounded(.up)), whole = side + 2 * room
+        guard let first = frames.first, let context = bitmap(width: whole, height: whole, like: first),
+              let data = context.data else { return Film() }
+        context.interpolationQuality = .high
+        let everything = CGRect(x: 0, y: 0, width: whole, height: whole)
+        // Columns and rows (from the top) with anything on them, in any picture.
+        var minX = whole, maxX = -1, minY = whole, maxY = -1
+        let pictures = frames.enumerated().compactMap { index, frame -> CGImage? in
+            context.clear(everything)
+            context.saveGState()
+            context.translateBy(x: CGFloat(room), y: CGFloat(room))
+            context.draw(frame, in: CGRect(x: 0, y: 0, width: side, height: side))
+            if let outfit = look.outfit {
+                dress?.draw(outfit, animation: look.animation, index: index, side: CGFloat(side), in: context)
+            }
+            context.restoreGState()
+            for y in 0..<whole {
+                let row = data.advanced(by: y * context.bytesPerRow).assumingMemoryBound(to: UInt32.self)
+                // Plain loops, and only over what's outside the part found so far: this runs
+                // over every pixel of every picture.
+                var left = 0
+                while left < whole, row[left] == 0 { left += 1 }
+                guard left < whole else { continue }
+                var right = whole - 1
+                while right > maxX, row[right] == 0 { right -= 1 }
+                minX = min(minX, left); maxX = max(maxX, right)
+                minY = min(minY, y); maxY = max(maxY, y)
+            }
+            return context.makeImage()
+        }
+        guard pictures.count == frames.count, maxX >= minX, maxY >= minY else { return Film() }
+
+        let width = maxX - minX + 1, height = maxY - minY + 1
+        let cut = pictures.compactMap { picture -> CGImage? in
+            // Drawn into a bitmap of its own: a cropped picture would keep the whole one alive.
+            guard let context = bitmap(width: width, height: height, like: first) else { return nil }
+            context.draw(picture, in: CGRect(x: -minX, y: maxY + 1 - whole, width: whole, height: whole))
+            return context.makeImage()
+        }
+        guard cut.count == frames.count else { return Film() }
+        let unit = CGFloat(side)
+        return Film(pictures: cut, part: CGRect(
+            x: CGFloat(minX - room) / unit, y: CGFloat(whole - 1 - maxY - room) / unit,
+            width: CGFloat(width) / unit, height: CGFloat(height) / unit
+        ))
+    }
+
+    private static func bitmap(width: Int, height: Int, like image: CGImage) -> CGContext? {
+        CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                  space: image.colorSpace ?? CGColorSpaceCreateDeviceRGB(),
+                  bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)
     }
 
     /// Cuts a sheet into equal cells, nil when it's too small to hold them.
@@ -241,8 +402,9 @@ struct PetSheet {
     }
 }
 
-/// Plays one row of the sheet while `isPlaying`, and holds its first frame (or its last,
-/// for a cycle that played once) otherwise, so a still pet costs nothing to draw.
+/// Plays one strip of the art while `isPlaying`, and holds its first frame (or its last,
+/// for a cycle that played once) otherwise. The window server swaps the pictures, so the app
+/// itself does nothing while he moves.
 struct PetSprite: View {
     let sheet: PetSheet
     let animation: PetAnimation
@@ -251,59 +413,200 @@ struct PetSprite: View {
     var loops = true
     /// Mirrored, to face left.
     var flipped = false
-    /// One frame chosen by whoever moves him (a jump's frames follow the jump itself).
-    var frame: Int?
+    /// How far into the cycle he is, 0 to 1, when whoever moves him says so (a jump's frames
+    /// follow the jump itself).
+    var phase: Double?
+    /// How fast the cycle plays; a walk keeps up with the ground.
+    var rate = 1.0
     /// Something he's wearing, in every pose.
     var outfit: PetOutfit?
     let height: CGFloat
 
+    /// Goes up each time he sits down, stands up or lies down.
+    @State private var stanceChanges = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
-        // Turning round: the two sides cross-fade while his body narrows a little and
-        // widens again, as if he swung round, never squeezed down to a line.
-        ZStack(alignment: .bottom) {
-            frames
-                .scaleEffect(x: flipped ? -1 : 1)
-                .id(flipped)
-                .transition(.opacity)
-        }
-        .animation(.easeInOut(duration: 0.12), value: flipped)
-        .keyframeAnimator(initialValue: CGFloat(1), trigger: flipped) { content, width in
+        // Turning round: he's narrow for a moment and widens again, as if he swung round. The
+        // sides don't cross-fade: that showed two of him.
+        PetFilm(sheet: sheet, reel: PetReel(
+            animation: animation, started: started, isPlaying: isPlaying, loops: loops,
+            phase: phase, rate: rate, flipped: flipped, outfit: outfit
+        ))
+        .frame(width: height, height: height)
+        .keyframeAnimator(initialValue: CGFloat(1), trigger: reduceMotion ? false : flipped) { content, width in
             content.scaleEffect(x: width, y: 1 + (1 - width) * 0.25, anchor: .bottom)
         } keyframes: { _ in
-            CubicKeyframe(0.8, duration: 0.08)
-            CubicKeyframe(1.04, duration: 0.09)
+            MoveKeyframe(0.6)
+            CubicKeyframe(1.04, duration: 0.13)
             CubicKeyframe(1, duration: 0.08)
+        }
+        // Sitting down, getting up: he sinks a little and springs back, so one pose gives
+        // way to the other instead of just being swapped for it.
+        .keyframeAnimator(initialValue: CGFloat(1), trigger: stanceChanges) { content, squash in
+            content.scaleEffect(x: 1 + (1 - squash) * 0.7, y: squash, anchor: .bottom)
+        } keyframes: { _ in
+            CubicKeyframe(0.88, duration: 0.05)
+            CubicKeyframe(1.03, duration: 0.12)
+            CubicKeyframe(1, duration: 0.11)
+        }
+        .onChange(of: animation) { before, now in
+            // Leaving the ground and landing have their own.
+            guard !reduceMotion, before.stance != now.stance, before.stance != .inTheAir, now.stance != .inTheAir else { return }
+            stanceChanges += 1
         }
         .accessibilityHidden(true)
     }
+}
 
-    private var frames: some View {
-        let count = sheet.count(animation)
-        return TimelineView(.animation(minimumInterval: PetSheet.duration(of: animation) / Double(count), paused: !isPlaying || frame != nil)) { context in
-            // A frame picked by the mover counts in fours, whatever the art has.
-            let index = frame.map { $0 * count / PetSheet.columns } ?? (isPlaying || !loops
-                ? PetSheet.frameIndex(elapsed: context.date.timeIntervalSince(started), animation: animation, loops: loops, count: count)
-                : 0)
-            ZStack(alignment: .bottom) {
-                Image(decorative: outfitFrame(index, count: count) ?? sheet.frame(animation, index), scale: 1)
-                    .resizable()
-                    .interpolation(.high)
-                    .scaledToFit()
-                    .frame(width: height, height: height)
-                // His clothes, put on in this very frame: every pose, not only sitting.
-                if let outfit, let dress = PetDress.shared, dress.covers(sheet.resolved(animation), count: count) {
-                    PetDressView(dress: dress, outfit: outfit, animation: sheet.resolved(animation), index: index, height: height)
-                }
-            }
-        }
-        // The art itself breathes and bobs in step; nothing is added on top of it.
+/// What a `PetFilmView` plays.
+struct PetReel: Equatable {
+    var animation: PetAnimation
+    var started: Date
+    var isPlaying: Bool
+    var loops: Bool
+    var phase: Double?
+    var rate: Double
+    var flipped: Bool
+    var outfit: PetOutfit?
+
+    /// The frame to hold at `date`, nil while it plays by itself.
+    func stillFrame(count: Int, at date: Date) -> Int? {
+        if let phase { return PetSheet.frameIndex(phase: phase, count: count) }
+        let elapsed = date.timeIntervalSince(started) * rate
+        let isOver = !loops && elapsed >= PetSheet.duration(of: animation)
+        if isPlaying, !isOver { return nil }
+        // Stopped: a single cycle stays where it got to, anything else goes back to its start.
+        return loops ? 0 : PetSheet.frameIndex(elapsed: elapsed, animation: animation, loops: false, count: count)
+    }
+}
+
+private struct PetFilm: NSViewRepresentable {
+    let sheet: PetSheet
+    let reel: PetReel
+
+    func makeNSView(context: Context) -> PetFilmView { PetFilmView(sheet: sheet) }
+    func updateNSView(_ view: PetFilmView, context: Context) { view.show(reel) }
+}
+
+/// Pasha's pictures on a layer, played by Core Animation.
+final class PetFilmView: NSView {
+    private static let key = "film"
+
+    private let sheet: PetSheet
+    private let film = CALayer()
+    private var reel: PetReel?
+    /// What's on the layer: the same again needs no work.
+    private var shown: (reel: PetReel, pixels: Int, bounds: CGRect)?
+
+    private struct Wanted: Equatable {
+        let animation: PetAnimation, pixels: Int, outfit: PetOutfit?
+    }
+    /// What's being drawn for him in the background.
+    private var preparing: Wanted?
+    /// The film on the layer, his own while he shows it: another Pasha's can push it out of the sheet's.
+    private var current: (wanted: Wanted, film: PetSheet.Film)?
+
+    init(sheet: PetSheet) {
+        self.sheet = sheet
+        super.init(frame: .zero)
+        wantsLayer = true
+        layer?.masksToBounds = false
+        film.contentsGravity = .resize
+        layer?.addSublayer(film)
     }
 
-    /// The older dressed-up sitting pictures, only when the clothes can't be put on frame by frame.
-    private func outfitFrame(_ index: Int, count: Int) -> CGImage? {
-        guard let outfit, animation == .idle, let wardrobe = PetWardrobe.shared else { return nil }
-        if let dress = PetDress.shared, dress.covers(sheet.resolved(animation), count: count) { return nil }
-        return wardrobe.frame(outfit, index)
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { nil }
+
+    /// Clicks and drags belong to whatever he's part of.
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    func show(_ reel: PetReel) {
+        self.reel = reel
+        refresh()
+    }
+
+    override func layout() {
+        super.layout()
+        refresh()
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        // A layer drops its animations when it leaves a window.
+        shown = nil
+        refresh()
+    }
+
+    override func viewDidChangeBackingProperties() {
+        super.viewDidChangeBackingProperties()
+        refresh()
+    }
+
+    private func film(for wanted: Wanted) -> PetSheet.Film? {
+        if let current, current.wanted == wanted { return current.film }
+        let dress = PetDress.shared
+        if let kept = sheet.keptFilm(wanted.animation, pixels: wanted.pixels, outfit: wanted.outfit, dress: dress) { return kept }
+        // With nothing on the layer yet he'd be missing until it's ready, so it's made right here.
+        guard film.contents == nil else { return nil }
+        return sheet.film(wanted.animation, pixels: wanted.pixels, outfit: wanted.outfit, dress: dress)
+    }
+
+    private func prepare(_ wanted: Wanted) {
+        guard preparing != wanted else { return }
+        preparing = wanted
+        let sheet = sheet, dress = PetDress.shared
+        Task { [weak self] in
+            await Task.detached(priority: .userInitiated) {
+                _ = sheet.film(wanted.animation, pixels: wanted.pixels, outfit: wanted.outfit, dress: dress)
+            }.value
+            guard let self, preparing == wanted else { return }
+            preparing = nil
+            refresh()
+        }
+    }
+
+    private func refresh() {
+        guard let reel, let window, bounds.height > 0 else { return }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        defer { CATransaction.commit() }
+
+        let pixels = Int((bounds.height * window.backingScaleFactor).rounded())
+        if let shown, shown.reel == reel, shown.pixels == pixels, shown.bounds == bounds { return }
+        let wanted = Wanted(animation: reel.animation, pixels: pixels, outfit: reel.outfit)
+        guard let reelFilm = film(for: wanted) else {
+            // He holds his pose for the moment it takes to get the next one ready.
+            prepare(wanted)
+            return
+        }
+        current = (wanted, reelFilm)
+        shown = (reel, pixels, bounds)
+        let pictures = reelFilm.pictures, part = reelFilm.part
+        guard let last = pictures.last else { return }
+        let side = bounds.height
+        // Placed by the middle of his frame, so turning him round mirrors him about it.
+        film.bounds = CGRect(x: 0, y: 0, width: part.width * side, height: part.height * side)
+        film.anchorPoint = CGPoint(x: (0.5 - part.minX) / part.width, y: (0.5 - part.minY) / part.height)
+        film.position = CGPoint(x: bounds.midX, y: bounds.midY)
+        film.transform = CATransform3DMakeScale(reel.flipped ? -1 : 1, 1, 1)
+        film.removeAnimation(forKey: Self.key)
+        if let still = reel.stillFrame(count: pictures.count, at: Date()) {
+            film.contents = pictures[min(still, pictures.count - 1)]
+            return
+        }
+        // Under the animation: where a single cycle ends.
+        film.contents = reel.loops ? pictures[0] : last
+        let play = CAKeyframeAnimation(keyPath: "contents")
+        play.values = pictures
+        // Discrete: each picture until the next one's time, the last until the end.
+        play.keyTimes = (0...pictures.count).map { NSNumber(value: Double($0) / Double(pictures.count)) }
+        play.calculationMode = .discrete
+        play.duration = PetSheet.duration(of: reel.animation) / max(0.01, reel.rate)
+        play.repeatCount = reel.loops ? .infinity : 1
+        play.beginTime = film.convertTime(CACurrentMediaTime(), from: nil) - Date().timeIntervalSince(reel.started)
+        film.add(play, forKey: Self.key)
     }
 }
 
@@ -326,27 +629,9 @@ struct PetEar: View {
     }
 }
 
-/// Pasha's clothes: the wardrobe sheet, one row of sitting pictures per outfit.
+/// What Pasha can wear; `PetDress` puts it on him.
 enum PetOutfit: Int, CaseIterable, Sendable {
     case raincoat, sunglasses, winter, partyHat, bandana, bowTie
-}
-
-struct PetWardrobe {
-    private let rows: [[CGImage]]
-
-    @MainActor static let shared: PetWardrobe? = {
-        guard let url = Bundle.main.url(forResource: "pet-wardrobe", withExtension: "png"),
-              let image = NSImage(contentsOf: url)?.cgImage(forProposedRect: nil, context: nil, hints: nil),
-              let rows = PetSheet.cut(image, columns: PetSheet.columns(in: image, rows: PetOutfit.allCases.count), rows: PetOutfit.allCases.count)
-        else { return nil }
-        return PetWardrobe(rows: rows)
-    }()
-
-    func frame(_ outfit: PetOutfit, _ index: Int) -> CGImage? {
-        guard outfit.rawValue < rows.count else { return nil }
-        let row = rows[outfit.rawValue]
-        return row[max(0, min(index, row.count - 1))]
-    }
 }
 
 /// Toys from the toy box.

@@ -79,7 +79,7 @@ struct NotchSettingsView: View {
 
             HStack(alignment: .top, spacing: Space.m) {
                 rail
-                    .frame(width: 156)
+                    .frame(width: Typo.scaled(156))
                 ScrollView(.vertical, showsIndicators: false) {
                     content
                         .padding(.bottom, Space.m)
@@ -117,7 +117,7 @@ struct NotchSettingsView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(isSelected ? .white : .secondary)
+                .foregroundStyle(isSelected ? .white : Palette.dim)
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }

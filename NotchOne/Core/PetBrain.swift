@@ -78,6 +78,14 @@ enum PetLogic {
         }
     }
 
+    /// The same with Reduce Motion on: he stays where he is, and doesn't dash or hop about.
+    static func calm(_ move: Move) -> Move {
+        switch move {
+        case .walk, .zoomies, .butterfly, .hop, .dance, .bow: .sit
+        case .fidget, .sit, .snooze: move
+        }
+    }
+
     /// Something Pasha would like, said now and then in a small bubble.
     enum Wish: Equatable, CaseIterable {
         case food, water, play, rest
@@ -185,15 +193,21 @@ enum PetLogic {
         min(3.2, max(1.4, Double(abs(distance)) / 480))
     }
 
-    /// Which of the four jump pictures fits a leap now: launching while still rising fast,
-    /// stretched around the top, tucked on the way down. `speed` is upward, `launch` the
-    /// speed it started with.
-    static func leapFrame(speed: CGFloat, launch: CGFloat) -> Int {
+    /// How far into the jump's pictures a leap is now, 0 to 1: launching while he rises fast,
+    /// stretched toward the top, tucked over it, reaching for the ground on the way down.
+    /// `speed` is upward, `launch` the speed it started with. Crouched (0) before it and
+    /// landed (1) after it are for whoever leaps him to say.
+    static func leapPhase(speed: CGFloat, launch: CGFloat) -> Double {
         guard launch > 0 else { return 0 }
-        let rise = speed / launch
-        if rise > 0.35 { return 1 }
-        if rise > -0.35 { return 2 }
-        return 3
+        let rise = min(1, max(-1, Double(speed / launch)))
+        return 0.55 - 0.35 * rise
+    }
+
+    /// How fast a walk or run has to play for his paws to stay put on the ground at `speed`
+    /// points a second, for a Pasha `height` points tall; 1 for anything done on the spot.
+    static func gaitRate(_ animation: PetAnimation, speed: CGFloat, height: CGFloat) -> Double {
+        guard let stride = animation.stride, height > 0, speed > 0 else { return 1 }
+        return Double(speed / (stride * height)) * animation.cycleSeconds
     }
 
     /// The day you met counts as day one.

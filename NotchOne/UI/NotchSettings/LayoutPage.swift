@@ -48,7 +48,7 @@ struct TabsGroup: View {
             ForEach(Array(tabs.enumerated()), id: \.element) { index, tab in
                 if index > 0 { RowDivider() }
                 HStack(spacing: Space.s) {
-                    Image(systemName: tab.symbol).frame(width: 18).foregroundStyle(.secondary)
+                    Image(systemName: tab.symbol).frame(width: 18).foregroundStyle(Palette.dim)
                     Text(tab.title).font(Typo.body)
                     Spacer()
                     reorderButtons(index: index, count: tabs.count, title: tab.title) { offset in

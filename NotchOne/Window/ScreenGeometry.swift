@@ -14,6 +14,11 @@ enum NotchLayout {
     /// or changing the size needs no rebuild.
     static let maxOpenSize = CGSize(width: PanelSize.large.openSize.width, height: 420)
 
+    /// An open size for larger text: both ways, so every tab holds what it did.
+    static func scaled(_ size: CGSize, by factor: CGFloat) -> CGSize {
+        CGSize(width: (size.width * factor).rounded(), height: (size.height * factor).rounded())
+    }
+
     /// Compact mode: one row, no tab bar.
     static let compactSize = CGSize(width: 460, height: 112)
 
@@ -109,14 +114,15 @@ enum ScreenGeometry {
 
     /// Window frame: centered on the notch, top edge on the screen's top edge,
     /// big enough for the open state plus shadow padding, clamped inside the screen.
-    static func panelFrame(notchRect: CGRect, screenFrame: CGRect) -> CGRect {
+    static func panelFrame(notchRect: CGRect, screenFrame: CGRect, textScale: CGFloat = 1) -> CGRect {
+        let largest = NotchLayout.scaled(NotchLayout.maxOpenSize, by: textScale)
         let padding = NotchLayout.shadowPadding
-        let contentWidth = max(NotchLayout.maxOpenSize.width, notchRect.width)
+        let contentWidth = max(largest.width, notchRect.width)
         // Room for the open spring's overshoot too, so its bounce isn't cut flat at the edge.
         let bounce = NotchLayout.bounceRoom
         let width = min(contentWidth * (1 + bounce) + padding * 2, screenFrame.width)
         // Tall enough for the largest size on either outline.
-        let tallest = NotchLayout.openSize(NotchLayout.maxOpenSize, outline: .notch, notchHeight: notchRect.height)
+        let tallest = NotchLayout.openSize(largest, outline: .notch, notchHeight: notchRect.height)
         let height = tallest.height * (1 + bounce) + padding
 
         var x = notchRect.midX - width / 2

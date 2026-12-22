@@ -21,10 +21,10 @@ struct ShelfView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Drop files here to keep them handy")
                                     .font(Typo.title)
-                                    .foregroundStyle(isDropTargeted ? .primary : .secondary)
+                                    .foregroundStyle(isDropTargeted ? .white : Palette.dim)
                                 Text("or click to choose them")
                                     .font(Typo.micro)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Palette.dim)
                             }
                         }
                     }
@@ -98,6 +98,12 @@ private struct ShelfItemView: View {
             Button("Remove from Shelf") { shelf.remove(url) }
         }
         .help(url.path)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(url.lastPathComponent)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { shelf.open(url) }
+        .accessibilityAction(named: "Show in Finder") { shelf.revealInFinder(url) }
+        .accessibilityAction(named: "Remove from Shelf") { shelf.remove(url) }
     }
 }
 
@@ -116,7 +122,7 @@ private struct PendingShelfItemView: View {
                 }
             Text(item.title + "…")
                 .font(Typo.micro)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.dim)
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
         }

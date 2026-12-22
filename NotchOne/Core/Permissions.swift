@@ -44,7 +44,7 @@ enum PermissionGate {
     /// checked without touching them, so they count as granted only once requested.
     static func isGranted(_ kind: PermissionKind) -> Bool {
         switch kind {
-        case .accessibility: AXIsProcessTrusted()
+        case .accessibility: AccessibilityAccess.isAllowed
         case .bluetooth: CBManager.authorization == .allowedAlways
         case .automation: AutomationCheck.shared.granted()
         // Neither can be checked without touching them.
@@ -97,11 +97,11 @@ final class AutomationCheck: @unchecked Sendable {
             queue.async { [self] in
                 let answers = bundleIDs.map { PermissionGate.automationStatus(for: $0, ask: false) }
                 let fresh = Self.state(from: answers)
+                // Saved outside the lock: writing defaults waits for the main thread's observers,
+                // and the main thread may be waiting for the lock in `state()`.
+                if fresh != .unknown { UserDefaults.standard.set(fresh.rawValue, forKey: Self.lastKnownKey) }
                 lock.withLock {
-                    if fresh != .unknown {
-                        cached = fresh
-                        UserDefaults.standard.set(fresh.rawValue, forKey: Self.lastKnownKey)
-                    }
+                    if fresh != .unknown { cached = fresh }
                     running = false
                 }
             }

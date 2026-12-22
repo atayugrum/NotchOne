@@ -169,8 +169,27 @@
     "%@ ⟷ %@": {
       "shouldTranslate": false
     },
-    "%@%lld%%": {
-      "shouldTranslate": false
+    "%@ %lld%%": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %%%2$lld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$lld %%"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$lld %%"
+          }
+        }
+      }
     },
     "%@, %@": {
       "shouldTranslate": false
@@ -524,7 +543,26 @@
       }
     },
     "%lld%%": {
-      "shouldTranslate": false
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%%%lld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld %%"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld %%"
+          }
+        }
+      }
     },
     "+%lld more": {
       "localizations": {
@@ -729,7 +767,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yeni bir dosya, çentikte birkaç saniye küçük resim olarak görünür; doğrudan başka bir uygulamaya sürükleyin."
+            "value": "Yeni bir dosya, notch'ta birkaç saniye küçük resim olarak görünür; doğrudan başka bir uygulamaya sürükle."
           }
         },
         "de": {
@@ -795,7 +833,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac'iniz kilitliyken çentiğin altında küçük bir Şimdi Çalıyor ve pil kartı. Özel bir macOS özelliği kullanır; bir sorun görürseniz kapatın."
+            "value": "Mac'in kilitliyken notch'un altında küçük bir Şimdi Çalıyor ve pil kartı. Özel bir macOS özelliği kullanır; bir sorun görürsen kapat."
           }
         },
         "de": {
@@ -905,7 +943,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rafa dosya ekle"
+            "value": "Raf'a dosya ekle"
           }
         },
         "de": {
@@ -949,7 +987,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rafa ekle"
+            "value": "Raf'a ekle"
           }
         },
         "de": {
@@ -1057,12 +1095,342 @@
         }
       }
     },
+    "Brightness of the Mac's own screen": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac'in kendi ekranının parlaklığı"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Helligkeit des eingebauten Displays"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brillo de la pantalla del Mac"
+          }
+        }
+      }
+    },
+    "Close the notch": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notch'u kapat"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notch schließen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar el notch"
+          }
+        }
+      }
+    },
+    "Disconnecting a display": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekran bağlantısını kesme"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display trennen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desconectar una pantalla"
+          }
+        }
+      }
+    },
+    "In the list that opens, press +, pick NotchOne, then choose “Override System Protections”.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açılan listede + düğmesine bas, NotchOne’ı seç, sonra “Sistem Korumalarını Geçersiz Kıl”ı seç."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klicke in der Liste, die sich öffnet, auf +, wähle NotchOne und dann „Schutzfunktionen des Systems umgehen“."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En la lista que se abre, pulsa +, elige NotchOne y luego «Anular protecciones del sistema»."
+          }
+        }
+      }
+    },
+    "Chosen apps only isn't enough. Remove NotchOne with −, add it again with +, then choose “Override System Protections”.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca seçili uygulamalar yetmiyor. NotchOne’ı − ile kaldır, + ile yeniden ekle ve “Sistem Korumalarını Geçersiz Kıl”ı seç."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur ausgewählte Apps reichen nicht. Entferne NotchOne mit −, füge es mit + wieder hinzu und wähle „Schutzfunktionen des Systems umgehen“."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No basta con elegir solo algunas apps. Quita NotchOne con −, vuelve a añadirlo con + y elige «Anular protecciones del sistema»."
+          }
+        }
+      }
+    },
+    "Keyboard light": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klavye ışığı"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tastaturbeleuchtung"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luz del teclado"
+          }
+        }
+      }
+    },
+    "Large text makes the notch a little larger too.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Büyük yazı, notch'u da biraz büyütür."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Großer Text macht auch die Notch etwas größer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El texto grande también agranda un poco el notch."
+          }
+        }
+      }
+    },
+    "Lock button": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilitle düğmesi"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sperren-Taste"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Botón de bloqueo"
+          }
+        }
+      }
+    },
+    "Music and Spotify still work.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Müzik ve Spotify çalışmaya devam eder."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musik und Spotify funktionieren weiter."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Música y Spotify siguen funcionando."
+          }
+        }
+      }
+    },
+    "Not on this macOS": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu macOS'te yok"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht in diesem macOS"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No disponible en este macOS"
+          }
+        }
+      }
+    },
+    "Now Playing from other apps": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diğer uygulamalardan Şimdi Çalıyor"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiedergabe aus anderen Apps"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora suena desde otras apps"
+          }
+        }
+      }
+    },
+    "Pet Pasha": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasha'yı sev"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasha streicheln"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acariciar a Pasha"
+          }
+        }
+      }
+    },
+    "Text size": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yazı boyutu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Textgröße"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamaño del texto"
+          }
+        }
+      }
+    },
+    "These use parts of macOS that Apple can change. An update of NotchOne may bring them back.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunlar macOS'in Apple'ın değiştirebildiği parçalarını kullanır. Bir NotchOne güncellemesi geri getirebilir."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie nutzen Teile von macOS, die Apple ändern kann. Ein Update von NotchOne bringt sie vielleicht zurück."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usan partes de macOS que Apple puede cambiar. Una actualización de NotchOne podría recuperarlas."
+          }
+        }
+      }
+    },
+    "To control %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ uygulamasını denetlemek için"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um %@ zu steuern"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para controlar %@"
+          }
+        }
+      }
+    },
     "Allow NotchOne in Privacy & Security → Accessibility to control %@": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ uygulamasını denetlemek için Gizlilik ve Güvenlik → Erişilebilirlik'te NotchOne'a izin verin"
+            "value": "%@ uygulamasını denetlemek için Gizlilik ve Güvenlik → Erişilebilirlik'te NotchOne'a izin ver"
           }
         },
         "de": {
@@ -1084,7 +1452,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gizlilik ve Güvenlik → Otomasyon'da NotchOne'un %@ uygulamasını denetlemesine izin verin"
+            "value": "Gizlilik ve Güvenlik → Otomasyon'da NotchOne'ın %@ uygulamasını denetlemesine izin ver"
           }
         },
         "de": {
@@ -1238,7 +1606,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yalnızca siz seçtiğinizde sorulur"
+            "value": "Yalnızca sen seçtiğinde sorulur"
           }
         },
         "de": {
@@ -1725,7 +2093,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rafta tutmak istediğiniz dosyaları veya klasörleri seçin."
+            "value": "Raf'ta tutmak istediğin dosyaları veya klasörleri seç."
           }
         },
         "de": {
@@ -1769,7 +2137,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bunları doğrudan Home'da seç."
+            "value": "Bunları doğrudan Ana Sayfa'da seç."
           }
         },
         "de": {
@@ -2429,7 +2797,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aramadan önce kendinize bir bakın."
+            "value": "Aramadan önce kendine bir bak."
           }
         },
         "de": {
@@ -2495,7 +2863,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Şehir seçin…"
+            "value": "Şehir seç…"
           }
         },
         "de": {
@@ -2605,7 +2973,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kopyalamak için tıklayın"
+            "value": "Kopyalamak için tıkla"
           }
         },
         "de": {
@@ -2825,7 +3193,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kompakt, tek satırlık küçük bir çentik açar: çalan müzik, hava durumu, işler ve pil. Hepsini görmek için herhangi birine tıklayın."
+            "value": "Kompakt, tek satırlık küçük bir notch açar: çalan müzik, hava durumu, işler ve pil. Hepsini görmek için herhangi birine tıkla."
           }
         },
         "de": {
@@ -3067,7 +3435,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bir şey kopyalayın, burada görünür. Yeniden kopyalamak için bir öğeye tıklayın."
+            "value": "Bir şey kopyala, burada görünür. Yeniden kopyalamak için bir öğeye tıkla."
           }
         },
         "de": {
@@ -3331,7 +3699,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gerçek çentiği olan ekranlar her zaman çentik şeklini kullanır."
+            "value": "Gerçek notch'u olan ekranlar her zaman notch şeklini kullanır."
           }
         },
         "de": {
@@ -3441,7 +3809,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dosyaları çentiğe sürükleyip Raf'ta tutun, AirDrop ile gönderin ya da görselleri ve PDF'leri dönüştürüp sıkıştırın."
+            "value": "Dosyaları notch'a sürükleyip Raf'ta tut, AirDrop ile gönder ya da görselleri ve PDF'leri dönüştürüp sıkıştır."
           }
         },
         "de": {
@@ -3463,7 +3831,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Başka bir uygulamaya sürükleyin"
+            "value": "Başka bir uygulamaya sürükle"
           }
         },
         "de": {
@@ -3507,7 +3875,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sürüklenen dosyalar çentiği bölgelere ayırır: Raf ve AirDrop; görseller için arka planı kaldır, sıkıştır ve dönüştür; PDF'ler için sıkıştır ve birleştir; ya da yolu kopyala. Sonuçlar orijinalin yanına kaydedilir. Raf dosyalarınızın kopyasını değil, bağlantısını tutar."
+            "value": "Sürüklenen dosyalar notch'u bölgelere ayırır: Raf ve AirDrop; görseller için arka planı kaldır, sıkıştır ve dönüştür; PDF'ler için sıkıştır ve birleştir; ya da yolu kopyala. Sonuçlar orijinalin yanına kaydedilir. Raf dosyalarının kopyasını değil, bağlantısını tutar."
           }
         },
         "de": {
@@ -3551,7 +3919,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dosyaları elinizin altında tutmak için buraya bırakın"
+            "value": "Dosyaları elinin altında tutmak için buraya bırak"
           }
         },
         "de": {
@@ -3573,7 +3941,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dosyaları çentiğe bırakın"
+            "value": "Dosyaları notch'a bırak"
           }
         },
         "de": {
@@ -3595,7 +3963,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bir işlemin üzerine bırakın"
+            "value": "Bir işlemin üzerine bırak"
           }
         },
         "de": {
@@ -3661,7 +4029,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Home'u düzenle"
+            "value": "Ana Sayfa'yı düzenle"
           }
         },
         "de": {
@@ -3815,7 +4183,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çentiği açtığınızda alınır, en fazla 30 dakikada bir."
+            "value": "Notch'u açtığında alınır, en fazla 30 dakikada bir."
           }
         },
         "de": {
@@ -4321,7 +4689,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tam, bütün sekmeleri gösterir; Kompakt tek satırlık küçük bir notch açar. Boyutu ve hangi ekranlarda notch olacağını seç; gerçek çentiği olmayan ekranlar da buna dahil."
+            "value": "Tam, bütün sekmeleri gösterir; Kompakt tek satırlık küçük bir notch açar. Boyutu ve hangi ekranlarda notch olacağını seç; gerçek notch'u olmayan ekranlar da buna dahil."
           }
         },
         "de": {
@@ -4946,7 +5314,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bir şeyler not alın. Bu Mac'te kalır ve siz yazarken kaydedilir."
+            "value": "Bir şeyler not al. Bu Mac'te kalır ve sen yazarken kaydedilir."
           }
         },
         "de": {
@@ -5012,7 +5380,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elinizin altında tutun"
+            "value": "Elinin altında tut"
           }
         },
         "de": {
@@ -5232,7 +5600,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac'inizden çıkanlar"
+            "value": "Mac'inden çıkanlar"
           }
         },
         "de": {
@@ -5298,7 +5666,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "`notch` komutunu ~/.local/bin içine bağlar. Ardından `notch run <komut>` her komutun ilerlemesini çentikte gösterir; `notch progress 0.4 \"Yükleniyor\"`, `notch done` ve `notch say \"…\"` betiklerde çalışır."
+            "value": "`notch` komutunu ~/.local/bin içine bağlar. Ardından `notch run <komut>` her komutun ilerlemesini notch'ta gösterir; `notch progress 0.4 \"Yükleniyor\"`, `notch done` ve `notch say \"…\"` betiklerde çalışır."
           }
         },
         "de": {
@@ -5320,7 +5688,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dosyalarınızın kopyası değil, bağlantısı"
+            "value": "Dosyalarının kopyası değil, bağlantısı"
           }
         },
         "de": {
@@ -6310,7 +6678,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Onayınız gerekiyor"
+            "value": "Onayın gerekiyor"
           }
         },
         "de": {
@@ -6508,7 +6876,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kutular yok: bir şey çalmıyorken Ana sayfa bugünü ve en çok kullandıkların için büyük düğmeleri gösterir. Kapalı notch'un yanındaki ses çubukları müziğinle oynar."
+            "value": "Kutular yok: bir şey çalmıyorken Ana Sayfa bugünü ve en çok kullandıkların için büyük düğmeleri gösterir. Kapalı notch'un yanındaki ses çubukları müziğinle oynar."
           }
         },
         "de": {
@@ -6640,7 +7008,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çentik"
+            "value": "Notch"
           }
         },
         "de": {
@@ -6709,7 +7077,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "NotchOne siz buradaki bir düğmeye basana kadar hiçbir izin istemez. Her biri yalnızca yanındaki özellik içindir; istediğinizi atlayın, sonra Ayarlar → Gizlilik'ten açın."
+            "value": "NotchOne sen buradaki bir düğmeye basana kadar hiçbir izin istemez. Her biri yalnızca yanındaki özellik içindir; istediğini atla, sonra Ayarlar → Gizlilik'ten aç."
           }
         },
         "de": {
@@ -6753,7 +7121,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "NotchOne kendini güncelleyemedi. Güncellemeyi web sitesinden indirin."
+            "value": "NotchOne kendini güncelleyemedi. Güncellemeyi web sitesinden indir."
           }
         },
         "de": {
@@ -6775,7 +7143,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "NotchOne'un kamera erişimi yok."
+            "value": "NotchOne'ın kamera erişimi yok."
           }
         },
         "de": {
@@ -6973,7 +7341,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Henüz gösterilecek bir şey yok. Müzik çalın, bir şey kopyalayın ya da çentiğe bir dosya bırakın."
+            "value": "Henüz gösterilecek bir şey yok. Müzik çal, bir şey kopyala ya da notch'a bir dosya bırak."
           }
         },
         "de": {
@@ -7391,7 +7759,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ücretsiz bir hava durumu servisi olan Open-Meteo'ya yalnızca yaklaşık 1 km'ye yuvarlanmış bölgeniz gönderilir. Hesap yok, izleme yok."
+            "value": "Ücretsiz bir hava durumu servisi olan Open-Meteo'ya yalnızca yaklaşık 1 km'ye yuvarlanmış bölgen gönderilir. Hesap yok, izleme yok."
           }
         },
         "de": {
@@ -7589,7 +7957,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çentiği aç"
+            "value": "Notch'u aç"
           }
         },
         "de": {
@@ -7611,7 +7979,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Üzerine dosya sürüklenince çentiği aç"
+            "value": "Üzerine dosya sürüklenince notch'u aç"
           }
         },
         "de": {
@@ -7876,6 +8244,28 @@
         }
       }
     },
+    "Turns the screen off instead.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunun yerine ekranı kapatır."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schaltet stattdessen den Bildschirm aus."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En su lugar, apaga la pantalla."
+          }
+        }
+      }
+    },
     "Volume and brightness right on Home, next to new, simpler buttons.": {
       "localizations": {
         "de": {
@@ -8013,7 +8403,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "ya da seçmek için tıklayın"
+            "value": "ya da seçmek için tıkla"
           }
         },
         "de": {
@@ -8233,7 +8623,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Renk seçin"
+            "value": "Renk seç"
           }
         },
         "de": {
@@ -8365,7 +8755,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Müzik'te, Spotify'da ya da bir tarayıcıda bir şey çalın"
+            "value": "Müzik'te, Spotify'da ya da bir tarayıcıda bir şey çal"
           }
         },
         "de": {
@@ -8387,7 +8777,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu turu yeniden görmek için sekmelerin yanındaki ?'e basın. Ayarlar dişli simgesinde."
+            "value": "Bu turu yeniden görmek için sekmelerin yanındaki ?'e bas. Ayarlar dişli simgesinde."
           }
         },
         "de": {
@@ -8849,7 +9239,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Raftan kaldır"
+            "value": "Raf'tan kaldır"
           }
         },
         "de": {
@@ -8937,7 +9327,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dili değiştirmek için NotchOne'u yeniden başlatın"
+            "value": "Dili değiştirmek için NotchOne'ı yeniden başlat"
           }
         },
         "de": {
@@ -9091,7 +9481,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Şehir arayın"
+            "value": "Şehir ara"
           }
         },
         "de": {
@@ -9135,7 +9525,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bulunduğunuz yerin hava durumunu görün."
+            "value": "Bulunduğun yerin hava durumunu gör."
           }
         },
         "de": {
@@ -9157,7 +9547,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Önce bir metin seçin, sonra %@ tuşlarına basın."
+            "value": "Önce bir metin seç, sonra %@ tuşlarına bas."
           }
         },
         "de": {
@@ -9267,7 +9657,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çentiksiz ekranda şekil"
+            "value": "Notch'suz ekranda şekil"
           }
         },
         "de": {
@@ -9421,7 +9811,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çentiği olmayan ekranlarda çentik göster"
+            "value": "Notch'u olmayan ekranlarda notch göster"
           }
         },
         "de": {
@@ -9685,7 +10075,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sekmelerde yana kaydırmak sekme değiştirir, Şimdi Çalıyor'da parça atlar; kapalı çentikte aşağı kaydırmak onu açar."
+            "value": "Sekmelerde yana kaydırmak sekme değiştirir, Şimdi Çalıyor'da parça atlar; kapalı notch'ta aşağı kaydırmak onu açar."
           }
         },
         "de": {
@@ -9974,7 +10364,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac'inizde kalanlar"
+            "value": "Mac'inde kalanlar"
           }
         },
         "de": {
@@ -10514,7 +10904,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çentik kapalıyken bile her uygulamada çalışır."
+            "value": "Notch kapalıyken bile her uygulamada çalışır."
           }
         },
         "de": {
@@ -11130,7 +11520,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Metin yazın ya da yapıştırın. %@ her uygulamadaki seçimi çevirir."
+            "value": "Metin yaz ya da yapıştır. %@ her uygulamadaki seçimi çevirir."
           }
         },
         "de": {
@@ -11422,7 +11812,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çentikte ses, parlaklık ve klavye ışığı"
+            "value": "Notch'ta ses, parlaklık ve klavye ışığı"
           }
         },
         "de": {
@@ -11532,7 +11922,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bulunduğunuz yerin hava durumu"
+            "value": "Bulunduğun yerin hava durumu"
           }
         },
         "de": {
@@ -11554,7 +11944,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "NotchOne'a hoş geldiniz"
+            "value": "NotchOne'a hoş geldin"
           }
         },
         "de": {
@@ -11576,7 +11966,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çentiğin neler yapabildiği, adım adım"
+            "value": "Notch'un neler yapabildiği, adım adım"
           }
         },
         "de": {
@@ -11686,7 +12076,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bölgeniz, yaklaşık 1 km'ye yuvarlanarak Open-Meteo'ya"
+            "value": "Bölgen, yaklaşık 1 km'ye yuvarlanarak Open-Meteo'ya"
           }
         },
         "de": {
@@ -11951,7 +12341,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notch'un artık çalan müziği, sıradaki etkinliğini, havayı, cihazlarını ve süren işleri gösteriyor. Açtığında Ana sayfa o an önemli olanı öne çıkarır."
+            "value": "Notch'un artık çalan müziği, sıradaki etkinliğini, havayı, cihazlarını ve süren işleri gösteriyor. Açtığında Ana Sayfa o an önemli olanı öne çıkarır."
           }
         },
         "de": {
@@ -13547,7 +13937,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Golden retriever'ın. Sen uzaklaşınca uyur, müzikte dans eder, top getirir ve dosyaları Rafa taşır."
+            "value": "Golden retriever'ın. Sen uzaklaşınca uyur, müzikte dans eder, top getirir ve dosyaları Raf'a taşır."
           }
         },
         "de": {
@@ -13679,7 +14069,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pasha dosyayı Rafa götürdü"
+            "value": "Pasha dosyayı Raf'a götürdü"
           }
         },
         "de": {
@@ -13701,7 +14091,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pasha dosyaları Rafa götürdü"
+            "value": "Pasha dosyaları Raf'a götürdü"
           }
         },
         "de": {

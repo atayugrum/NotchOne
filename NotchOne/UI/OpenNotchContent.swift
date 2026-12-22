@@ -63,7 +63,8 @@ struct OpenNotchContent: View {
                     }
                     .id(model.selectedTab)
                     // The tab slides away and the next one slides in, the way the dock moved.
-                    .transition(.asymmetric(
+                    // With Reduce Motion they cross-fade.
+                    .transition(Motion.isReduced ? .opacity : .asymmetric(
                         insertion: .move(edge: forward ? .trailing : .leading).combined(with: .opacity).combined(with: .scale(scale: 0.94)),
                         removal: .move(edge: forward ? .leading : .trailing).combined(with: .opacity).combined(with: .scale(scale: 0.94))
                     ))
@@ -73,9 +74,9 @@ struct OpenNotchContent: View {
             // it the frame grows to the tab, and the whole page slides down off the notch.
             .frame(minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
             .frame(maxWidth: .infinity, alignment: .topLeading)
-            // A tab taller than its room stops above the bottom bar instead of running into it
-            // (a little slack keeps artwork glows whole).
-            .clipShape(Rectangle().inset(by: -6))
+            // A tab taller than its room stops above the bottom bar instead of running into it.
+            // Now Playing always fits, and the glow round its artwork needs the room.
+            .clipShape(Rectangle().inset(by: model.selectedTab == .nowPlaying ? -80 : -6))
 
             Group {
                 if model.isDropTargeted {
@@ -122,7 +123,7 @@ struct OpenNotchContent: View {
                     model.openSettings(.general)
                 }
             }
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.dim)
             .spotlight(.actions, in: model)
             .frame(maxWidth: .infinity, alignment: .trailing)
         }
@@ -171,7 +172,7 @@ struct HeaderStatus: View {
                         }
                     }
                     .font(Typo.number(12, weight: .medium))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.dim)
                 }
             }
         }
@@ -187,15 +188,18 @@ struct BatteryBadge: View {
             Text("\(status.percent)%")
                 .font(Typo.number(12, weight: .medium))
             Image(systemName: status.symbolName)
-                .font(.system(size: 14))
+                .font(Typo.text(14))
                 .symbolRenderingMode(.hierarchical)
         }
         .foregroundStyle(color)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Battery")
+        .accessibilityValue("\(status.percent)%")
     }
 
     private var color: Color {
         if status.isPluggedIn { return .green }
         if status.isLow { return .red }
-        return .secondary
+        return Palette.dim
     }
 }

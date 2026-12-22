@@ -14,6 +14,7 @@ struct GlassPanel<S: Shape>: View {
     let accent: Color?
 
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.self) private var environment
 
     var body: some View {
         ZStack {
@@ -21,7 +22,7 @@ struct GlassPanel<S: Shape>: View {
                 shape.fill(.black)
             } else if reduceTransparency {
                 shape.fill(Palette.solid)
-                accentWash(1)
+                accentWash(1, isSolid: true)
             } else {
                 let look = AppearanceLogic.glass(strength: strength)
                 Color.clear
@@ -36,18 +37,28 @@ struct GlassPanel<S: Shape>: View {
 
     /// `amount` scales the wash: 1 as designed, less for more glass.
     @ViewBuilder
-    private func accentWash(_ amount: Double) -> some View {
+    private func accentWash(_ amount: Double, isSolid: Bool = false) -> some View {
         if let accent {
-            shape.fill(
-                LinearGradient(
-                    colors: [accent.opacity(0.22 * amount), accent.opacity(0.44 * amount)],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            )
-            // Keeps white text readable on a light album colour.
-            shape.fill(.black.opacity(0.14 * amount))
+            let top = 0.22 * amount, bottom = 0.44 * amount
+            let colour = AccentColor(accent.resolve(in: environment))
+            shape.fill(gradient(accent.opacity(top), accent.opacity(bottom)))
+            // Keeps the text readable, on a light colour most of all.
+            // The solid surface is dark already, whatever the desktop.
+            shape.fill(gradient(
+                .black.opacity(isSolid ? 0.14 : AppearanceLogic.shade(accent: colour, wash: top, strength: strength)),
+                .black.opacity(isSolid ? 0.14 : AppearanceLogic.shade(accent: colour, wash: bottom, strength: strength))
+            ))
         }
+    }
+
+    private func gradient(_ top: Color, _ bottom: Color) -> LinearGradient {
+        LinearGradient(colors: [top, bottom], startPoint: .top, endPoint: .bottom)
+    }
+}
+
+extension AccentColor {
+    init(_ colour: Color.Resolved) {
+        self.init(red: Double(colour.red), green: Double(colour.green), blue: Double(colour.blue))
     }
 }
 

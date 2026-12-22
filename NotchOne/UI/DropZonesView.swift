@@ -102,11 +102,11 @@ private struct DropZone: View {
         case .compact:
             HStack(spacing: Space.s) {
                 Image(systemName: action.symbol)
-                    .font(.system(size: 15, weight: .medium))
+                    .font(Typo.text(15, weight: .medium))
                     .frame(width: 20)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(action.title).font(Typo.captionStrong)
-                    Text(subtitle).font(Typo.micro).foregroundStyle(.secondary)
+                    Text(subtitle).font(Typo.micro).foregroundStyle(Palette.dim)
                 }
                 Spacer(minLength: 0)
             }
@@ -114,7 +114,7 @@ private struct DropZone: View {
         case .large:
             VStack(spacing: Space.xs + 2) {
                 Image(systemName: action.symbol)
-                    .font(.system(size: 24, weight: .medium))
+                    .font(Typo.text(24, weight: .medium))
                     .symbolRenderingMode(.hierarchical)
                     .frame(height: 30)
                 Text(action.title)
@@ -123,7 +123,7 @@ private struct DropZone: View {
                     .lineLimit(2)
                 Text(subtitle)
                     .font(Typo.micro)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.dim)
             }
             .padding(.horizontal, Space.xs)
         }
@@ -142,8 +142,8 @@ struct ConvertPicker: View {
                     .font(Typo.body)
                     .lineLimit(1)
                     .truncationMode(.middle)
-                Image(systemName: "arrow.right").font(Typo.icon(10)).foregroundStyle(.secondary)
-                Text("Choose a format").font(Typo.caption).foregroundStyle(.secondary)
+                Image(systemName: "arrow.right").font(Typo.icon(10)).foregroundStyle(Palette.dim)
+                Text("Choose a format").font(Typo.caption).foregroundStyle(Palette.dim)
                 Spacer(minLength: 0)
                 PillButton(title: "Cancel", symbol: "xmark") { model.convertURLs = [] }
             }
@@ -171,7 +171,7 @@ private struct FormatTile: View {
                 Text(format.title).font(Typo.number(15))
                 Text(format.note)
                     .font(Typo.micro)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.dim)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
             }
@@ -214,7 +214,7 @@ struct DragHeader: View {
                 .truncationMode(.middle)
             Text("Drop on an action")
                 .font(Typo.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.dim)
             Spacer()
         }
         .frame(height: 28)

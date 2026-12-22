@@ -54,15 +54,14 @@ private struct IslandMusic: View {
                     .opensPlayer(activity)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(info.title)
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(Typo.text(14, weight: .semibold))
                     Text(info.artist.isEmpty ? (AppInfo.name(for: info.appBundleID) ?? "") : info.artist)
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
+                        .font(Typo.text(12))
+                        .foregroundStyle(Palette.dim)
                 }
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
-                .onTapGesture(perform: open)
+                .clickable(perform: open)
                 HStack(spacing: 0) {
                     IconButton(symbol: "backward.fill", size: 13, frame: 30, label: "Previous") {
                         activity.player?.perform(.previous)
@@ -100,7 +99,7 @@ private struct IslandProgress: View {
                 .frame(height: 4)
                 Text(info.duration.map { "-" + TimeFormatting.clock($0 - position) } ?? "")
                     .font(Typo.number(11, weight: .medium))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.dim)
             }
         }
         .accessibilityHidden(true)
@@ -116,10 +115,10 @@ private struct IslandLive: View {
             LiveLeading(item: item)
                 .frame(width: 40, height: 40)
             VStack(alignment: .leading, spacing: 1) {
-                Text(item.title).font(.system(size: 14, weight: .semibold))
+                Text(item.title).font(Typo.text(14, weight: .semibold))
                 Text(count > 1 ? String(localized: "+\(count - 1) more") : LiveStyle.subtitle(for: item))
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
+                    .font(Typo.text(12))
+                    .foregroundStyle(Palette.dim)
             }
             .lineLimit(1)
         }
@@ -158,10 +157,10 @@ private struct IslandToday: View {
             TimelineView(.everyMinute) { context in
                 VStack(alignment: .leading, spacing: 0) {
                     Text(context.date, format: .dateTime.hour().minute())
-                        .font(.system(size: 34, weight: .semibold, design: .rounded).monospacedDigit())
+                        .font(Typo.text(34, weight: .semibold, design: .rounded).monospacedDigit())
                     Text(context.date, format: .dateTime.weekday(.wide).day().month(.wide))
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
+                        .font(Typo.text(12))
+                        .foregroundStyle(Palette.dim)
                 }
             }
             Spacer(minLength: Space.l)
@@ -178,6 +177,7 @@ private struct IslandToday: View {
         case .hours(let snapshot):
             HourStrip(snapshot: snapshot, unit: unit)
                 .contentShape(Rectangle())
+                // Not one button for VoiceOver: it reads the hours, and Weather is a tab.
                 .onTapGesture { model.selectTab(.weather) }
         case .none:
             EmptyView()
@@ -196,18 +196,18 @@ private struct NextEvent: View {
                 TimelineView(.everyMinute) { context in
                     VStack(alignment: .trailing, spacing: 1) {
                         Text(event.title)
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(Typo.text(13, weight: .semibold))
                             .lineLimit(1)
                         Text(when(event, now: context.date))
-                            .font(.system(size: 12))
-                            .foregroundStyle(event.start <= context.date ? Color.orange : .secondary)
+                            .font(Typo.text(12))
+                            .foregroundStyle(event.start <= context.date ? Color.orange : Palette.dim)
                     }
                 }
                 .frame(maxWidth: 220, alignment: .trailing)
             } else {
                 Label("Nothing else today", systemImage: "calendar")
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
+                    .font(Typo.text(12))
+                    .foregroundStyle(Palette.dim)
             }
         case .notAsked:
             PillButton(title: "Show my next event", symbol: "calendar") { calendar.requestAccess() }
@@ -237,16 +237,18 @@ private struct HourStrip: View {
             ForEach(Array(snapshot.hours.prefix(7).enumerated()), id: \.offset) { index, hour in
                 VStack(spacing: 3) {
                     Text(index == 0 ? String(localized: "weather.now", defaultValue: "Now") : label(hour.time))
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(.secondary)
+                        .font(Typo.text(11, weight: .medium))
+                        .foregroundStyle(Palette.dim)
                     Image(systemName: hour.condition.symbol(isDay: hour.isDay))
                         .symbolRenderingMode(.multicolor)
-                        .font(.system(size: 14))
+                        .accessibilityLabel(Text(hour.condition.title))
+                        .font(Typo.text(14))
                         .frame(height: 16)
                     Text(WeatherLogic.format(hour.temperature, unit: unit))
                         .font(Typo.number(13, weight: .medium))
                 }
                 .frame(maxWidth: .infinity)
+                .accessibilityElement(children: .combine)
             }
         }
     }
@@ -347,7 +349,7 @@ private struct QuickButton: View {
         Button(action: item.action) {
             VStack(spacing: 5) {
                 Image(systemName: item.symbol)
-                    .font(.system(size: 15, weight: .regular))
+                    .font(Typo.text(15, weight: .regular))
                     .foregroundStyle(item.isOn ? Color.black : .white)
                     .frame(width: QuickTileMetrics.circle, height: QuickTileMetrics.circle)
                     .background(
@@ -356,8 +358,8 @@ private struct QuickButton: View {
                     )
                     .scaleEffect(isHovering ? 1.05 : 1)
                 Text(item.title)
-                    .font(.system(size: 10.5))
-                    .foregroundStyle(.white.opacity(item.isOn ? 0.9 : 0.6))
+                    .font(Typo.text(10.5))
+                    .foregroundStyle(.white.opacity(item.isOn ? 0.95 : AppearanceLogic.dimText))
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
             }
@@ -394,12 +396,12 @@ private struct IslandStatusLine: View {
                 }
             }
             ForEach(activity.devices.devices.prefix(2)) { device in
-                item(device.symbol) { Text(device.lowest.map { "\(device.name) \($0)%" } ?? device.name) }
+                item(device.symbol) { Text(device.lowest.map { String(localized: "\(device.name) \($0)%") } ?? device.name) }
             }
             Spacer(minLength: 0)
         }
-        .font(.system(size: 12, weight: .medium))
-        .foregroundStyle(.secondary)
+        .font(Typo.text(12, weight: .medium))
+        .foregroundStyle(Palette.dim)
         .lineLimit(1)
     }
 
@@ -407,7 +409,7 @@ private struct IslandStatusLine: View {
         HStack(spacing: Space.xs + 1) {
             Image(systemName: symbol)
                 .symbolRenderingMode(multicolor ? .multicolor : .hierarchical)
-                .foregroundStyle(tint ?? .secondary)
+                .foregroundStyle(tint ?? Palette.dim)
             text()
         }
     }

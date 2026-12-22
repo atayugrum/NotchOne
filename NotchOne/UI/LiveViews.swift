@@ -50,27 +50,27 @@ struct NotificationText: View {
         HStack(spacing: Space.s) {
             // Small enough to leave the text room under a narrow notch.
             LiveLeading(item: item)
-                .frame(width: 26, height: 26)
+                .frame(width: EarLayout.notificationIcon, height: EarLayout.notificationIcon)
                 .background(.white.opacity(0.12), in: Circle())
             VStack(alignment: .leading, spacing: 1) {
                 Text(item.title)
                     .font(Typo.title)
-                    .lineLimit(1)
+                    .lineLimit(EarLayout.notificationLines)
                 if let detail = item.detail, detail != item.appName {
                     Text(detail)
                         .font(Typo.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
+                        .foregroundStyle(Palette.dim)
+                        .lineLimit(EarLayout.notificationLines)
                 }
             }
             Spacer(minLength: 0)
             if item.appPID != nil {
                 Image(systemName: "chevron.right")
                     .font(Typo.icon(10))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.dim)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: EarLayout.notificationDrop, alignment: .topLeading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(.horizontal, Space.m)
     }
 }

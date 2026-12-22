@@ -82,6 +82,20 @@ struct IconButton: View {
     }
 }
 
+extension View {
+    /// A click on something that isn't drawn as a button. VoiceOver gets it as one, read as a
+    /// whole (or as `label`) and pressed like any other: a bare tap gesture gives it neither.
+    @ViewBuilder
+    func clickable(_ label: LocalizedStringKey? = nil, perform action: @escaping () -> Void) -> some View {
+        let button = contentShape(Rectangle())
+            .onTapGesture(perform: action)
+            .accessibilityElement(children: label == nil ? .combine : .ignore)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { action() }
+        if let label { button.accessibilityLabel(label) } else { button }
+    }
+}
+
 /// Small "×" badge shown on hovered cards.
 struct RemoveBadge: View {
     let label: LocalizedStringKey
@@ -90,7 +104,7 @@ struct RemoveBadge: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: "xmark.circle.fill")
-                .font(.system(size: 13))
+                .font(Typo.text(13))
                 .symbolRenderingMode(.palette)
                 .foregroundStyle(.white, .black.opacity(0.7))
         }
@@ -141,7 +155,7 @@ struct ArtworkView: View {
             } else {
                 Image(systemName: "music.note")
                     .font(.system(size: size * 0.45))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.dim)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(Palette.control)
             }
@@ -165,7 +179,7 @@ struct CardGlyph: View {
 
     var body: some View {
         Image(systemName: symbol)
-            .font(.system(size: 13, weight: .semibold))
+            .font(Typo.text(13, weight: .semibold))
             .symbolRenderingMode(.hierarchical)
             .foregroundStyle(isActive ? .white : tint)
             .frame(width: Self.size, height: Self.size)
@@ -182,7 +196,7 @@ extension Space {
 struct CardHeader: View {
     let title: LocalizedStringKey
     let symbol: String
-    var tint: Color = .secondary
+    var tint: Color = Palette.dim
 
     var body: some View {
         HStack(spacing: Space.xs + 1) {
@@ -190,9 +204,9 @@ struct CardHeader: View {
                 .foregroundStyle(tint)
                 .symbolRenderingMode(.hierarchical)
             Text(title)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.dim)
         }
-        .font(.system(size: 11, weight: .semibold))
+        .font(Typo.text(11, weight: .semibold))
         .lineLimit(1)
     }
 }
@@ -201,7 +215,7 @@ struct CardHeader: View {
 /// and title/detail as the cards, and the actions that fix it underneath.
 struct CardMessage<Actions: View>: View {
     let symbol: String
-    var tint: Color = .secondary
+    var tint: Color = Palette.dim
     let title: LocalizedStringKey
     var detail: LocalizedStringKey?
     @ViewBuilder let actions: Actions
@@ -214,7 +228,7 @@ struct CardMessage<Actions: View>: View {
             VStack(spacing: 2) {
                 Text(title).font(Typo.title)
                 if let detail {
-                    Text(detail).font(Typo.caption).foregroundStyle(.secondary).lineLimit(2)
+                    Text(detail).font(Typo.caption).foregroundStyle(Palette.dim).lineLimit(2)
                 }
             }
             .multilineTextAlignment(.center)
@@ -229,7 +243,7 @@ struct CardMessage<Actions: View>: View {
 }
 
 extension CardMessage where Actions == EmptyView {
-    init(symbol: String, tint: Color = .secondary, title: LocalizedStringKey, detail: LocalizedStringKey? = nil) {
+    init(symbol: String, tint: Color = Palette.dim, title: LocalizedStringKey, detail: LocalizedStringKey? = nil) {
         self.init(symbol: symbol, tint: tint, title: title, detail: detail, actions: { EmptyView() })
     }
 }

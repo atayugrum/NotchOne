@@ -27,16 +27,16 @@ struct NowPlayingPanel: View {
                     ArtworkView(image: activity.artwork, size: art, cornerRadius: art * 0.18, glow: glow)
                         .opensPlayer(activity)
                         .id(info.trackKey)
-                        .transition(.scale(scale: 0.85).combined(with: .opacity))
-                        .animation(.spring(response: 0.45, dampingFraction: 0.75), value: info.trackKey)
+                        .transition(.scale(scale: Motion.isReduced ? 1 : 0.85).combined(with: .opacity))
+                        .animation(Motion.spring(response: 0.45, damping: 0.75), value: info.trackKey)
                     VStack(alignment: .leading, spacing: Space.s) {
                         HStack(alignment: .top) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(info.title)
-                                    .font(.system(size: art >= 170 ? 24 : 20, weight: .semibold))
+                                    .font(Typo.text(art >= 170 ? 24 : 20, weight: .semibold))
                                 Text(subtitle(for: info))
-                                    .font(.system(size: art >= 170 ? 15 : 13))
-                                    .foregroundStyle(.secondary)
+                                    .font(Typo.text(art >= 170 ? 15 : 13))
+                                    .foregroundStyle(Palette.dim)
                             }
                             .lineLimit(1)
                             Spacer(minLength: Space.s)
@@ -58,7 +58,7 @@ struct NowPlayingPanel: View {
 
             if let denied = activity.automationDenied {
                 AutomationHint(app: denied)
-            } else if activity.controlsNeedAccessibility, let info = activity.nowPlaying {
+            } else if activity.controlsNeedAccessibility, !AccessibilityAccess.isAllowed, let info = activity.nowPlaying {
                 AccessibilityHint(appName: AppInfo.name(for: info.appBundleID) ?? "this app")
             }
         }
@@ -86,7 +86,7 @@ private struct PlaybackProgress: View {
                 Text(info.duration.map { "-" + TimeFormatting.clock($0 - position) } ?? "--:--")
             }
             .font(Typo.number(10, weight: .medium))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.dim)
         }
     }
 }
@@ -130,15 +130,21 @@ private struct PlayerControls: View {
 private struct AccessibilityHint: View {
     let appName: String
 
+    private var text: Text {
+        if let steps = AccessibilityAccess.steps(for: .current) {
+            return Text("To control \(appName)") + Text(verbatim: ": ") + Text(steps)
+        }
+        return Text("Allow NotchOne in Privacy & Security → Accessibility to control \(appName)")
+    }
+
     var body: some View {
         Button {
-            if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
-                NSWorkspace.shared.open(url)
-            }
+            AccessibilityAccess.openList()
         } label: {
-            Label("Allow NotchOne in Privacy & Security → Accessibility to control \(appName)", systemImage: "lock.shield")
+            Label { text } icon: { Image(systemName: "lock.shield") }
                 .font(Typo.micro)
-                .lineLimit(1)
+                .multilineTextAlignment(.leading)
+                .lineLimit(AccessibilityAccess.addedByHand ? 3 : 1)
         }
         .buttonStyle(.plain)
         .foregroundStyle(.orange)
@@ -166,10 +172,9 @@ private struct AutomationHint: View {
 extension View {
     /// Clicking the album art opens the app that's playing.
     func opensPlayer(_ activity: ActivityState) -> some View {
-        contentShape(Rectangle())
-            .onTapGesture { activity.openPlayingApp() }
-            .help(Text("Open \(AppInfo.name(for: activity.nowPlaying?.playerBundleID) ?? String(localized: "the player"))"))
-            .accessibilityAddTraits(.isButton)
+        let label: LocalizedStringKey = "Open \(AppInfo.name(for: activity.nowPlaying?.playerBundleID) ?? String(localized: "the player"))"
+        return clickable(label) { activity.openPlayingApp() }
+            .help(label)
     }
 }
 
@@ -197,7 +202,7 @@ struct OutputPicker: View {
         } label: {
             Image(systemName: "hifispeaker")
                 .font(Typo.icon(12))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.dim)
                 .frame(width: 24, height: 24)
                 .contentShape(Rectangle())
         }

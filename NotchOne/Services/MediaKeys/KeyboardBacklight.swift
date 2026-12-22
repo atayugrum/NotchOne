@@ -42,6 +42,9 @@ enum KeyboardBacklight {
         )
     }()
 
+    /// macOS still has it; `keyboard()` says whether a lit keyboard is there now.
+    static var isAvailable: Bool { client != nil }
+
     /// Level before the toggle key turned the light off.
     private static var levelBeforeOff: Float = 0.5
 

@@ -124,9 +124,22 @@ struct ClosedNotchSizeTests {
 
 @MainActor
 struct SwellTests {
-    private func makeModel() -> NotchViewModel {
+    private func makeModel(reduced: Bool = false) -> NotchViewModel {
         let metrics = NotchMetrics(notchRect: CGRect(x: 645, y: 924, width: 179, height: 32), hasHardwareNotch: true)
-        return NotchViewModel(activity: ActivityState(), metrics: metrics, panelFrame: CGRect(x: 351, y: 450, width: 768, height: 506))
+        let model = NotchViewModel(activity: ActivityState(), metrics: metrics, panelFrame: CGRect(x: 351, y: 450, width: 768, height: 506))
+        model.reducesMotion = { reduced }
+        return model
+    }
+
+    @Test func withReduceMotionItOnlyAnswersAPress() async throws {
+        let model = makeModel(reduced: true)
+        model.setHovering(true)
+        try await rest()
+        #expect(model.swell == .none)
+        model.pressClosed(true)
+        #expect(model.swell == .pressed)
+        model.pressClosed(false)
+        #expect(model.swell == .none)
     }
 
     private func rest() async throws {
@@ -182,5 +195,16 @@ struct SwellTests {
         model.close()
         try await rest()
         #expect(model.swell == .resting)
+    }
+
+    @Test func pressedByVoiceOverItStaysOpenUntilClosed() {
+        let model = makeModel()
+        model.clickClosed()
+        #expect(model.isOpen && !model.isPinnedOpen)   // A click has the pointer to keep it open.
+        model.close()
+        model.pressedByVoiceOver()
+        #expect(model.isOpen && model.isPinnedOpen)
+        model.close()
+        #expect(!model.isOpen && !model.isPinnedOpen)
     }
 }

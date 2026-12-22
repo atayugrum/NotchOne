@@ -30,5 +30,13 @@ struct HomeFitsTests {
         // The narrowest content: Compact on a notch (19 pt corners and 18 pt margins a side).
         let width = PanelSize.compact.openSize.width - 2 * (19 + 18)
         #expect(homeHeight(activity, width: width) <= room(.compact))
+
+        // Larger text, in the notch that grows with it.
+        TypeScale.shared.size = .large
+        defer { TypeScale.shared.size = .regular }
+        let factor = TextSize.large.scale
+        let large = NotchLayout.scaled(NotchLayout.size(for: .home, base: PanelSize.compact.openSize), by: factor)
+        let margins = NotchLayout.pillGap + NotchLayout.pillTopInset + Space.l + Space.s + 22 * factor
+        #expect(homeHeight(activity, width: large.width - 2 * (19 + 18)) <= large.height - margins)
     }
 }

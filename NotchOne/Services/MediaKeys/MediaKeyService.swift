@@ -47,7 +47,7 @@ final class MediaKeyService {
     // MARK: - Tap
 
     private func installTapIfPossible() {
-        guard tap == nil, AXIsProcessTrusted() else { return }
+        guard tap == nil, AccessibilityAccess.isAllowed else { return }
 
         let mask = CGEventMask(1) << CGEventMask(MediaKeyParser.systemDefinedEventType)
         let context = Unmanaged.passUnretained(self).toOpaque()
@@ -183,7 +183,7 @@ final class MediaKeyService {
         if event.isDown, let next = DisplayController.shared.step(
             .brightness, up: event.key == .brightnessUp, fine: fine, on: display.id
         ) {
-            MonitorHUD.show(.brightness, level: next, on: display.id)
+            MonitorHUD.show(.brightness, level: next, on: display.id, activity: activity)
         }
         return true
     }
@@ -202,11 +202,11 @@ final class MediaKeyService {
         let controller = DisplayController.shared
         if event.key == .mute {
             guard !event.isRepeat, let state = controller.toggleMute(on: display.id) else { return true }
-            MonitorHUD.show(state.muted ? .muted : .volume, level: state.level, on: display.id)
+            MonitorHUD.show(state.muted ? .muted : .volume, level: state.level, on: display.id, activity: activity)
             return true
         }
         if let next = controller.step(.volume, up: event.key == .soundUp, fine: fine, on: display.id) {
-            MonitorHUD.show(.volume, level: next, on: display.id)
+            MonitorHUD.show(.volume, level: next, on: display.id, activity: activity)
             // Like macOS: the pop plays when "Play feedback when volume is changed" is on,
             // and ⇧ flips that (except with ⌥, which is the fine step).
             if !event.isRepeat, VolumeFeedback.isOn != (shift && !fine) { VolumeFeedback.play() }

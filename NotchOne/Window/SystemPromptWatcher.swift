@@ -16,12 +16,15 @@ final class SystemPromptWatcher {
 
     /// Safe from any thread: the watcher picks it up on the main queue. Remembered, so a prompt
     /// asked for before the notch window exists (at launch) is still watched for.
-    nonisolated static func expectPrompt() {
+    /// `stepsInNotch`: what to do in the Settings it opens is written in the notch.
+    nonisolated static func expectPrompt(stepsInNotch: Bool = false) {
         lastExpected.withLock { $0 = Date() }
+        stepsShown.withLock { $0 = stepsInNotch }
         NotificationCenter.default.post(name: expected, object: nil)
     }
 
     private nonisolated static let lastExpected = OSAllocatedUnfairLock<Date?>(initialState: nil)
+    private nonisolated static let stepsShown = OSAllocatedUnfairLock(initialState: false)
 
     /// The notch's own level, and the one it drops to while a prompt shows.
     static let normalLevel = NSWindow.Level(rawValue: NSWindow.Level.statusBar.rawValue + 1)
@@ -42,9 +45,13 @@ final class SystemPromptWatcher {
     /// The open notch would cover an ordinary window it can't drop behind without also going
     /// behind every other app. Only after an Allow button: a system window that's simply on
     /// screen must never hide the notch.
-    static func stepsAside(promptLevel: Int?, settingsInFront: Bool, inPermissionFlow: Bool, notchOpen: Bool) -> Bool {
+    /// With `stepsInNotch` it stays for Settings too: what to do there is written in the notch,
+    /// which closes as usual once the pointer leaves it.
+    static func stepsAside(
+        promptLevel: Int?, settingsInFront: Bool, inPermissionFlow: Bool, notchOpen: Bool, stepsInNotch: Bool
+    ) -> Bool {
         let ordinaryPrompt = promptLevel.map { $0 <= NSWindow.Level.normal.rawValue } ?? false
-        return notchOpen && inPermissionFlow && (ordinaryPrompt || settingsInFront)
+        return notchOpen && inPermissionFlow && (ordinaryPrompt || (settingsInFront && !stepsInNotch))
     }
 
     /// The Allow button's work is done once the permission is on, even with Settings still open.
@@ -95,7 +102,8 @@ final class SystemPromptWatcher {
         let level = Self.level(promptLevel: promptLevel ?? awaited)
         let stepAside = Self.stepsAside(
             promptLevel: promptLevel, settingsInFront: Self.settingsInFront(),
-            inPermissionFlow: inPermissionFlow, notchOpen: notchOpen()
+            inPermissionFlow: inPermissionFlow, notchOpen: notchOpen(),
+            stepsInNotch: Self.stepsShown.withLock { $0 } && !AccessibilityAccess.isAllowed
         )
         for window in windows() {
             if window.level != level { window.level = level }
@@ -129,13 +137,13 @@ final class SystemPromptWatcher {
         task = Task { [weak self] in
             let start = Date()
             let end = start.addingTimeInterval(Self.watchFor)
-            let trustedAtStart = AXIsProcessTrusted()
+            let trustedAtStart = AccessibilityAccess.isAllowed
             var promptLevel: Int?
             // A prompt stays until it's answered, however long that takes.
             while !Task.isCancelled, Date() < end || promptLevel != nil || self?.settingsOpenInFlow() == true {
                 let waiting = expected && Date().timeIntervalSince(start) < Self.promptDelay
                 promptLevel = Self.currentPromptLevel()
-                if Self.flowFinished(trustedAtStart: trustedAtStart, trustedNow: AXIsProcessTrusted(), promptLevel: promptLevel) {
+                if Self.flowFinished(trustedAtStart: trustedAtStart, trustedNow: AccessibilityAccess.isAllowed, promptLevel: promptLevel) {
                     self?.inPermissionFlow = false
                 }
                 self?.update(waiting: waiting, promptLevel: promptLevel)

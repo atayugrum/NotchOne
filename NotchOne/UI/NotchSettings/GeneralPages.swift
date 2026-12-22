@@ -108,12 +108,12 @@ struct GeneralPage: View {
             }
 
             SettingsGroup(
-                footer: SkyLightSpace.isAvailable
+                footer: SystemFeatures.shared.has(.lockScreenCard)
                     ? "A small Now Playing and battery card under the notch while your Mac is locked. Uses a private macOS feature; turn it off if anything looks wrong."
                     : "Not available on this version of macOS."
             ) {
                 ToggleRow(title: "Now Playing on the lock screen", detail: "Experimental", isOn: $lockScreenWidget)
-                    .disabled(!SkyLightSpace.isAvailable)
+                    .disabled(!SystemFeatures.shared.has(.lockScreenCard))
             }
         }
     }
@@ -163,6 +163,7 @@ struct NotchSizeGroup: View {
     @AppStorage(SettingsKey.notchMode) private var notchMode = SettingsDefault.notchMode
     @AppStorage(SettingsKey.notchOutline) private var outline = SettingsDefault.notchOutline
     @AppStorage(SettingsKey.panelSize) private var panelSize = SettingsDefault.panelSize
+    @AppStorage(SettingsKey.textSize) private var textSize = SettingsDefault.textSize
 
     var body: some View {
         SettingsGroup(
@@ -171,6 +172,8 @@ struct NotchSizeGroup: View {
             ChoiceRow(title: "Mode", options: NotchMode.allCases, selection: $notchMode) { $0.title }
             RowDivider()
             ChoiceRow(title: "Size", options: PanelSize.allCases, selection: $panelSize) { $0.title }
+            RowDivider()
+            ChoiceRow(title: "Text size", detail: "Large text makes the notch a little larger too.", options: TextSize.allCases, selection: $textSize) { $0.title }
             RowDivider()
             ChoiceRow(
                 title: "Shape without a notch",

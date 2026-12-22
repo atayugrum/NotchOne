@@ -19,7 +19,7 @@ struct LocalizationTests {
         // Colour, glass and Shelf settings added in 1.2.2.
         #expect(tr.localizedString(forKey: "One colour", value: nil, table: nil) == "Tek renk")
         #expect(tr.localizedString(forKey: "More glass", value: nil, table: nil) == "Çok cam")
-        #expect(tr.localizedString(forKey: "Add to Shelf", value: nil, table: nil) == "Rafa ekle")
+        #expect(tr.localizedString(forKey: "Add to Shelf", value: nil, table: nil) == "Raf'a ekle")
     }
 
     @Test func permissionPromptsAreTranslated() throws {

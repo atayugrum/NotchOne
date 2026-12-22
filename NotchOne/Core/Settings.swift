@@ -26,6 +26,7 @@ enum SettingsKey {
     static let petDressForWeather = "petDressForWeather"
     static let notchOutline = "notchOutline"
     static let panelSize = "panelSize"
+    static let textSize = "textSize"
     static let tabOrder = "tabOrder"
     static let hiddenTabs = "hiddenTabs"
     static let catchScreenshots = "catchScreenshots"
@@ -87,6 +88,7 @@ enum SettingsDefault {
     // uses its own shape, at the size macOS reports for it.
     static let notchOutline = NotchOutline.pill
     static let panelSize = PanelSize.regular
+    static let textSize = TextSize.regular
     static let tabOrder = AppearanceLogic.encode(NotchTab.allCases)
     /// Mirror is optional, so it starts hidden.
     static let hiddenTabs = "mirror"

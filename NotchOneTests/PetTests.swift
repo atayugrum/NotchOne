@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import SwiftUI
 import Testing
 @testable import NotchOne
 
@@ -103,6 +104,25 @@ struct PetInNotchTests {
         #expect(activity.ears == .peek(.focus(on: true)))
     }
 
+    @Test func calledHomeFromTheOpenNotchHeShowsOnceItCloses() async throws {
+        let activity = ActivityState()
+        activity.notchIsOpen = true
+        activity.petInNotch = true
+        defer { activity.petInNotch = false }
+        try await Task.sleep(for: .seconds(ActivityState.petArrivalDelay + 0.5))
+        // In his garden: not under the notch as well.
+        #expect(!activity.isPetPeeking)
+        activity.notchIsOpen = false
+        try await Task.sleep(for: .seconds(0.7))
+        #expect(activity.ears == .pet)
+    }
+
+    @Test func seenComingHomeHeStaysLongerThanAPeek() {
+        #expect(ActivityState.petFirstStay(arriving: true) == ActivityState.petArrivalSeconds)
+        #expect(ActivityState.petFirstStay(arriving: false) == ActivityState.petPeekSeconds)
+        #expect(ActivityState.petArrivalSeconds > ActivityState.petPeekSeconds)
+    }
+
     @Test func offTheEdgeTheNearestDisplayCatchesHim() {
         let main = CGRect(x: 0, y: 0, width: 2560, height: 1440)
         let side = CGRect(x: -1920, y: 360, width: 1920, height: 1080)
@@ -158,7 +178,7 @@ struct PetSheetTests {
     @Test func cutsTheSheetIntoEqualCells() throws {
         let image = try #require(sheet(width: 1536, height: 1024))
         let image2 = try #require(sheet(width: 1024, height: 1536))
-        let frames = try #require(PetSheet.cut(image2, columns: PetSheet.columns(in: image2), rows: PetSheet.rows))
+        let frames = try #require(PetSheet.cut(image2, columns: 4, rows: 6))
         #expect(frames.count == 6)
         #expect(frames.allSatisfy { $0.count == 4 })
         #expect(frames[5][3].width == 256)
@@ -172,15 +192,20 @@ struct PetSheetTests {
     }
 
     @Test func loopsOrStopsOnTheLastFrame() {
-        let fps = PetAnimation.music.framesPerSecond
-        #expect(PetSheet.frameIndex(elapsed: 0, animation: .music, loops: true) == 0)
-        #expect(PetSheet.frameIndex(elapsed: 5 / fps, animation: .music, loops: true) == 1)
-        #expect(PetSheet.frameIndex(elapsed: 5 / fps, animation: .music, loops: false) == 3)
-        #expect(PetSheet.frameIndex(elapsed: -1, animation: .music, loops: true) == 0)
+        let step = PetSheet.duration(of: .music) / 36
+        let index = { PetSheet.frameIndex(elapsed: $0, animation: .music, loops: $1, count: 36) }
+        #expect(index(0, true) == 0)
+        #expect(index(37.5 * step, true) == 1)
+        #expect(index(37.5 * step, false) == 35)
+        #expect(index(-1, true) == 0)
     }
 
-    @Test func aCycleIsFourFrames() {
-        #expect(PetSheet.duration(of: .idle) == 4 / PetAnimation.idle.framesPerSecond)
+    @Test func aMovementPicksItsFrameFromStartToEnd() {
+        #expect(PetSheet.frameIndex(phase: 0, count: 31) == 0)
+        #expect(PetSheet.frameIndex(phase: 0.5, count: 31) == 15)
+        #expect(PetSheet.frameIndex(phase: 1, count: 31) == 30)
+        #expect(PetSheet.frameIndex(phase: 7, count: 31) == 30)
+        #expect(PetSheet.frameIndex(phase: -1, count: 31) == 0)
     }
 }
 
@@ -191,24 +216,18 @@ struct PashaPlayTests {
     }
 
     @Test func missingArtFallsBackToWhatThereIs() throws {
-        let first = try #require(blank(width: 1024, height: 1536))
-        let one = try #require(PetSheet(sheets: [first]))
+        let strip = try #require(blank(width: 1024, height: 256))
+        #expect(PetSheet(strips: [.walk: strip]) == nil)
+        let one = try #require(PetSheet(strips: [.idle: strip, .walk: strip, .held: strip]))
         #expect(one.has(.walk))
         #expect(!one.has(.run))
         #expect(one.resolved(.run) == .walk)
         #expect(one.resolved(.carry) == .walk)
         #expect(one.resolved(.jump) == .held)
         #expect(one.resolved(.happy) == .idle)
-        let two = try #require(PetSheet(sheets: [first, first]))
-        #expect(two.has(.run))
+        #expect(one.count(.run) == 4)
+        let two = try #require(PetSheet(strips: [.idle: strip, .run: strip]))
         #expect(two.resolved(.run) == .run)
-    }
-
-    @Test func secondSheetRowsFollowTheFirst() {
-        #expect(PetAnimation.held.sheet == 0)
-        #expect(PetAnimation.run.sheet == 1)
-        #expect(PetAnimation.run.row == 0)
-        #expect(PetAnimation.playBow.row == 5)
     }
 
     @Test func aThrownBallBouncesOffTheWallsAndComesToRest() {
@@ -309,11 +328,24 @@ struct PashaCareTests {
 
 struct PashaMotionTests {
     @Test func leapPicturesFollowTheLeap() {
-        let launch: CGFloat = 500
-        #expect(PetLogic.leapFrame(speed: 500, launch: launch) == 1)
-        #expect(PetLogic.leapFrame(speed: 0, launch: launch) == 2)
-        #expect(PetLogic.leapFrame(speed: -400, launch: launch) == 3)
-        #expect(PetLogic.leapFrame(speed: 10, launch: 0) == 0)
+        let phases = stride(from: CGFloat(500), through: -500, by: -50).map { PetLogic.leapPhase(speed: $0, launch: 500) }
+        // Forward all the way, never back a picture, and off the crouches at both ends.
+        #expect(zip(phases, phases.dropFirst()).allSatisfy { $0 < $1 })
+        #expect(phases.first! > 0.1 && phases.last! < 1)
+        // Falling faster than he took off (down past where he started) holds the last of them.
+        #expect(PetLogic.leapPhase(speed: -900, launch: 500) == phases.last)
+        #expect(PetLogic.leapPhase(speed: 10, launch: 0) == 0)
+    }
+
+    @Test func pawsKeepUpWithTheGround() {
+        for (gait, speed, height) in [(PetAnimation.walk, 70.0, 96.0), (.run, 230, 96), (.run, 180, 60), (.carry, 42, 88)] {
+            let rate = PetLogic.gaitRate(gait, speed: speed, height: height)
+            // One cycle at that rate covers exactly one stride.
+            let covered = speed * PetSheet.duration(of: gait) / rate
+            #expect(abs(covered - Double(gait.stride!) * height) < 0.001)
+        }
+        #expect(PetLogic.gaitRate(.idle, speed: 70, height: 96) == 1)
+        #expect(PetLogic.gaitRate(.walk, speed: 0, height: 96) == 1)
     }
 
     @Test func balloonRidesAreUnhurriedButNotSlow() {
@@ -418,7 +450,6 @@ struct PashaWardrobeTests {
     @Test func everyTrickHasANameAndPicturesOrAStandIn() {
         for trick in PetAnimation.tricks {
             #expect(!trick.trickTitle.isEmpty)
-            #expect(trick.sheet == 2)
             #expect(trick.fallback != nil)
         }
     }
@@ -498,29 +529,75 @@ struct PashaVisitTests {
     }
 }
 
-struct SmootherArtTests {
-    @Test func eightFramesPlayTheSameCycleTwiceAsSmoothly() {
-        let half = PetSheet.duration(of: .walk) / 2
-        // Halfway through: frame 2 of 4, frame 4 of 8.
-        #expect(PetSheet.frameIndex(elapsed: half, animation: .walk, loops: true, count: 4) == 2)
-        #expect(PetSheet.frameIndex(elapsed: half, animation: .walk, loops: true, count: 8) == 4)
-        #expect(PetSheet.frameIndex(elapsed: 10, animation: .walk, loops: false, count: 8) == 7)
+@MainActor
+struct PetArtTests {
+    @Test func everyAnimationIsDrawnSmoothly() throws {
+        let sheet = try #require(PetSheet.golden)
+        for animation in PetAnimation.allCases {
+            #expect(sheet.has(animation), "\(animation)")
+            // At least 11 pictures a second, 30 where he runs.
+            let rate = Double(sheet.count(animation)) / animation.cycleSeconds
+            #expect(rate >= (animation == .run ? 30 : 11), "\(animation): \(rate)")
+            let last = try #require(sheet.frame(animation, sheet.count(animation) - 1), "\(animation)")
+            #expect(last.width == last.height)
+        }
+        // Coming back to one that was let go in between.
+        #expect(sheet.frame(.idle, 0) != nil)
     }
 
-    @Test func framesToARowComeFromTheArtsShape() throws {
-        func sheet(_ width: Int) throws -> CGImage {
-            let context = try #require(CGContext(data: nil, width: width, height: 1152, bitsPerComponent: 8, bytesPerRow: 0,
-                                                 space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
-            return try #require(context.makeImage())
+    /// The lowest row of `image` with him in it.
+    private func lowestRow(_ image: CGImage) throws -> Int {
+        let width = image.width, height = image.height
+        let context = try #require(CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                                             space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        let pixels = try #require(context.data).bindMemory(to: UInt8.self, capacity: width * height * 4)
+        return (0..<height).last { y in (0..<width).contains { pixels[(y * width + $0) * 4 + 3] > 128 } } ?? 0
+    }
+
+    @Test func heStandsOnTheSameGroundInEveryPose() throws {
+        let sheet = try #require(PetSheet.golden)
+        for animation in PetAnimation.allCases where animation.stance != .inTheAir {
+            let rows = try (0..<sheet.count(animation)).map { try lowestRow(#require(sheet.frame(animation, $0))) }
+            // Most of a run too; only its leap is off the ground.
+            #expect(abs(rows.max()! - 246) <= 2, "\(animation): \(rows.max()!)")
+            #expect(rows.sorted()[rows.count / 2] >= 243, "\(animation): \(rows)")
+            if animation != .run { #expect(rows.min()! >= 243, "\(animation): \(rows.min()!)") }
         }
-        #expect(PetSheet.columns(in: try sheet(768)) == 4)
-        #expect(PetSheet.columns(in: try sheet(1536)) == 8)
+    }
+
+    @Test func moreFramesPlayTheSameCycleMoreSmoothly() {
+        let half = PetSheet.duration(of: .walk) / 2
+        #expect(PetSheet.frameIndex(elapsed: half, animation: .walk, loops: true, count: 4) == 2)
+        #expect(PetSheet.frameIndex(elapsed: half, animation: .walk, loops: true, count: 24) == 12)
+        #expect(PetSheet.frameIndex(elapsed: 10, animation: .walk, loops: false, count: 24) == 23)
+    }
+
+    @Test func stoppingOutOfARunHeStandsOnAllFours() {
+        let look = RoamingPetLook()
+        look.show(.run, rate: 1.3)
+        look.pause()
+        #expect(look.animation == .stretch && !look.isPlaying && look.loops)
+        // The ball stays in his mouth, and a held Pasha keeps dangling.
+        look.show(.carry)
+        look.pause()
+        #expect(look.animation == .carry && !look.isPlaying)
+        look.show(.held)
+        look.isHeld = true
+        look.pause()
+        #expect(look.animation == .held && look.isPlaying)
+    }
+
+    @Test func framesInAStripComeFromItsShape() {
+        #expect(PetSheet.frameCount(width: 6144, height: 256) == 24)
+        #expect(PetSheet.frameCount(width: 100, height: 256) == 1)
+        #expect(PetSheet.frameCount(width: 100, height: 0) == 1)
     }
 }
 
 @MainActor
 struct PetDressTests {
-    @Test func everyAnimationOfTheSmootherArtHasItsHeadMarked() throws {
+    @Test func everyAnimationHasItsHeadMarkedInEveryFrame() throws {
         let dress = try #require(PetDress.shared)
         let sheet = try #require(PetSheet.golden)
         // Spinning round after his tail and rolling over are too quick to dress.
@@ -549,7 +626,7 @@ struct PetDressTests {
         #expect(dress.placement(PetDress.beanie, animation: .music, index: 0) == nil)
         #expect(dress.placement(PetDress.sunglasses, animation: .sleep, index: 0) == nil)
         // From behind (a spin), no bow tie.
-        #expect(dress.placement(PetDress.bowTie, animation: .spin, index: 3) == nil)
+        #expect(dress.placement(PetDress.bowTie, animation: .spin, index: 18) == nil)
     }
 }
 
@@ -593,5 +670,82 @@ struct PetSurfaceTests {
         ]
         #expect(PetSurfaceLogic.jumpTarget(x: 250, y: 64, in: ledges, petSize: 96)?.id == 6)
         #expect(PetSurfaceLogic.jumpTarget(x: 1200, y: 64, in: ledges, petSize: 96) == nil)
+    }
+}
+
+struct PetFilmTests {
+    /// Every animation he has makes a film with all its pictures, bare and dressed, and
+    /// nothing of him (or his hat) is cut off at the edge of the part that's kept.
+    @Test(arguments: PetAnimation.allCases)
+    @MainActor func everyAnimationMakesAFilm(_ animation: PetAnimation) throws {
+        let sheet = try #require(PetSheet.golden)
+        guard sheet.has(animation) else { return }
+        for outfit in [nil, PetOutfit.partyHat] {
+            let film = sheet.film(animation, pixels: 64, outfit: outfit, dress: PetDress.shared)
+            #expect(film.pictures.count == sheet.count(animation))
+            #expect(film.part.width > 0.2 && film.part.height > 0.2)
+            let first = try #require(film.pictures.first)
+            #expect(film.pictures.allSatisfy { $0.width == first.width && $0.height == first.height })
+            // The room round the frame is 3/16 of it: reaching its edge would mean a cut.
+            #expect(film.part.minX > -0.1875 && film.part.maxX < 1.1875)
+            #expect(film.part.maxY < 1.1875)
+        }
+    }
+
+    @Test @MainActor func aFilmIsThereOnceItIsMade() throws {
+        let sheet = try #require(PetSheet.golden)
+        let made = sheet.film(.walk, pixels: 51, outfit: nil, dress: nil)
+        #expect(sheet.keptFilm(.walk, pixels: 51, outfit: nil, dress: nil)?.pictures.count == made.pictures.count)
+        #expect(sheet.keptFilm(.walk, pixels: 52, outfit: nil, dress: nil) == nil)
+    }
+
+    /// The balloon and the garden make a new view for him: he's there from its first moment, even
+    /// when his film isn't made yet, and keeps his pose while the next one is.
+    @Test @MainActor func aNewViewIsNeverEmpty() throws {
+        let sheet = try #require(PetSheet.golden)
+        let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 77, height: 77), styleMask: .borderless, backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        let view = PetFilmView(sheet: sheet)
+        view.frame = CGRect(x: 0, y: 0, width: 77, height: 77)
+        window.contentView = view
+        let pixels = Int((77 * window.backingScaleFactor).rounded())
+        var reel = PetReel(animation: .held, started: Date(), isPlaying: true, loops: true, phase: nil, rate: 1, flipped: false, outfit: nil)
+        try #require(sheet.keptFilm(.held, pixels: pixels, outfit: nil, dress: PetDress.shared) == nil)
+        view.show(reel)
+        let film = try #require(view.layer?.sublayers?.first)
+        #expect(film.contents != nil)
+        reel.animation = .sleep
+        view.show(reel)
+        #expect(film.contents != nil)
+    }
+
+    @Test func aStoppedReelHoldsAPicture() {
+        let start = Date(timeIntervalSince1970: 0)
+        var reel = PetReel(animation: .walk, started: start, isPlaying: true, loops: true, phase: nil, rate: 1, flipped: false, outfit: nil)
+        #expect(reel.stillFrame(count: 24, at: start.addingTimeInterval(1)) == nil)
+        reel.isPlaying = false
+        #expect(reel.stillFrame(count: 24, at: start.addingTimeInterval(1)) == 0)
+        reel.isPlaying = true
+        reel.loops = false
+        // A single cycle plays, then holds its last picture.
+        #expect(reel.stillFrame(count: 24, at: start) == nil)
+        #expect(reel.stillFrame(count: 24, at: start.addingTimeInterval(60)) == 23)
+        reel.phase = 0.5
+        #expect(reel.stillFrame(count: 31, at: start) == 15)
+    }
+}
+
+struct ReduceMotionTests {
+    /// He stays where he is, whatever he had in mind.
+    @Test func heStaysWhereHeIs() {
+        for move in PetLogic.Move.allCases {
+            #expect([.sit, .fidget, .snooze].contains(PetLogic.calm(move)))
+        }
+        #expect(PetLogic.calm(.snooze) == .snooze)
+    }
+
+    @Test func nothingBounces() {
+        #expect(Motion.spring(duration: 0.5, bounce: 0.4, reduced: true) == Motion.still)
+        #expect(Motion.spring(duration: 0.5, bounce: 0.4, reduced: false) == .spring(duration: 0.5, bounce: 0.4))
     }
 }

@@ -236,6 +236,10 @@ final class AudioBarsNSView: NSView {
         for (index, bar) in bars.enumerated() {
             if isPlaying, followsSound {
                 continue
+            } else if isPlaying, Motion.isReduced {
+                // Standing at different heights rather than bobbing on their own.
+                bar.removeAnimation(forKey: Self.animationKey)
+                bar.transform = CATransform3DMakeScale(1, [0.45, 0.8, 0.6, 0.95, 0.5][index % 5], 1)
             } else if isPlaying {
                 bar.transform = CATransform3DIdentity
                 guard bar.animation(forKey: Self.animationKey) == nil else { continue }

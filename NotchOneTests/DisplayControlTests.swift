@@ -318,3 +318,31 @@ struct InputSymbolTests {
         #expect(InputPortLabel.symbol(for: "HDMI 1") == "rectangle.on.rectangle")
     }
 }
+
+@MainActor
+struct MonitorLevelTests {
+    @Test func aMonitorsLevelShowsUnderTheClosedNotch() {
+        let activity = ActivityState()
+        activity.showsClosedNotch = { $0 == nil || $0 == 7 }
+        MonitorHUD.show(.brightness, level: 0.5, on: 7, activity: activity)
+        #expect(activity.ears == .peek(.brightness(level: 0.5)))
+        // Its own notch only, not the one on another display.
+        #expect(activity.ears(on: 7) == .peek(.brightness(level: 0.5)))
+        #expect(activity.ears(on: 9) == nil)
+        #expect(activity.earDrop(on: 9) == 0)
+        // Sound isn't tied to a monitor: any closed notch shows it.
+        MonitorHUD.show(.volume, level: 0.25, on: 9, activity: activity)
+        #expect(activity.ears == .peek(.volume(level: 0.25, muted: false)))
+        #expect(activity.ears(on: 7) == activity.ears)
+        MonitorHUD.show(.muted, level: 0.25, on: 9, activity: activity)
+        #expect(activity.ears == .peek(.volume(level: 0.25, muted: true)))
+    }
+
+    @Test func withoutANotchOnThatMonitorTheNotchSaysNothing() {
+        let activity = ActivityState()
+        activity.showsClosedNotch = { $0 == 7 }
+        // No such display either, so no HUD comes up in the test.
+        MonitorHUD.show(.brightness, level: 0.5, on: 0xFFFF_FFF0, activity: activity)
+        #expect(activity.ears == nil)
+    }
+}

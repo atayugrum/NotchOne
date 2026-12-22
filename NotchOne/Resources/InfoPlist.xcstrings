@@ -37,7 +37,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "NotchOne, Müzik ve Spotify'da çalanı gösterir ve çentikten oynatma, duraklatma ve parça atlamayı sağlar."
+            "value": "NotchOne, Müzik ve Spotify'da çalanı gösterir ve notch'tan oynatma, duraklatma ve parça atlamayı sağlar."
           }
         },
         "de": {
@@ -66,7 +66,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "NotchOne, kulaklık ya da başka Bluetooth aygıtları bağlandığında veya bağlantısı kesildiğinde çentikte kısa bir uyarı gösterir."
+            "value": "NotchOne, kulaklık ya da başka Bluetooth aygıtları bağlandığında veya bağlantısı kesildiğinde notch'ta kısa bir uyarı gösterir."
           }
         },
         "de": {
@@ -95,7 +95,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ayna sekmesi, aramadan önce kendinize bakabilmeniz için kameranızı gösterir. Hiçbir şey kaydedilmez."
+            "value": "Ayna sekmesi, aramadan önce kendine bakabilmen için kameranı gösterir. Hiçbir şey kaydedilmez."
           }
         },
         "de": {
@@ -124,7 +124,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "NotchOne yeni bir ekran görüntüsünü birkaç saniye çentikte gösterir; böylece onu doğrudan başka bir uygulamaya sürükleyebilirsiniz. Yalnızca yeni dosyalara bakar."
+            "value": "NotchOne yeni bir ekran görüntüsünü birkaç saniye notch'ta gösterir; böylece onu doğrudan başka bir uygulamaya sürükleyebilirsin. Yalnızca yeni dosyalara bakar."
           }
         },
         "de": {
@@ -153,7 +153,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ekran görüntüleri buraya kaydediliyorsa NotchOne yenisini birkaç saniye çentikte gösterir. Yalnızca yeni dosyalara bakar."
+            "value": "Ekran görüntüleri buraya kaydediliyorsa NotchOne yenisini birkaç saniye notch'ta gösterir. Yalnızca yeni dosyalara bakar."
           }
         },
         "de": {
@@ -182,7 +182,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "NotchOne yeni bir indirmeyi birkaç saniye çentikte gösterir; böylece onu doğrudan başka bir uygulamaya sürükleyebilirsiniz. Yalnızca yeni dosyalara bakar."
+            "value": "NotchOne yeni bir indirmeyi birkaç saniye notch'ta gösterir; böylece onu doğrudan başka bir uygulamaya sürükleyebilirsin. Yalnızca yeni dosyalara bakar."
           }
         },
         "de": {
@@ -211,7 +211,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "NotchOne, bir Odak açıkken çentikte küçük bir ay gösterir."
+            "value": "NotchOne, bir Odak açıkken notch'ta küçük bir ay gösterir."
           }
         },
         "de": {
@@ -252,7 +252,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "NotchOne bulunduğunuz yerin hava durumunu gösterir. Hava durumu servisine yalnızca yaklaşık 1 km'ye yuvarlanmış bölgeniz gönderilir."
+            "value": "NotchOne bulunduğun yerin hava durumunu gösterir. Hava durumu servisine yalnızca yaklaşık 1 km'ye yuvarlanmış bölgen gönderilir."
           }
         },
         "de": {
@@ -281,7 +281,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "NotchOne bulunduğunuz yerin hava durumunu gösterir. Hava durumu servisine yalnızca yaklaşık 1 km'ye yuvarlanmış bölgeniz gönderilir."
+            "value": "NotchOne bulunduğun yerin hava durumunu gösterir. Hava durumu servisine yalnızca yaklaşık 1 km'ye yuvarlanmış bölgen gönderilir."
           }
         },
         "de": {

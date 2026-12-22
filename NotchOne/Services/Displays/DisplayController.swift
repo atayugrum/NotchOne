@@ -28,7 +28,7 @@ enum DisplayControl {
         // The sample monitors are for screenshots, where the hint would only be in the way.
         if UserDefaults.standard.bool(forKey: "debugDisplays") { return true }
         #endif
-        return AXIsProcessTrusted()
+        return AccessibilityAccess.isAllowed
     }
 
     /// Turns monitor control on or off and starts or stops everything that goes with it.

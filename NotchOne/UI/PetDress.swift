@@ -2,9 +2,9 @@ import AppKit
 import SwiftUI
 
 /// Pasha's clothes in every pose: each item drawn on its own (pet-accessories) and put on
-/// his head, eyes or neck in every frame, from where those are in the smoother art
+/// his head, eyes or neck in every frame, from where those are in his art
 /// (pet-anchors.json, made by following his head through each animation). A cell is 256 units.
-struct PetDress {
+struct PetDress: @unchecked Sendable {
     /// Where an item goes.
     enum Spot { case head, eyes, neck }
 
@@ -141,6 +141,27 @@ struct PetDress {
         }
     }
 
+    /// Draws the outfit's pieces over frame `index`, whose picture fills `side` units of
+    /// `context` from its origin (the bottom left).
+    func draw(_ outfit: PetOutfit, animation: PetAnimation, index: Int, side: CGFloat, in context: CGContext) {
+        for item in Self.items(for: outfit) {
+            guard let (image, place) = placement(item, animation: animation, index: index) else { continue }
+            let size = place.rect.size
+            context.saveGState()
+            context.scaleBy(x: side / 256, y: side / 256)
+            // Placements count from the top left and turn clockwise; the context does neither.
+            context.translateBy(x: place.rect.minX + place.pivot.x, y: 256 - place.rect.minY - place.pivot.y)
+            context.rotate(by: -place.degrees * .pi / 180)
+            context.translateBy(x: -place.pivot.x, y: place.pivot.y - size.height)
+            if place.mirrored {
+                context.translateBy(x: size.width, y: 0)
+                context.scaleBy(x: -1, y: 1)
+            }
+            context.draw(image, in: CGRect(origin: .zero, size: size))
+            context.restoreGState()
+        }
+    }
+
     /// The item without the empty room around it.
     private static func trimmed(_ image: CGImage) -> CGImage? {
         let width = image.width, height = image.height
@@ -159,37 +180,5 @@ struct PetDress {
         guard maxX >= minX, maxY >= minY else { return nil }
         // A bitmap context's memory starts with the image's top row, as cropping counts.
         return image.cropping(to: CGRect(x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1))
-    }
-}
-
-/// The outfit's pieces drawn over one frame of Pasha, `height` points a side.
-struct PetDressView: View {
-    let dress: PetDress
-    let outfit: PetOutfit
-    let animation: PetAnimation
-    let index: Int
-    let height: CGFloat
-
-    var body: some View {
-        let scale = height / 256
-        ZStack(alignment: .topLeading) {
-            Color.clear
-            ForEach(Array(PetDress.items(for: outfit).enumerated()), id: \.offset) { _, item in
-                if let (image, place) = dress.placement(item, animation: animation, index: index) {
-                    Image(decorative: image, scale: 1)
-                        .resizable()
-                        .interpolation(.high)
-                        .frame(width: place.rect.width * scale, height: place.rect.height * scale)
-                        .scaleEffect(x: place.mirrored ? -1 : 1, y: 1)
-                        .rotationEffect(
-                            .degrees(place.degrees),
-                            anchor: UnitPoint(x: place.pivot.x / place.rect.width, y: place.pivot.y / place.rect.height)
-                        )
-                        .offset(x: place.rect.minX * scale, y: place.rect.minY * scale)
-                }
-            }
-        }
-        .frame(width: height, height: height, alignment: .topLeading)
-        .allowsHitTesting(false)
     }
 }

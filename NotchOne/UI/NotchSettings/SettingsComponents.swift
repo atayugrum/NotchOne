@@ -11,8 +11,8 @@ struct SettingsGroup<Content: View>: View {
             if let title {
                 Text(title)
                     .textCase(.uppercase)
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(.secondary)
+                    .font(Typo.text(10, weight: .semibold))
+                    .foregroundStyle(Palette.dim)
                     .padding(.leading, Space.xs)
             }
             VStack(alignment: .leading, spacing: 0) {
@@ -25,7 +25,7 @@ struct SettingsGroup<Content: View>: View {
             if let footer {
                 Text(footer)
                     .font(Typo.micro)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(Palette.dim)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, Space.xs)
             }
@@ -46,7 +46,7 @@ struct SettingsRow<Trailing: View>: View {
                 if let detail {
                     Text(detail)
                         .font(Typo.micro)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Palette.dim)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -130,7 +130,7 @@ struct SegmentedChoice<Value: Hashable>: View {
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(isSelected ? .white : .secondary)
+                .foregroundStyle(isSelected ? .white : Palette.dim)
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
@@ -150,7 +150,10 @@ struct ChoiceRow<Value: Hashable>: View {
 
     var body: some View {
         SettingsRow(title: title, detail: detail) {
+            // "Regular" alone doesn't say of what.
             SegmentedChoice(options: options, selection: $selection, title: label)
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel(title)
         }
     }
 }
@@ -175,9 +178,11 @@ struct SliderRow: View {
                 }
                 .controlSize(.small)
                 .frame(width: 160)
+                .accessibilityLabel(title)
+                .accessibilityValue(format(value))
                 Text(format(value))
                     .font(Typo.number(11, weight: .medium))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.dim)
                     .lineLimit(1)
                     .fixedSize()
                     .frame(minWidth: 50, alignment: .trailing)
@@ -205,9 +210,9 @@ struct PillMenu: View {
             }
         } label: {
             HStack(spacing: Space.xs) {
-                if let title { Text(title).foregroundStyle(.secondary) }
+                if let title { Text(title).foregroundStyle(Palette.dim) }
                 Text(value)
-                Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold)).foregroundStyle(.secondary)
+                Image(systemName: "chevron.down").font(Typo.text(8, weight: .bold)).foregroundStyle(Palette.dim)
             }
             .font(Typo.captionStrong)
             .padding(.horizontal, Space.s + 2)

@@ -54,11 +54,11 @@ struct WeatherPage: View {
                     SettingsRow(title: "City") {
                         Text(cityName.isEmpty ? String(localized: "None chosen") : cityName)
                             .font(Typo.body)
-                            .foregroundStyle(cityName.isEmpty ? .secondary : .primary)
+                            .foregroundStyle(cityName.isEmpty ? Palette.dim : .white)
                     }
                     RowDivider()
                     HStack(spacing: Space.s) {
-                        Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                        Image(systemName: "magnifyingglass").foregroundStyle(Palette.dim)
                         TextField("Search for a city", text: $query)
                             .textFieldStyle(.plain)
                             .font(Typo.body)
@@ -71,7 +71,7 @@ struct WeatherPage: View {
                     }
                     .frame(minHeight: 34)
                     if searched && results.isEmpty && !isSearching {
-                        Text("No places found.").font(Typo.micro).foregroundStyle(.secondary).padding(.bottom, Space.s)
+                        Text("No places found.").font(Typo.micro).foregroundStyle(Palette.dim).padding(.bottom, Space.s)
                     }
                     ForEach(results) { result in
                         RowDivider()
@@ -81,7 +81,7 @@ struct WeatherPage: View {
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(result.name).font(Typo.body)
                                 if !result.detail.isEmpty {
-                                    Text(result.detail).font(Typo.micro).foregroundStyle(.secondary)
+                                    Text(result.detail).font(Typo.micro).foregroundStyle(Palette.dim)
                                 }
                             }
                             .padding(.vertical, Space.xs + 2)
@@ -177,7 +177,7 @@ struct TranslatePage: View {
                             LanguageDownloader.download(pair) { Task { await refresh() } }
                         }
                     case .unsupported:
-                        Text("Not available").font(Typo.caption).foregroundStyle(.secondary)
+                        Text("Not available").font(Typo.caption).foregroundStyle(Palette.dim)
                     case nil:
                         SpinnerView(tint: .white).frame(width: 12, height: 12)
                     }

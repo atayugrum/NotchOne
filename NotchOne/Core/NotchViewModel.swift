@@ -127,7 +127,9 @@ final class NotchViewModel {
         } else {
             size = NotchLayout.size(for: selectedTab, base: baseOpenSize)
         }
-        return NotchLayout.openSize(size, outline: outline, notchHeight: notchSize.height)
+        return NotchLayout.openSize(
+            NotchLayout.scaled(size, by: TypeScale.shared.factor), outline: outline, notchHeight: notchSize.height
+        )
     }
     /// Settings, shown in place of the tabs; nil while the tabs show.
     private(set) var settingsPage: SettingsPage?
@@ -169,6 +171,8 @@ final class NotchViewModel {
     /// The closed notch answering the pointer: it swells a little a moment after the pointer
     /// rests on it, and gives a little while pressed (see `ClosedNotchLogic.Swell`).
     private(set) var swell: ClosedNotchLogic.Swell = .none
+    /// Replaced in tests, so they don't depend on the Mac's own setting.
+    @ObservationIgnored var reducesMotion: () -> Bool = { Motion.isReduced }
     @ObservationIgnored private var swellTask: Task<Void, Never>?
     @ObservationIgnored private var isPressed = false
     /// Opened by a hotkey or an action rather than by hovering: stays open until the
@@ -184,6 +188,8 @@ final class NotchViewModel {
     /// Size of the hardware (or fallback) notch, in points.
     private(set) var notchSize: CGSize
     private(set) var hasHardwareNotch: Bool
+    /// The display this notch is on.
+    var displayID: CGDirectDisplayID?
     /// Notch center minus window center. Non-zero only when the window had to be
     /// clamped to stay on screen.
     private(set) var horizontalOffset: CGFloat
@@ -197,6 +203,20 @@ final class NotchViewModel {
     }
 
     var isOpen: Bool { state == .open }
+
+    /// The closed shape at rest: the notch, or on a display without one, a pill that fits
+    /// inside the menu bar.
+    var closedNotch: CGSize {
+        outline == .pill && !hasHardwareNotch ? ClosedNotchLogic.pillSize(notch: notchSize) : notchSize
+    }
+
+    /// How far an event reaches below the closed notch on this display; 0 without one.
+    var earDrop: CGFloat {
+        guard activity.ears(on: displayID) != nil else { return 0 }
+        // Over a hardware notch the shape is drawn just inside its sides.
+        let inset = hasHardwareNotch && outline != .pill ? ClosedNotchLogic.restInset * 2 : 0
+        return activity.earDrop(on: displayID, width: closedNotch.width - inset)
+    }
 
 
     func update(metrics: NotchMetrics, panelFrame: CGRect) {
@@ -321,6 +341,7 @@ final class NotchViewModel {
     /// Swells once the pointer has rested on the closed notch a moment.
     private func armSwell() {
         swellTask?.cancel()
+        guard !reducesMotion() else { return }
         swellTask = Task { [weak self] in
             try? await Task.sleep(for: ClosedNotchLogic.swellDelay)
             guard !Task.isCancelled, let self, self.isHovering, !self.isOpen else { return }
@@ -333,7 +354,7 @@ final class NotchViewModel {
         guard !isOpen, pressed != isPressed else { return }
         isPressed = pressed
         swellTask?.cancel()
-        setSwell(pressed ? .pressed : (isHovering ? .resting : .none), animation: Motion.press)
+        setSwell(pressed ? .pressed : (isHovering && !reducesMotion() ? .resting : .none), animation: Motion.press)
     }
 
     private func setSwell(_ new: ClosedNotchLogic.Swell, animation: Animation) {
@@ -345,10 +366,17 @@ final class NotchViewModel {
     func clickClosed() {
         isPressed = false
         guard !isOpen else { return }
-        switch ClosedNotchLogic.click(ears: activity.ears) {
+        switch ClosedNotchLogic.click(ears: activity.ears(on: displayID)) {
         case .activateNotification(let item): activity.live.activate(item)
         case .open: open()   // click-to-open; also skips the hover delay
         }
+    }
+
+    /// VoiceOver pressed the closed notch: the pointer may be anywhere, so it stays open until
+    /// it's closed, instead of closing because the pointer isn't on it.
+    func pressedByVoiceOver() {
+        clickClosed()
+        if isOpen { hold() }
     }
 
     /// Switches to `tab` if it's visible (e.g. the shelf when files are dragged in).

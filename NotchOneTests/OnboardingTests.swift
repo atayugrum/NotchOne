@@ -180,6 +180,31 @@ struct PermissionGateTests {
         #expect(OnboardingLogic.steps(seenVersion: 4) == setUp)
     }
 
+    @Test func chosenAppsOnlyIsntTheWholeMac() {
+        #expect(AccessibilityAccess.resolve(wholeMac: true, trusted: true) == .wholeMac)
+        #expect(AccessibilityAccess.resolve(wholeMac: false, trusted: true) == .someApps)
+        #expect(AccessibilityAccess.resolve(wholeMac: false, trusted: false) == .off)
+    }
+
+    @Test func beforeMacOS273TheOneAnswerCounts() {
+        #expect(AccessibilityAccess.resolve(wholeMac: nil, trusted: true) == .wholeMac)
+        #expect(AccessibilityAccess.resolve(wholeMac: nil, trusted: false) == .off)
+    }
+
+    @Test func theStepsShowOnlyWhereYouAddTheAppYourself() {
+        #expect(AccessibilityAccess.steps(for: .off, addedByHand: true) != nil)
+        #expect(AccessibilityAccess.steps(for: .someApps, addedByHand: true) != nil)
+        #expect(AccessibilityAccess.steps(for: .wholeMac, addedByHand: true) == nil)
+        #expect(AccessibilityAccess.steps(for: .off, addedByHand: false) == nil)
+    }
+
+    /// The names are looked up at run time, so a typo or a rename would go unnoticed.
+    @Test func macOS273AnswersAboutTheWholeMac() {
+        let version = ProcessInfo.processInfo.operatingSystemVersion
+        let has = version.majorVersion > 27 || (version.majorVersion == 27 && version.minorVersion >= 3)
+        #expect(AccessibilityAccess.addedByHand == has)
+    }
+
     @Test func grantingAccessibilityEndsTheFlowWithSettingsStillOpen() {
         #expect(SystemPromptWatcher.flowFinished(trustedAtStart: false, trustedNow: true, promptLevel: nil))
         #expect(!SystemPromptWatcher.flowFinished(trustedAtStart: false, trustedNow: false, promptLevel: nil))
@@ -190,8 +215,10 @@ struct PermissionGateTests {
 
 @MainActor
 struct NotchLevelTests {
-    private func stepsAside(prompt: Int? = nil, settings: Bool = false, flow: Bool = false, open: Bool = true) -> Bool {
-        SystemPromptWatcher.stepsAside(promptLevel: prompt, settingsInFront: settings, inPermissionFlow: flow, notchOpen: open)
+    private func stepsAside(prompt: Int? = nil, settings: Bool = false, flow: Bool = false, open: Bool = true, steps: Bool = false) -> Bool {
+        SystemPromptWatcher.stepsAside(
+            promptLevel: prompt, settingsInFront: settings, inPermissionFlow: flow, notchOpen: open, stepsInNotch: steps
+        )
     }
 
     @Test func theNotchStaysAboveAppsAtEveryPromptLevel() {
@@ -215,6 +242,11 @@ struct NotchLevelTests {
         #expect(stepsAside(settings: true, flow: true))
         #expect(!stepsAside(settings: true))
         #expect(!stepsAside(settings: true, flow: true, open: false))
+    }
+
+    @Test func theStepsStayReadableNextToSettings() {
+        #expect(!stepsAside(settings: true, flow: true, steps: true))
+        #expect(stepsAside(prompt: 0, settings: true, flow: true, steps: true))
     }
 }
 

@@ -68,7 +68,7 @@ struct DisplaysPanel: View {
                 IconButton(symbol: "slider.horizontal.3", size: 12, frame: 24, label: "Edit inputs") {
                     withAnimation(Motion.quick) { model.isEditingDisplays = true }
                 }
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.dim)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -93,7 +93,7 @@ private struct DisplayColumn: View {
         VStack(alignment: .leading, spacing: Space.s) {
             HStack(spacing: Space.xs + 2) {
                 Text(display.name)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(Typo.text(13, weight: .semibold))
                     .lineLimit(1)
                 if display.probing {
                     ProgressView().controlSize(.mini)
@@ -108,7 +108,7 @@ private struct DisplayColumn: View {
             if !display.hasDDC {
                 Text("Sound and inputs need DDC, which this connection doesn't pass.")
                     .font(Typo.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.dim)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
@@ -128,11 +128,13 @@ private struct DisplayColumn: View {
                         tint: .orange, isOn: display.isMuted
                     ) { _ = controller.toggleMute(on: display.id) }
                 }
-                RoundAction(
-                    symbol: confirmingDisconnect ? "checkmark" : "eject.fill",
-                    title: confirmingDisconnect ? String(localized: "Confirm") : String(localized: "Disconnect"),
-                    tint: .orange, isOn: confirmingDisconnect
-                ) { disconnect() }
+                if SystemFeatures.shared.has(.displayConnection) {
+                    RoundAction(
+                        symbol: confirmingDisconnect ? "checkmark" : "eject.fill",
+                        title: confirmingDisconnect ? String(localized: "Confirm") : String(localized: "Disconnect"),
+                        tint: .orange, isOn: confirmingDisconnect
+                    ) { disconnect() }
+                }
             }
         }
     }
@@ -156,12 +158,12 @@ private struct DisplayColumn: View {
     private var disconnected: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
             Text(display.name)
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.secondary)
+                .font(Typo.text(13, weight: .semibold))
+                .foregroundStyle(Palette.dim)
                 .lineLimit(1)
             Text(display.isOnConsole ? "On another input, let go by this Mac" : "Disconnected")
                 .font(Typo.caption)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(Palette.dim)
             Spacer(minLength: 0)
             if display.isOnConsole {
                 let mac = controller.inputPorts(of: display).first { $0.code == controller.macInput(of: display) }?.name ?? "Mac"
@@ -232,11 +234,11 @@ private struct Chip: View {
 
     var body: some View {
         HStack(spacing: 3) {
-            if let symbol { Image(systemName: symbol).font(.system(size: 9, weight: .semibold)) }
+            if let symbol { Image(systemName: symbol).font(Typo.text(9, weight: .semibold)) }
             Text(text).lineLimit(1)
         }
-        .font(.system(size: 11, weight: .medium))
-        .foregroundStyle(isQuiet ? .secondary : .primary)
+        .font(Typo.text(11, weight: .medium))
+        .foregroundStyle(isQuiet ? Palette.dim : .white)
         .padding(.horizontal, Space.s)
         .frame(height: 20)
         .background(.white.opacity(0.13), in: Capsule())
@@ -256,7 +258,7 @@ private struct RoundAction: View {
         Button(action: action) {
             VStack(spacing: 3) {
                 Image(systemName: symbol)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(Typo.text(13, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(width: 34, height: 34)
                     .background(
@@ -265,8 +267,8 @@ private struct RoundAction: View {
                     )
                     .scaleEffect(isHovering ? 1.06 : 1)
                 Text(title)
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(.secondary)
+                    .font(Typo.text(10, weight: .medium))
+                    .foregroundStyle(Palette.dim)
                     .lineLimit(1)
                     .fixedSize()
             }
@@ -297,7 +299,7 @@ struct FatSlider: View {
                     .frame(width: max(height, fill))
                     .animation(.easeOut(duration: 0.08), value: level)
                 Image(systemName: symbol)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(Typo.text(12, weight: .semibold))
                     // Dark on the white fill, light on the empty track.
                     .foregroundStyle(fill > 30 ? Color.black.opacity(0.75) : .white)
                     .contentTransition(.symbolEffect(.replace))
@@ -321,13 +323,21 @@ struct FatSlider: View {
 }
 
 private struct KeysHint: View {
+    private var text: Text {
+        if let steps = AccessibilityAccess.steps(for: .current) {
+            return Text("Brightness and volume keys") + Text(verbatim: ": ") + Text(steps)
+        }
+        return Text("Allow NotchOne in Privacy & Security → Accessibility for the brightness and volume keys")
+    }
+
     var body: some View {
         Button {
-            PrivacyPane.open("Privacy_Accessibility")
+            AccessibilityAccess.openList()
         } label: {
-            Label("Allow NotchOne in Privacy & Security → Accessibility for the brightness and volume keys", systemImage: "lock.shield")
+            Label { text } icon: { Image(systemName: "lock.shield") }
                 .font(Typo.micro)
-                .lineLimit(2)
+                .multilineTextAlignment(.leading)
+                .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .buttonStyle(.plain)

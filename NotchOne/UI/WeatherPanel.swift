@@ -70,13 +70,13 @@ private struct NowCard: View {
             HStack(spacing: Space.s) {
                 Image(systemName: snapshot.condition.symbol(isDay: snapshot.isDay))
                     .symbolRenderingMode(.multicolor)
-                    .font(.system(size: 34))
+                    .font(Typo.text(34))
                 Text(WeatherLogic.format(snapshot.temperature, unit: unit))
                     .font(Typo.number(42))
             }
             Text("\(snapshot.condition.title) · feels \(WeatherLogic.format(snapshot.feelsLike, unit: unit))")
                 .font(Typo.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.dim)
                 .lineLimit(1)
             Spacer(minLength: 0)
             HStack(spacing: Space.xs) {
@@ -89,23 +89,20 @@ private struct NowCard: View {
                 }
             }
             .font(Typo.micro)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.dim)
             .lineLimit(1)
             Text(OpenMeteo.attribution)
                 .font(Typo.micro)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(Palette.dim)
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(Space.card)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .glassCard(highlighted: isHovering)
-        .contentShape(Rectangle())
         .onHover { isHovering = $0 }
-        .onTapGesture(perform: open)
+        .clickable(perform: open)
         .help("Open Weather")
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
     }
 }
 
@@ -119,15 +116,17 @@ private struct HoursCard: View {
                 VStack(spacing: 3) {
                     Text(index == 0 ? String(localized: "weather.now", defaultValue: "Now") : label(hour.time))
                         .font(Typo.micro)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Palette.dim)
                     Image(systemName: hour.condition.symbol(isDay: hour.isDay))
                         .symbolRenderingMode(.multicolor)
-                        .font(.system(size: 18))
+                        .accessibilityLabel(Text(hour.condition.title))
+                        .font(Typo.text(18))
                         .frame(height: 22)
                     Text(WeatherLogic.format(hour.temperature, unit: unit))
                         .font(Typo.number(14, weight: .medium))
                 }
                 .frame(maxWidth: .infinity)
+                .accessibilityElement(children: .combine)
             }
         }
         .padding(.vertical, Space.s)
@@ -154,14 +153,15 @@ private struct DaysCard: View {
                     HStack(spacing: Space.xs) {
                         Text(index == 0 ? String(localized: "weather.today", defaultValue: "Today") : weekday(day.date))
                             .font(Typo.micro)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Palette.dim)
                         Image(systemName: day.condition.symbol(isDay: true))
                             .symbolRenderingMode(.multicolor)
-                            .font(.system(size: 15))
+                            .accessibilityLabel(Text(day.condition.title))
+                            .font(Typo.text(15))
                     }
                     HStack(spacing: 3) {
                         Text(WeatherLogic.format(day.high, unit: unit))
-                        Text(WeatherLogic.format(day.low, unit: unit)).foregroundStyle(.secondary)
+                        Text(WeatherLogic.format(day.low, unit: unit)).foregroundStyle(Palette.dim)
                     }
                     .font(Typo.number(13, weight: .medium))
                 }
@@ -194,11 +194,11 @@ struct WeatherBadge: View {
             HStack(spacing: Space.xs) {
                 Image(systemName: snapshot.condition.symbol(isDay: snapshot.isDay))
                     .symbolRenderingMode(.multicolor)
-                    .font(.system(size: 13))
+                    .font(Typo.text(13))
                 Text(WeatherLogic.format(snapshot.temperature, unit: unit))
                     .font(Typo.number(12, weight: .medium))
             }
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.dim)
         }
         .buttonStyle(.plain)
         .help(snapshot.condition.title)

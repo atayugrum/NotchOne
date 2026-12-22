@@ -4,10 +4,11 @@ import CoreLocation
 import SwiftUI
 
 /// The tour's type: larger than the tabs', so a step reads at a glance.
+@MainActor
 private enum TourType {
-    static let title = Font.system(size: 19, weight: .semibold)
-    static let message = Font.system(size: 13.5)
-    static let row = Font.system(size: 13, weight: .medium)
+    static var title: Font { Typo.text(19, weight: .semibold) }
+    static var message: Font { Typo.text(13.5) }
+    static var row: Font { Typo.text(13, weight: .medium) }
     static let iconSize: CGFloat = 48
 }
 
@@ -49,7 +50,7 @@ struct OnboardingCard: View {
                     Text(step.message)
                         .font(TourType.message)
                         .lineSpacing(2)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Palette.dim)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -111,7 +112,7 @@ private struct TourControls: View {
                 Button("Skip") { model.endTour() }
                     .buttonStyle(.plain)
                     .font(Typo.captionStrong)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.dim)
                     .padding(.horizontal, Space.s)
             }
             if model.tourIndex > 0 {
@@ -166,6 +167,7 @@ private struct TourFeatures: View {
     @AppStorage(SettingsKey.lockScreenWidget) private var lockScreen = SettingsDefault.lockScreenWidget
     @AppStorage(SettingsKey.hideFromCapture) private var hideFromCapture = SettingsDefault.hideFromCapture
     @State private var launchAtLogin = LaunchAtLogin.isEnabled
+    @State private var accessibility = AccessibilityAccess.current
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -176,11 +178,23 @@ private struct TourFeatures: View {
                 }
             row("bell", "Show notifications in the notch", isOn: $notifications)
                 .onChange(of: notifications) { _, enabled in
-                    guard enabled, !AXIsProcessTrusted() else { return }
-                    SystemPromptWatcher.expectPrompt()
-                    let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
-                    _ = AXIsProcessTrustedWithOptions(options)
+                    guard enabled, !AccessibilityAccess.isAllowed else { return }
+                    AccessibilityAccess.request()
                 }
+            if notifications, let steps = AccessibilityAccess.steps(for: accessibility) {
+                Text(steps)
+                    .font(Typo.micro)
+                    .foregroundStyle(Palette.dim)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.leading, 20 + Space.s)
+                    .padding(.bottom, Space.xs)
+                    .task {
+                        while !Task.isCancelled {
+                            try? await Task.sleep(for: .seconds(1))
+                            accessibility = .current
+                        }
+                    }
+            }
             if FocusMonitor.isAvailable {
                 row("moon", "Show when a Focus is on", isOn: $focus)
             }
@@ -191,7 +205,7 @@ private struct TourFeatures: View {
 
     private func row(_ symbol: String, _ title: LocalizedStringKey, isOn: Binding<Bool>) -> some View {
         HStack(spacing: Space.s) {
-            Image(systemName: symbol).font(Typo.icon(13)).frame(width: 20).foregroundStyle(.secondary)
+            Image(systemName: symbol).font(Typo.icon(13)).frame(width: 20).foregroundStyle(Palette.dim)
             Text(title).font(TourType.row).lineLimit(1)
             Spacer(minLength: Space.s)
             Toggle(title, isOn: isOn)
@@ -213,7 +227,7 @@ private struct WhatsNewList: View {
                     if notes.count > 1 {
                         Text(verbatim: UpdateLogic.label(release.version))
                             .font(Typo.captionStrong)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Palette.dim)
                     }
                     ForEach(release.items, id: \.self) { item in
                         HStack(alignment: .firstTextBaseline, spacing: Space.s) {
@@ -243,7 +257,7 @@ struct TourTabs: View {
             }
             Text("Click a tab to hide or show it; drag one onto another to move it there. You can change this later in Settings → Layout.")
                 .font(Typo.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.dim)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -257,13 +271,13 @@ struct TourTabs: View {
         } label: {
             HStack(spacing: Space.s) {
                 Image(systemName: tab.symbol).font(Typo.icon(12)).frame(width: 18)
-                Text(tab.title).font(Font.system(size: 12.5, weight: .medium)).lineLimit(1).minimumScaleFactor(0.85)
+                Text(tab.title).font(Typo.text(12.5, weight: .medium)).lineLimit(1).minimumScaleFactor(0.85)
                 Spacer(minLength: Space.xs)
                 Image(systemName: shown ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 13))
-                    .foregroundStyle(shown ? AnyShapeStyle(.green) : AnyShapeStyle(.tertiary))
+                    .font(Typo.text(13))
+                    .foregroundStyle(shown ? AnyShapeStyle(.green) : AnyShapeStyle(Palette.faint))
             }
-            .foregroundStyle(shown ? .primary : .secondary)
+            .foregroundStyle(shown ? .white : Palette.dim)
             .padding(.horizontal, Space.s + 2)
             .frame(maxWidth: .infinity, minHeight: 34, alignment: .leading)
             .background(Palette.control.opacity(shown ? 0.9 : 0.35), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -292,14 +306,14 @@ private struct TourMonitors: View {
                 if controller.displays.isEmpty {
                     Label("No external monitor is plugged in now. Connect one any time and set it up from the Displays tab.", systemImage: "display.trianglebadge.exclamationmark")
                         .font(Typo.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Palette.dim)
                         .fixedSize(horizontal: false, vertical: true)
                 } else if controller.displays.contains(where: \.hasDDC) {
                     MonitorInputsGroups()
                 } else {
                     Label("Your monitor doesn't answer DDC over this cable, so NotchOne dims its picture instead. Inputs and volume need DDC.", systemImage: "info.circle")
                         .font(Typo.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Palette.dim)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -316,61 +330,68 @@ private struct TourPermissions: View {
 
     @AppStorage(SettingsKey.hiddenTabs) private var hiddenTabs = SettingsDefault.hiddenTabs
     @AppStorage(PermissionGate.key) private var requested = ""
-    @State private var accessibility = AXIsProcessTrusted()
+    @State private var accessibility = AccessibilityAccess.current
     @State private var location = CLLocationManager().authorizationStatus
     @State private var camera = AVCaptureDevice.authorizationStatus(for: .video)
     @State private var bluetooth = PermissionGate.isGranted(.bluetooth)
     @State private var automation = PermissionGate.isGranted(.automation)
 
     var body: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.s), count: 2), alignment: .leading, spacing: 6) {
-            tile("location.fill", "Weather where you are", state: location == .authorizedAlways || location == .authorized ? .granted : .off) {
-                // Once refused, macOS won't ask again: open its settings instead.
-                if location == .denied || location == .restricted {
-                    PrivacyPane.open("Privacy_LocationServices")
-                } else {
-                    weather.useCurrentLocation()
+        VStack(alignment: .leading, spacing: Space.s) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.s), count: 2), alignment: .leading, spacing: 6) {
+                tile("location.fill", "Weather where you are", state: location == .authorizedAlways || location == .authorized ? .granted : .off) {
+                    // Once refused, macOS won't ask again: open its settings instead.
+                    if location == .denied || location == .restricted {
+                        PrivacyPane.open("Privacy_LocationServices")
+                    } else {
+                        weather.useCurrentLocation()
+                    }
+                }
+                tile("calendar", "Show my next event", state: calendar.access == .granted ? .granted : .off) {
+                    // Once refused, macOS won't ask again: open its settings instead.
+                    if calendar.access == .denied { PrivacyPane.open("Privacy_Calendars") } else { calendar.requestAccess() }
+                }
+                tile("keyboard", "Volume keys, translating the selection", state: accessibility == .wholeMac ? .granted : .off) {
+                    AccessibilityAccess.request()
+                }
+                tile("waveform", "Sound bars follow the music", state: isOn(.systemAudio) ? .asked : .off) {
+                    SystemAudioMeter.shared.requestAccess()
+                }
+                tile("music.note", "Control Music and Spotify", state: automation ? .granted : isOn(.automation) ? .asked : .off) {
+                    PermissionGate.markRequested(.automation)
+                    // macOS can only ask while the player is running; otherwise it asks the first time one plays.
+                    let running = PlayerApp.scriptable.filter { NSRunningApplication.runningApplications(withBundleIdentifier: $0.bundleID).isEmpty == false }
+                    Task.detached {
+                        for app in running { _ = PermissionGate.automationStatus(for: app.bundleID, ask: true) }
+                    }
+                }
+                tile("headphones", "Headphone connect alerts", state: bluetooth ? .granted : isOn(.bluetooth) ? .asked : .off) {
+                    PermissionGate.markRequested(.bluetooth)
+                }
+                tile("photo.on.rectangle", "Screenshots and downloads", state: isOn(.folders) ? .asked : .off) {
+                    PermissionGate.markRequested(.folders)
+                }
+                tile("person.crop.square", "Mirror tab (camera)", state: camera == .authorized ? .granted : .off) {
+                    hiddenTabs = AppearanceLogic.showing(.mirror, hidden: hiddenTabs)
+                    if camera == .denied || camera == .restricted { return PrivacyPane.open("Privacy_Camera") }
+                    Task {
+                        _ = await AVCaptureDevice.requestAccess(for: .video)
+                        camera = AVCaptureDevice.authorizationStatus(for: .video)
+                    }
                 }
             }
-            tile("calendar", "Show my next event", state: calendar.access == .granted ? .granted : .off) {
-                // Once refused, macOS won't ask again: open its settings instead.
-                if calendar.access == .denied { PrivacyPane.open("Privacy_Calendars") } else { calendar.requestAccess() }
-            }
-            tile("keyboard", "Volume keys, translating the selection", state: accessibility ? .granted : .off) {
-                // The system prompt links to Privacy & Security → Accessibility.
-                let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
-                accessibility = AXIsProcessTrustedWithOptions(options)
-            }
-            tile("waveform", "Sound bars follow the music", state: isOn(.systemAudio) ? .asked : .off) {
-                SystemAudioMeter.shared.requestAccess()
-            }
-            tile("music.note", "Control Music and Spotify", state: automation ? .granted : isOn(.automation) ? .asked : .off) {
-                PermissionGate.markRequested(.automation)
-                // macOS can only ask while the player is running; otherwise it asks the first time one plays.
-                let running = PlayerApp.scriptable.filter { NSRunningApplication.runningApplications(withBundleIdentifier: $0.bundleID).isEmpty == false }
-                Task.detached {
-                    for app in running { _ = PermissionGate.automationStatus(for: app.bundleID, ask: true) }
-                }
-            }
-            tile("headphones", "Headphone connect alerts", state: bluetooth ? .granted : isOn(.bluetooth) ? .asked : .off) {
-                PermissionGate.markRequested(.bluetooth)
-            }
-            tile("photo.on.rectangle", "Screenshots and downloads", state: isOn(.folders) ? .asked : .off) {
-                PermissionGate.markRequested(.folders)
-            }
-            tile("person.crop.square", "Mirror tab (camera)", state: camera == .authorized ? .granted : .off) {
-                hiddenTabs = AppearanceLogic.showing(.mirror, hidden: hiddenTabs)
-                if camera == .denied || camera == .restricted { return PrivacyPane.open("Privacy_Camera") }
-                Task {
-                    _ = await AVCaptureDevice.requestAccess(for: .video)
-                    camera = AVCaptureDevice.authorizationStatus(for: .video)
-                }
+            // From macOS 27.3 the button opens the list, and NotchOne has to be added to it.
+            if let steps = AccessibilityAccess.steps(for: accessibility) {
+                (Text("Volume keys, translating the selection").fontWeight(.semibold) + Text(verbatim: ": ") + Text(steps))
+                    .font(Typo.micro)
+                    .foregroundStyle(Palette.dim)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .task {
             // Pick up answers to the prompts and permissions granted in System Settings.
             while !Task.isCancelled {
-                accessibility = AXIsProcessTrusted()
+                accessibility = .current
                 location = CLLocationManager().authorizationStatus
                 bluetooth = PermissionGate.isGranted(.bluetooth)
                 automation = PermissionGate.isGranted(.automation)
@@ -422,9 +443,9 @@ private struct TourPermissionTile: View {
             Image(systemName: symbol)
                 .font(Typo.icon(13))
                 .frame(width: 20)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.dim)
             Text(title)
-                .font(Font.system(size: 12.5, weight: .medium))
+                .font(Typo.text(12.5, weight: .medium))
                 .lineLimit(2)
                 .minimumScaleFactor(0.85)
                 .fixedSize(horizontal: false, vertical: true)
@@ -468,6 +489,7 @@ private struct SpotlightModifier: ViewModifier {
                         .padding(-4)
                         .allowsHitTesting(false)
                         .onAppear {
+                            guard !Motion.isReduced else { pulse = true; return }
                             withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { pulse = true }
                         }
                         .onDisappear { pulse = false }

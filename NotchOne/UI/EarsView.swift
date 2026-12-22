@@ -25,17 +25,21 @@ struct EarsView: View {
                 .frame(height: 16)
                 .padding(.horizontal, Space.m)
                 .padding(.bottom, Space.xs)
+                .accessibilityElement()
+                .accessibilityLabel(Text("Now Playing") + Text(verbatim: ", \(activity.nowPlaying?.title ?? "")"))
         case .pet:
             PetEar(brain: activity.pet, height: EarLayout.petHeight, outfit: activity.pashaOutfit)
                 .frame(width: EarLayout.petHeight * 1.6, height: EarLayout.petHeight)
+                .accessibilityElement()
+                .accessibilityLabel(Text(verbatim: RoamingPet.name))
         case .live(let item) where item.source == .notification:
             NotificationText(item: item)
         case .peek(.volume(let level, let muted)):
-            LevelRow(symbol: LevelSymbols.volume(level: level, muted: muted), level: muted ? 0 : level)
+            LevelRow(name: "Volume", symbol: LevelSymbols.volume(level: level, muted: muted), level: muted ? 0 : level)
         case .peek(.brightness(let level)):
-            LevelRow(symbol: LevelSymbols.brightness(level: level), level: level)
+            LevelRow(name: "Brightness", symbol: LevelSymbols.brightness(level: level), level: level)
         case .peek(.keyboardBacklight(let level)):
-            LevelRow(symbol: level <= 0 ? "light.min" : "light.max", level: level)
+            LevelRow(name: "Keyboard light", symbol: level <= 0 ? "light.min" : "light.max", level: level)
         case .peek(.newFile(let url, let isScreenshot)):
             HStack(spacing: Space.s) {
                 FileThumbnail(url: url, image: activity.peekThumbnail)
@@ -60,6 +64,7 @@ struct EarsView: View {
 
 /// A level (volume, brightness) as its symbol and a bar across the notch.
 private struct LevelRow: View {
+    let name: LocalizedStringKey
     let symbol: String
     let level: Float
 
@@ -75,6 +80,8 @@ private struct LevelRow: View {
             .padding(.horizontal, Space.m)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .accessibilityElement()
+        .accessibilityLabel(Text(name) + Text(verbatim: " ") + Text("\(Int((level * 100).rounded()))%"))
     }
 }
 
@@ -97,7 +104,7 @@ private struct EarIslandView: View {
         VStack(spacing: Space.s) {
             HStack(spacing: Space.s) {
                 Image(systemName: island.symbol)
-                    .font(.system(size: 16, weight: .medium))
+                    .font(Typo.text(16, weight: .medium))
                     .symbolRenderingMode(.hierarchical)
                     .foregroundStyle(tint)
                     .frame(width: 22)
@@ -108,7 +115,7 @@ private struct EarIslandView: View {
                     if let detail = island.detail {
                         Text(detail)
                             .font(Typo.micro)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Palette.dim)
                             .lineLimit(1)
                     }
                 }
@@ -137,8 +144,8 @@ private struct EarIslandView: View {
             }
             .frame(width: 26, height: 26)
             Text(gauge.label)
-                .font(.system(size: 8, weight: .medium))
-                .foregroundStyle(.secondary)
+                .font(Typo.text(8, weight: .medium))
+                .foregroundStyle(Palette.dim)
                 .lineLimit(1)
         }
     }

@@ -18,6 +18,8 @@ final class NotchWindowController {
     /// The menu now open was opened from the notch (a picker in Settings, say).
     private var menuFromNotch = false
     private var lastShowWithoutNotch: Bool?
+    /// The text size the window was last sized for.
+    private var builtTextSize = TypeScale.shared.size
     private var clickDwellTask: Task<Void, Never>?
     /// Runs the app-wide parts (tour, menu bar and camera watchers); one notch per app does.
     let isPrimary: Bool
@@ -28,6 +30,8 @@ final class NotchWindowController {
 
     var isOpen: Bool { model?.isOpen ?? false }
     var isOnScreen: Bool { panel != nil }
+    /// The closed notch can be seen: not open, and not stepped aside for a system prompt.
+    var showsClosedNotch: Bool { !isOpen && panel?.isVisible == true }
 
     init(activity: ActivityState, isPrimary: Bool = true, target: (() -> NSScreen?)? = nil) {
         self.activity = activity
@@ -99,8 +103,10 @@ final class NotchWindowController {
     private func settingsChanged() {
         model?.applySettings()
         applyCaptureVisibility()
+        let textSize = TextSize.stored()
+        if textSize != TypeScale.shared.size { TypeScale.shared.size = textSize }
         let value = Self.showWithoutNotch
-        guard value != lastShowWithoutNotch else { return }
+        guard value != lastShowWithoutNotch || textSize != builtTextSize else { return }
         lastShowWithoutNotch = value
         rebuild()
     }
@@ -124,7 +130,10 @@ final class NotchWindowController {
         displayID = screen.displayID
 
         let metrics = screen.notchMetrics
-        let frame = ScreenGeometry.panelFrame(notchRect: metrics.notchRect, screenFrame: screen.frame)
+        let frame = ScreenGeometry.panelFrame(
+            notchRect: metrics.notchRect, screenFrame: screen.frame, textScale: TypeScale.shared.factor
+        )
+        builtTextSize = TypeScale.shared.size
         self.metrics = metrics
         self.panelFrame = frame
         if isPrimary { activity.notchRect = metrics.notchRect }
@@ -135,6 +144,7 @@ final class NotchWindowController {
         } else {
             create(metrics: metrics, frame: frame)
         }
+        model?.displayID = displayID
         dropCatcher?.setFrame(metrics.notchRect, display: false)
         panel?.orderFrontRegardless()
         dropCatcher?.orderFrontRegardless()
@@ -160,7 +170,7 @@ final class NotchWindowController {
                     notchRect: metrics.notchRect,
                     isOpen: state == .open,
                     panelFrame: self.panelFrame,
-                    earDrop: self.activity.earDrop,
+                    earDrop: state == .open ? 0 : self.model?.earDrop ?? 0,
                     openSize: self.model?.openSize ?? NotchLayout.openSize
                 )
             },
@@ -297,6 +307,13 @@ final class NotchWindowController {
         if UserDefaults.standard.bool(forKey: "debugExpectPrompt") { SystemPromptWatcher.expectPrompt() }
         // `-debugAskLocation YES` presses "Use my location" (shows the system prompt if not asked yet).
         if UserDefaults.standard.bool(forKey: "debugAskLocation") { activity.weather.useCurrentLocation() }
+        // `-debugAskAccessibility YES` presses Accessibility's Allow button a few seconds after launch.
+        if UserDefaults.standard.bool(forKey: "debugAskAccessibility") {
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(6))
+                AccessibilityAccess.request()
+            }
+        }
         // `-debugTour <step>` shows the tour from that step.
         if let name = UserDefaults.standard.string(forKey: "debugTour"), let step = OnboardingStep(rawValue: name) {
             model.startTour(Array(OnboardingStep.allCases.drop { $0 != step }))
@@ -310,6 +327,14 @@ final class NotchWindowController {
         }
         // `-debugPeek <name>` shows a short event under the closed notch.
         switch UserDefaults.standard.string(forKey: "debugPeek") {
+        case "monitorbrightness", "monitorvolume":
+            // What a brightness or volume key on an external monitor shows; changes nothing.
+            let kind: MonitorHUD.Kind = UserDefaults.standard.string(forKey: "debugPeek") == "monitorvolume" ? .volume : .brightness
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(3))
+                guard let self, let display = self.displayID else { return }
+                MonitorHUD.show(kind, level: 0.6, on: display, activity: self.activity)
+            }
         case "airpods": activity.debugShowAirPods()
         case "charging": activity.showPeek(.power(pluggedIn: true, percent: 87), seconds: 30)
         case "low": activity.showPeek(.lowBattery(percent: 9), seconds: 30)
@@ -436,6 +461,8 @@ final class NotchWindowController {
     }
 
     private func tearDown() {
+        // Its display went while it was open: nothing else would say it's no longer open.
+        if isOpen { activity.notchIsOpen = false }
         clickDwellTask?.cancel()
         clickDwellTask = nil
         hover?.stop()

@@ -19,6 +19,8 @@ struct CompactNotchContent: View {
                 .glassCard()
                 .contentShape(Rectangle())
                 .onTapGesture { model.expand(to: activity.nowPlaying == nil ? .home : .nowPlaying) }
+                // Holds buttons of its own; "Show everything" is the way in for VoiceOver.
+                .accessibilityElement(children: .contain)
 
             ForEach(chips, id: \.self) { chip in
                 chipView(chip)
@@ -50,7 +52,7 @@ struct CompactNotchContent: View {
                     Text(info.title).font(Typo.body)
                     Text(info.artist.isEmpty ? (AppInfo.name(for: info.appBundleID) ?? "") : info.artist)
                         .font(Typo.micro)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Palette.dim)
                 }
                 .lineLimit(1)
                 Spacer(minLength: 0)
@@ -65,7 +67,7 @@ struct CompactNotchContent: View {
                     Text(context.date, format: .dateTime.hour().minute()).font(Typo.number(18))
                     Text(context.date, format: .dateTime.weekday(.wide).day().month())
                         .font(Typo.micro)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Palette.dim)
                 }
                 .lineLimit(1)
             }
@@ -98,18 +100,19 @@ struct CompactNotchContent: View {
         .frame(maxHeight: .infinity)
         .padding(.horizontal, Space.s + 2)
         .glassCard()
-        .contentShape(Rectangle())
-        .onTapGesture {
-            switch chip {
-            case .live:
-                if let top = activity.live.top, top.appPID != nil {
-                    activity.live.activate(top)
-                } else {
-                    model.expand(to: .home)
-                }
-            case .weather: model.expand(to: .weather)
-            case .battery: model.expand(to: .home)
+        .clickable { press(chip) }
+    }
+
+    private func press(_ chip: Chip) {
+        switch chip {
+        case .live:
+            if let top = activity.live.top, top.appPID != nil {
+                activity.live.activate(top)
+            } else {
+                model.expand(to: .home)
             }
+        case .weather: model.expand(to: .weather)
+        case .battery: model.expand(to: .home)
         }
     }
 }

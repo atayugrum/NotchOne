@@ -85,6 +85,17 @@ struct ScreenGeometryTests {
         #expect(frame.width >= NotchLayout.maxOpenSize.width * 1.095)
     }
 
+    @Test func largeTextGrowsTheNotchAndItsWindow() {
+        let notch = CGRect(x: 640, y: 924, width: 185, height: 32)
+        let factor = TextSize.large.scale
+        let frame = ScreenGeometry.panelFrame(notchRect: notch, screenFrame: screen, textScale: factor)
+        let largest = NotchLayout.scaled(NotchLayout.maxOpenSize, by: factor)
+        #expect(largest.width > NotchLayout.maxOpenSize.width)
+        #expect(frame.width >= largest.width * 1.095)
+        #expect(frame.height >= NotchLayout.openSize(largest, outline: .notch, notchHeight: 32).height * 1.095)
+        #expect(NotchLayout.scaled(NotchLayout.compactSize, by: TextSize.regular.scale) == NotchLayout.compactSize)
+    }
+
     @Test func panelIsClampedInsideNarrowScreen() {
         let narrow = CGRect(x: 0, y: 0, width: 500, height: 800)
         let notch = CGRect(x: 20, y: 776, width: 100, height: 24)

@@ -10,7 +10,7 @@ struct DisplayInputsEditor: View {
         let monitors = controller.displays.filter { $0.isConnected && $0.hasDDC }
         VStack(alignment: .leading, spacing: Space.s) {
             HStack(spacing: Space.s) {
-                Text("Inputs").font(.system(size: 13, weight: .semibold))
+                Text("Inputs").font(Typo.text(13, weight: .semibold))
                 Spacer()
                 PillButton(title: "More settings…") { model.openSettings(.displays) }
                 PillButton(title: "Done", symbol: "checkmark") {
@@ -20,7 +20,7 @@ struct DisplayInputsEditor: View {
             if monitors.isEmpty {
                 Text("Inputs can be named on a monitor that answers DDC.")
                     .font(Typo.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.dim)
             } else {
                 HStack(alignment: .top, spacing: Space.l) {
                     ForEach(Array(monitors.enumerated()), id: \.element.id) { index, display in
@@ -34,7 +34,7 @@ struct DisplayInputsEditor: View {
             Spacer(minLength: 0)
             Label("Mark the input this Mac is on; the others get a button on the tab.", systemImage: "laptopcomputer")
                 .font(Typo.micro)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(Palette.dim)
                 .lineLimit(1)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -53,7 +53,7 @@ private struct InputsColumn: View {
         VStack(alignment: .leading, spacing: Space.xs + 2) {
             Text(display.name)
                 .font(Typo.captionStrong)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.dim)
                 .lineLimit(1)
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(alignment: .leading, spacing: Space.xs + 2) {
@@ -71,7 +71,7 @@ private struct InputsColumn: View {
         return HStack(spacing: Space.s) {
             Text(InputPortLabel.code(port.code))
                 .font(Typo.micro)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.dim)
                 .lineLimit(1)
                 .frame(width: 86, alignment: .leading)
             TextField(text: draft(for: port), prompt: Text("Name")) { Text("Name") }
@@ -86,8 +86,8 @@ private struct InputsColumn: View {
                 controller.setMacInput(port.code, of: display)
             } label: {
                 Image(systemName: "laptopcomputer")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(isMac ? AnyShapeStyle(.blue) : AnyShapeStyle(.tertiary))
+                    .font(Typo.text(11, weight: .semibold))
+                    .foregroundStyle(isMac ? AnyShapeStyle(.blue) : AnyShapeStyle(Palette.faint))
                     .frame(width: 24, height: 24)
                     .background(isMac ? Color.blue.opacity(0.18) : .clear, in: Circle())
                     .contentShape(Circle())
@@ -100,8 +100,8 @@ private struct InputsColumn: View {
                 controller.setHidden(!hidden, port: port, of: display)
             } label: {
                 Image(systemName: hidden ? "eye.slash" : "eye")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(hidden ? .tertiary : .secondary)
+                    .font(Typo.text(11, weight: .semibold))
+                    .foregroundStyle(hidden ? Palette.faint : Palette.dim)
                     .frame(width: 22, height: 24)
                     .contentShape(Rectangle())
             }

@@ -123,6 +123,7 @@ final class NowPlayingService: PlayerControlling {
     }
 
     private func handleSystem(_ line: SystemLine) {
+        SystemFeatures.shared.hasMediaRemote = line != .unavailable
         switch line {
         case .unavailable, .nothingPlaying:
             infos[.system] = nil
@@ -184,7 +185,7 @@ final class NowPlayingService: PlayerControlling {
         }
         #endif
         if current?.trackKey != activity.nowPlaying?.trackKey || current?.isPlaying != activity.nowPlaying?.isPlaying {
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { activity.nowPlaying = current }
+            withAnimation(Motion.spring(response: 0.35, damping: 0.85)) { activity.nowPlaying = current }
         } else {
             activity.nowPlaying = current
         }

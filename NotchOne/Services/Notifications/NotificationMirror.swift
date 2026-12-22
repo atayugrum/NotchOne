@@ -103,7 +103,7 @@ final class NotificationMirror {
     }
 
     private func attach() {
-        guard AXIsProcessTrusted(),
+        guard AccessibilityAccess.isAllowed,
               let app = NSRunningApplication.runningApplications(withBundleIdentifier: Self.bundleID).first
         else { return }
         let pid = app.processIdentifier

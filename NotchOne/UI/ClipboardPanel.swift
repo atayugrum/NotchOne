@@ -86,13 +86,13 @@ private struct ClipboardCard: View {
                 } else {
                     Text(item.copiedAt, format: .relative(presentation: .numeric, unitsStyle: .narrow))
                         .font(Typo.micro)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Palette.dim)
                         .lineLimit(1)
                 }
                 Spacer(minLength: 0)
                 if clipboard.lastCopiedID == item.id {
                     Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 11))
+                        .font(Typo.text(11))
                         .foregroundStyle(.green)
                         .transition(.scale.combined(with: .opacity))
                 }
@@ -111,10 +111,21 @@ private struct ClipboardCard: View {
                 PinBadge(isPinned: item.isPinned) { clipboard.togglePin(item) }
             }
         }
-        .contentShape(Rectangle())
         .onHover { isHovering = $0 }
-        .onTapGesture { withAnimation(.easeOut(duration: 0.15)) { clipboard.copy(item) } }
+        .clickable { withAnimation(.easeOut(duration: 0.15)) { clipboard.copy(item) } }
         .help("Click to copy")
+        // The badges and buttons that show on hover.
+        .accessibilityActions {
+            if case .text = item.content {
+                Button(item.isPinned ? "Unpin" : "Pin") { clipboard.togglePin(item) }
+            }
+            if let actions {
+                ForEach(actions.list, id: \.self) { action in
+                    Button(action.title) { perform(action, on: actions.text) }
+                }
+            }
+            Button("Remove from history") { clipboard.remove(item) }
+        }
         .animation(.easeOut(duration: 0.15), value: clipboard.lastCopiedID)
     }
 
@@ -138,7 +149,7 @@ private struct ClipboardCard: View {
                         .frame(width: 28, height: 28)
                 }
                 Text(urls.count == 1 ? urls[0].lastPathComponent : String(localized: "\(urls.count) files"))
-                    .font(.system(size: 11))
+                    .font(Typo.text(11))
                     .lineLimit(3)
             }
         }
@@ -153,7 +164,7 @@ private struct PinBadge: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: isPinned ? "pin.fill" : "pin")
-                .font(.system(size: 10, weight: .semibold))
+                .font(Typo.text(10, weight: .semibold))
                 .rotationEffect(.degrees(35))
                 .foregroundStyle(isPinned ? .yellow : .white)
                 .padding(4)
@@ -173,9 +184,9 @@ private struct ClipboardActionButton: View {
         Button(action: perform) {
             Group {
                 if let format {
-                    Text(verbatim: format).font(.system(size: 10, weight: .semibold))
+                    Text(verbatim: format).font(Typo.text(10, weight: .semibold))
                 } else {
-                    Image(systemName: symbol).font(.system(size: 10))
+                    Image(systemName: symbol).font(Typo.text(10))
                 }
             }
             .frame(minWidth: 18, minHeight: 16)
@@ -184,8 +195,8 @@ private struct ClipboardActionButton: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help(title)
-        .accessibilityLabel(title)
+        .help(action.title)
+        .accessibilityLabel(action.title)
     }
 
     private var format: String? {
@@ -207,9 +218,11 @@ private struct ClipboardActionButton: View {
         default: "note.text"
         }
     }
+}
 
-    private var title: LocalizedStringKey {
-        switch action {
+private extension ClipboardAction {
+    var title: LocalizedStringKey {
+        switch self {
         case .cleanLink: "Clean link and copy"
         case .composeEmail: "New email"
         case .formatJSON: "Format and copy"
@@ -239,7 +252,7 @@ private struct SmartTextPreview: View {
                         RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(.white.opacity(0.2), lineWidth: 0.5)
                     }
                 Text(text.trimmingCharacters(in: .whitespacesAndNewlines))
-                    .font(.system(size: 10, weight: .medium, design: .monospaced))
+                    .font(Typo.text(10, weight: .medium, design: .monospaced))
                     .lineLimit(1)
             }
         case .email(let address):
@@ -252,26 +265,26 @@ private struct SmartTextPreview: View {
                 CardHeader(title: "Link", symbol: "link", tint: .cyan)
                 Text(host).font(Typo.title).lineLimit(1)
                 if !path.isEmpty {
-                    Text(path).font(Typo.caption).foregroundStyle(.secondary).lineLimit(3).truncationMode(.middle)
+                    Text(path).font(Typo.caption).foregroundStyle(Palette.dim).lineLimit(3).truncationMode(.middle)
                 }
             }
         case .json(let pretty):
             VStack(alignment: .leading, spacing: 2) {
                 CardHeader(title: "JSON", symbol: "curlybraces", tint: .orange)
-                Text(pretty).font(.system(size: 10, design: .monospaced)).lineLimit(7)
+                Text(pretty).font(Typo.text(10, design: .monospaced)).lineLimit(7)
             }
         case .code:
             VStack(alignment: .leading, spacing: 2) {
                 CardHeader(title: "Code", symbol: "chevron.left.forwardslash.chevron.right", tint: .purple)
                 Text(text.trimmingCharacters(in: .whitespacesAndNewlines))
-                    .font(.system(size: 10, design: .monospaced))
+                    .font(Typo.text(10, design: .monospaced))
                     .lineLimit(7)
             }
         case .plain(let words):
             VStack(alignment: .leading, spacing: 2) {
-                Text(ClipboardLogic.preview(text)).font(.system(size: 12)).lineLimit(words > 30 ? 6 : 7)
+                Text(ClipboardLogic.preview(text)).font(Typo.text(12)).lineLimit(words > 30 ? 6 : 7)
                 if words > 30 {
-                    Text("\(words) words").font(Typo.micro).foregroundStyle(.secondary)
+                    Text("\(words) words").font(Typo.micro).foregroundStyle(Palette.dim)
                 }
             }
         }

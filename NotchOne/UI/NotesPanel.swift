@@ -20,7 +20,7 @@ struct NotesPanel: View {
                 if notes.text.isEmpty {
                     Text("Jot something down. It stays on this Mac and is saved as you type.")
                         .font(Typo.body)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Palette.dim)
                         .padding(.horizontal, Space.s + 5)
                         .padding(.vertical, Space.s)
                         .allowsHitTesting(false)
@@ -32,7 +32,7 @@ struct NotesPanel: View {
             HStack(spacing: Space.s) {
                 Text("\(notes.text.count) characters")
                     .font(Typo.micro)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.dim)
                     .contentTransition(.numericText())
                 Spacer()
                 PillButton(title: copied ? "Copied" : "Copy", symbol: copied ? "checkmark" : "doc.on.doc", isEnabled: !notes.isEmpty) {

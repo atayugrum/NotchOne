@@ -45,6 +45,31 @@ enum PanelSize: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
+/// How large the notch's text is. The open notch grows by as much, so it holds what it did.
+enum TextSize: String, CaseIterable, Identifiable, Sendable {
+    case regular
+    case large
+
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .regular: String(localized: "Regular")
+        case .large: String(localized: "Large")
+        }
+    }
+
+    var scale: CGFloat {
+        switch self {
+        case .regular: 1
+        case .large: 1.15
+        }
+    }
+
+    static func stored(in defaults: UserDefaults = .standard) -> TextSize {
+        defaults.value(forKey: SettingsKey.textSize, default: SettingsDefault.textSize)
+    }
+}
+
 /// The open notch's glass at one point of the Glass slider.
 struct GlassLook: Equatable, Sendable {
     /// Opacity of the black tint over the glass.
@@ -75,6 +100,44 @@ enum AppearanceLogic {
         let t = (s - pivot) / (1 - pivot)
         // The colour fades only a little: at 1 - 0.6t a chosen colour all but vanished.
         return GlassLook(darkness: base - 0.22 * t, frost: 0, wash: 1 - 0.3 * t)
+    }
+
+    /// How opaque the notch's quieter text is (readable on the glass and its cards), and
+    /// what's hidden or switched off.
+    static let dimText = 0.84, faintText = 0.5
+    /// What the blur makes of a white desktop, the hardest one to read on (measured).
+    static let brightestBlur = 0.645
+
+    /// The glass over a white desktop, `accent` washed over it at `wash` and a card on top.
+    static func brightest(_ look: GlassLook, accent: AccentColor, wash: Double, shade: Double) -> AccentColor {
+        AccentColor.white(brightestBlur)
+            .under(.white(0), opacity: look.darkness)
+            .under(.white(0.13), opacity: look.frost)
+            .under(accent, opacity: wash)
+            .under(.white(0), opacity: shade)
+            .under(.white(1), opacity: 0.055)
+    }
+
+    /// The quieter text on `background`.
+    static func dimContrast(on background: AccentColor) -> Double {
+        AccentColor.contrast(background.under(.white(1), opacity: dimText), background)
+    }
+
+    /// How much black goes over the wash of `accent` so that small text stays readable whatever
+    /// the desktop: a light colour (yellow, green) needs more than a dark one. Clearer glass
+    /// than the default is asked for, so it settles for less contrast.
+    static func shade(accent: AccentColor, wash: Double, strength: Double) -> Double {
+        let look = glass(strength: strength)
+        let clearer = min(1, max(0, (strength - 0.6) / 0.4))
+        let wanted = 4.5 - 1.5 * clearer
+        return stride(from: 0.14 * look.wash, through: 0.6, by: 0.02).first {
+            dimContrast(on: brightest(look, accent: accent, wash: wash, shade: $0)) >= wanted
+        } ?? 0.6
+    }
+
+    /// Black rather than white text on a light `colour` (the yellow tab's own button).
+    static func wantsDarkText(on colour: AccentColor) -> Bool {
+        AccentColor.contrast(.white(1), colour) < 2.6
     }
 
     /// Real notches can't be drawn as a pill: the camera cutout would show.

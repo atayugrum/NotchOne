@@ -9,6 +9,29 @@ struct AccentColor: Equatable, Sendable {
 
     var color: Color { Color(red: red, green: green, blue: blue) }
 
+    /// WCAG relative luminance: 0 black, 1 white.
+    var luminance: Double {
+        func linear(_ v: Double) -> Double { v <= 0.04045 ? max(0, v) / 12.92 : pow((v + 0.055) / 1.055, 2.4) }
+        return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue)
+    }
+
+    /// `other` laid over this one at `opacity`.
+    func under(_ other: AccentColor, opacity: Double) -> AccentColor {
+        AccentColor(
+            red: red + (other.red - red) * opacity,
+            green: green + (other.green - green) * opacity,
+            blue: blue + (other.blue - blue) * opacity
+        )
+    }
+
+    /// WCAG contrast between two colours, 1 to 21.
+    static func contrast(_ a: AccentColor, _ b: AccentColor) -> Double {
+        let (x, y) = (a.luminance + 0.05, b.luminance + 0.05)
+        return max(x, y) / min(x, y)
+    }
+
+    static func white(_ amount: Double) -> AccentColor { AccentColor(red: amount, green: amount, blue: amount) }
+
     /// Neutral graphite, used when there's no artwork or it has no real colour.
     static let graphite = AccentColor(red: 0.42, green: 0.44, blue: 0.48)
 

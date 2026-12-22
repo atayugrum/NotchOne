@@ -196,3 +196,36 @@ struct UnavailableTabTests {
         #expect(AppearanceLogic.tabs(order: "translate,home", hidden: "", unavailable: []).contains(.translate))
     }
 }
+
+struct ReadableTextTests {
+    /// Colours as they come out on screen: the tabs' own and the hardest an album or the
+    /// colour picker gives.
+    static let washes: [AccentColor] = [
+        .graphite, AccentColor(red: 1, green: 0.84, blue: 0), AccentColor(red: 0.19, green: 0.82, blue: 0.35),
+        AccentColor(red: 1, green: 0.27, blue: 0.23), AccentColor(red: 0.37, green: 0.36, blue: 0.9),
+        AccentColor(red: 0.39, green: 0.9, blue: 0.89), AccentColor(red: 0.9, green: 0.9, blue: 0.36),
+    ]
+
+    /// The notch's quieter text over a white desktop, at the top and the bottom of the wash.
+    @Test(arguments: washes)
+    func dimTextReadsOnABrightDesktop(_ accent: AccentColor) {
+        for (strength, wanted) in [(0.0, 4.5), (0.3, 4.5), (0.6, 4.5), (1.0, 3.0)] {
+            let look = AppearanceLogic.glass(strength: strength)
+            for wash in [0.22 * look.wash, 0.44 * look.wash] {
+                let shade = AppearanceLogic.shade(accent: accent, wash: wash, strength: strength)
+                let background = AppearanceLogic.brightest(look, accent: accent, wash: wash, shade: shade)
+                #expect(AppearanceLogic.dimContrast(on: background) >= wanted, "\(accent) at \(strength): shade \(shade)")
+            }
+        }
+    }
+
+    @Test func contrastIsTheUsualOne() {
+        #expect(abs(AccentColor.contrast(.white(1), .white(0)) - 21) < 0.01)
+        #expect(abs(AccentColor.contrast(.white(0.5), .white(0.5)) - 1) < 0.001)
+    }
+
+    @Test func aLightTabNameIsWrittenInBlack() {
+        #expect(AppearanceLogic.wantsDarkText(on: AccentColor(red: 1, green: 0.84, blue: 0)))
+        #expect(!AppearanceLogic.wantsDarkText(on: AccentColor(red: 0.37, green: 0.36, blue: 0.9)))
+    }
+}

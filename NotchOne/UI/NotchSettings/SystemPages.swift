@@ -5,6 +5,29 @@ import SwiftUI
 
 // MARK: - Integrations
 
+/// What this macOS no longer lets NotchOne do; nothing at all while everything works.
+struct MissingFeaturesGroup: View {
+    var body: some View {
+        let missing = SystemFeatures.shared.missing
+        if !missing.isEmpty {
+            SettingsGroup(
+                title: "Not on this macOS",
+                footer: "These use parts of macOS that Apple can change. An update of NotchOne may bring them back."
+            ) {
+                ForEach(missing) { feature in
+                    if feature != missing.first { RowDivider() }
+                    SettingsRow(title: feature.title, detail: feature.fallback) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .font(Typo.icon(12))
+                            .foregroundStyle(.orange)
+                            .accessibilityLabel("Not available on this version of macOS.")
+                    }
+                }
+            }
+        }
+    }
+}
+
 struct IntegrationsPage: View {
     @AppStorage(SettingsKey.mediaKeysEnabled) private var mediaKeysEnabled = SettingsDefault.mediaKeysEnabled
     @AppStorage(SettingsKey.batteryAlertsEnabled) private var batteryAlertsEnabled = SettingsDefault.batteryAlertsEnabled
@@ -15,7 +38,7 @@ struct IntegrationsPage: View {
     private var focusIndicatorEnabled = SettingsDefault.focusIndicatorEnabled
     @AppStorage(SettingsKey.notificationsEnabled) private var notificationsEnabled = SettingsDefault.notificationsEnabled
     @AppStorage(SettingsKey.notificationsHideBanners) private var notificationsHideBanners = SettingsDefault.notificationsHideBanners
-    @State private var accessibilityTrusted = AXIsProcessTrusted()
+    @State private var access = AccessibilityAccess.current
     /// Watched: Bluetooth alerts start once Bluetooth has been asked for.
     @AppStorage(PermissionGate.key) private var requestedPermissions = ""
 
@@ -28,25 +51,25 @@ struct IntegrationsPage: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.l) {
+            MissingFeaturesGroup()
             SettingsGroup(
                 title: "Notifications",
                 footer: "Reads notifications from their banners through Accessibility. They're shown for a few seconds, kept in the Notifications tab until NotchOne quits, and never written to disk. A notification that's hidden here may not stay in Notification Center."
             ) {
                 ToggleRow(
                     title: "Show notifications in the notch",
-                    detail: notificationsEnabled && !accessibilityTrusted ? "Needs Accessibility permission to see the banners" : nil,
+                    detail: notificationsEnabled && access != .wholeMac ? "Needs Accessibility permission to see the banners" : nil,
                     isOn: $notificationsEnabled
                 )
                 if notificationsEnabled {
                     RowDivider()
-                    if accessibilityTrusted {
+                    if access == .wholeMac {
                         ToggleRow(title: "Hide the macOS banner", isOn: $notificationsHideBanners)
                     } else {
-                        SettingsRow(title: "Accessibility") {
+                        SettingsRow(title: "Accessibility", detail: AccessibilityAccess.steps(for: access)) {
                             PillButton(title: "Allow…") {
-                                SystemPromptWatcher.expectPrompt()
-                                let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
-                                accessibilityTrusted = AXIsProcessTrustedWithOptions(options)
+                                AccessibilityAccess.request()
+                                access = .current
                             }
                         }
                     }
@@ -71,15 +94,14 @@ struct IntegrationsPage: View {
             SettingsGroup(title: "System") {
                 ToggleRow(
                     title: "Volume, brightness & keyboard light in the notch",
-                    detail: mediaKeysEnabled && !accessibilityTrusted ? "Needs Accessibility permission to see the keys" : nil,
+                    detail: mediaKeysEnabled && access != .wholeMac ? "Needs Accessibility permission to see the keys" : nil,
                     isOn: $mediaKeysEnabled
                 )
-                if mediaKeysEnabled && !accessibilityTrusted {
-                    SettingsRow(title: "Accessibility") {
+                if mediaKeysEnabled && access != .wholeMac {
+                    SettingsRow(title: "Accessibility", detail: AccessibilityAccess.steps(for: access)) {
                         PillButton(title: "Allow…") {
-                            SystemPromptWatcher.expectPrompt()
-                            let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
-                            accessibilityTrusted = AXIsProcessTrustedWithOptions(options)
+                            AccessibilityAccess.request()
+                            access = .current
                         }
                     }
                 }
@@ -98,7 +120,7 @@ struct IntegrationsPage: View {
         .task {
             // Picks up Accessibility once it's granted in System Settings.
             while !Task.isCancelled {
-                accessibilityTrusted = AXIsProcessTrusted()
+                access = .current
                 try? await Task.sleep(for: .seconds(2))
             }
         }
@@ -140,7 +162,7 @@ private struct CommandLineGroup: View {
 struct PrivacyPage: View {
     let calendar: CalendarStore
     let weather: WeatherStore
-    @State private var accessibilityTrusted = AXIsProcessTrusted()
+    @State private var access = AccessibilityAccess.current
     @State private var automation = AutomationCheck.shared.state()
     @State private var bluetoothGranted = PermissionGate.isGranted(.bluetooth)
     @State private var location = CLLocationManager().authorizationStatus
@@ -186,15 +208,17 @@ struct PrivacyPage: View {
                 DataRow(symbol: "waveform", title: "Sound bars", detail: "Five levels of what your Mac plays, only while the bars are shown; nothing is recorded")
             }
             SettingsGroup(title: "Permissions") {
-                SettingsRow(title: "Accessibility", detail: "Volume and brightness keys, translating the selection, and controlling players other than Music and Spotify") {
-                    if accessibilityTrusted {
+                SettingsRow(
+                    title: "Accessibility",
+                    detail: AccessibilityAccess.steps(for: access)
+                        ?? "Volume and brightness keys, translating the selection, and controlling players other than Music and Spotify"
+                ) {
+                    if access == .wholeMac {
                         GrantedBadge()
                     } else {
                         PillButton(title: "Grant…") {
-                            // Shows the system prompt that links to Privacy & Security > Accessibility.
-                            SystemPromptWatcher.expectPrompt()
-                            let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
-                            accessibilityTrusted = AXIsProcessTrustedWithOptions(options)
+                            AccessibilityAccess.request()
+                            access = .current
                         }
                     }
                 }
@@ -288,7 +312,7 @@ struct PrivacyPage: View {
         .task {
             // Only while this page is open: pick up the permission once granted.
             while !Task.isCancelled {
-                accessibilityTrusted = AXIsProcessTrusted()
+                access = .current
                 automation = AutomationCheck.shared.state()
                 if automation != .unknown { automationNeedsPlayer = false }
                 bluetoothGranted = PermissionGate.isGranted(.bluetooth)
@@ -308,7 +332,7 @@ private struct DataRow: View {
 
     var body: some View {
         HStack(spacing: Space.s) {
-            Image(systemName: symbol).font(Typo.icon(11)).frame(width: 18).foregroundStyle(.secondary)
+            Image(systemName: symbol).font(Typo.icon(11)).frame(width: 18).foregroundStyle(Palette.dim)
             SettingsRow(title: title, detail: detail) { EmptyView() }
         }
     }
@@ -343,8 +367,8 @@ struct AboutPage: View {
                         .frame(width: 44, height: 44)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("NotchOne").font(Typo.title)
-                        Text(version).font(Typo.micro).foregroundStyle(.secondary)
-                        Text("Free, with no accounts or tracking.").font(Typo.micro).foregroundStyle(.secondary)
+                        Text(version).font(Typo.micro).foregroundStyle(Palette.dim)
+                        Text("Free, with no accounts or tracking.").font(Typo.micro).foregroundStyle(Palette.dim)
                     }
                 }
                 .padding(.vertical, Space.s)

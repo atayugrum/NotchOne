@@ -19,11 +19,12 @@ struct SearchPanel: View {
         )
         VStack(alignment: .leading, spacing: Space.s) {
             HStack(spacing: Space.s) {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                Image(systemName: "magnifyingglass").foregroundStyle(Palette.dim).accessibilityHidden(true)
                 TextField("Search clipboard, shelf and tabs", text: $query)
                     .textFieldStyle(.plain)
-                    .font(.system(size: 14, weight: .medium))
+                    .font(Typo.text(14, weight: .medium))
                     .focused($focused)
+                    .accessibilityLabel("Search")
                     .onSubmit { run(results) }
                     .onKeyPress(characters: .decimalDigits, phases: .down) { press in
                         guard press.modifiers == .command,
@@ -38,7 +39,7 @@ struct SearchPanel: View {
                         model.close()
                         return .handled
                     }
-                Text(HotKey.palette.display).font(Typo.micro).foregroundStyle(.tertiary)
+                Text(HotKey.palette.display).font(Typo.micro).foregroundStyle(Palette.dim)
             }
             .padding(.horizontal, Space.m)
             .frame(height: 32)
@@ -50,15 +51,16 @@ struct SearchPanel: View {
                 VStack(spacing: 2) {
                     ForEach(Array(results.enumerated()), id: \.element.id) { index, result in
                         row(result, isSelected: index == selection)
-                            .onTapGesture {
+                            .clickable {
                                 selection = index
                                 run(results)
                             }
+                            .accessibilityAddTraits(index == selection ? .isSelected : [])
                     }
                     if results.isEmpty {
                         Text(query.isEmpty ? "Nothing copied yet" : "No matches")
                             .font(Typo.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Palette.dim)
                             .padding(.top, Space.s)
                     }
                 }
@@ -88,10 +90,10 @@ struct SearchPanel: View {
             Image(systemName: result.symbol)
                 .font(Typo.icon(11))
                 .frame(width: 18)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.dim)
             Text(result.title).font(Typo.body).lineLimit(1)
             Spacer(minLength: Space.s)
-            Text(result.subtitle).font(Typo.micro).foregroundStyle(.secondary).lineLimit(1)
+            Text(result.subtitle).font(Typo.micro).foregroundStyle(Palette.dim).lineLimit(1)
         }
         .padding(.horizontal, Space.s)
         .frame(height: 26)

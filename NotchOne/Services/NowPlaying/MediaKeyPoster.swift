@@ -22,7 +22,7 @@ enum MediaKeyPoster {
     /// Returns false when Accessibility isn't granted (nothing is sent).
     @discardableResult
     static func post(_ command: PlayerCommand) -> Bool {
-        guard AXIsProcessTrusted() else { return false }
+        guard AccessibilityAccess.isAllowed else { return false }
         let code = keyCode(for: command)
         for down in [true, false] {
             guard let event = NSEvent.otherEvent(

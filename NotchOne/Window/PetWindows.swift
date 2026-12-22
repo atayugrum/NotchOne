@@ -148,8 +148,10 @@ final class RoamingPetLook {
     var facesLeft = false
     /// Bumped to float a few hearts.
     var hearts = 0
-    /// A frame picked by the movement (a jump), instead of the animation's own timing.
-    var frame: Int?
+    /// How far into the cycle he is, picked by the movement (a jump) instead of by time.
+    var phase: Double?
+    /// How fast the cycle plays, so his paws keep up with the ground.
+    var rate = 1.0
     /// Hanging from a balloon, on his way in or out of the notch.
     var balloon = false
     /// Smaller, settling into (or stepping out of) his seat beside the notch.
@@ -162,19 +164,22 @@ final class RoamingPetLook {
     /// While he's held, only the dangling pose shows, whatever else asks to show something.
     var isHeld = false
 
-    func show(_ next: PetAnimation, loops: Bool = true, playing: Bool = true) {
+    func show(_ next: PetAnimation, loops: Bool = true, playing: Bool = true, rate: Double = 1) {
         guard !isHeld || next == .held else { return }
-        frame = nil
+        phase = nil
+        self.rate = rate
         animation = next
         self.loops = loops
         started = Date()
         isPlaying = playing
     }
 
-    /// Holds the current frame (not while held: he keeps dangling).
+    /// Stops where he stands (not while held: he keeps dangling).
     func pause() {
         guard !isHeld else { return }
         isPlaying = false
+        // Out of a walk or run he stands on all fours (how a stretch begins), not frozen in mid-stride.
+        if animation == .walk || animation == .run { animation = .stretch }
     }
 }
 
@@ -191,7 +196,7 @@ struct RoamingPetView: View {
     @AppStorage(SettingsKey.petAccessory) private var accessory = SettingsDefault.petAccessory
 
     private var facing: Bool {
-        [.walk, .run, .carry, .jump, .eat].contains(look.animation) && look.facesLeft
+        look.animation.isSideView && look.facesLeft
     }
 
     var body: some View {
@@ -201,7 +206,7 @@ struct RoamingPetView: View {
                 if look.balloon {
                     // Swaying gently under the balloon.
                     hanging
-                        .phaseAnimator([-5.0, 5.0]) { content, angle in
+                        .phaseAnimator(Motion.isReduced ? [0.0] : [-5.0, 5.0]) { content, angle in
                             content.rotationEffect(.degrees(angle), anchor: .top)
                         } animation: { _ in
                             .easeInOut(duration: 0.9)
@@ -240,7 +245,8 @@ struct RoamingPetView: View {
             isPlaying: look.isPlaying,
             loops: look.loops,
             flipped: facing,
-            frame: look.frame,
+            phase: look.phase,
+            rate: look.rate,
             outfit: activity.pashaOutfit,
             height: size
         )
@@ -303,7 +309,7 @@ struct PetHearts: View {
                     } keyframes: { _ in
                         KeyframeTrack(\.rise) {
                             LinearKeyframe(0, duration: 0.01 + Double(index) * 0.08)
-                            CubicKeyframe(34, duration: 1.1)
+                            CubicKeyframe(Motion.isReduced ? 0 : 34, duration: 1.1)
                         }
                         KeyframeTrack(\.opacity) {
                             LinearKeyframe(0, duration: 0.01 + Double(index) * 0.08)
@@ -503,7 +509,7 @@ private struct BubbleView: View {
         .opacity(shown ? 1 : 0)
         .contentShape(Rectangle())
         .onTapGesture(perform: onTap)
-        .onAppear { withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { shown = true } }
+        .onAppear { withAnimation(Motion.spring(response: 0.35, damping: 0.7)) { shown = true } }
         .help(String(localized: "Click to give it to him"))
     }
 }

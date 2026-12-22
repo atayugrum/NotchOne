@@ -110,12 +110,14 @@ private struct HomeLevelSlider: View {
                     .fill(.white)
                     .frame(height: fill)
                     .animation(.easeOut(duration: 0.08), value: level)
-                Image(systemName: symbol(level))
-                    .font(.system(size: 12, weight: .semibold))
-                    // Dark on the white fill, light on the empty bar.
-                    .foregroundStyle(fill > 22 ? Color.black.opacity(0.75) : .white)
-                    .contentTransition(.symbolEffect(.replace))
-                    .padding(.bottom, 8)
+                // Light on the empty bar, dark where the white fill has reached it.
+                icon(level).foregroundStyle(.white)
+                icon(level).foregroundStyle(.black.opacity(0.75))
+                    .mask(alignment: .bottom) {
+                        Rectangle()
+                            .frame(height: fill)
+                            .animation(.easeOut(duration: 0.08), value: level)
+                    }
             }
             .clipShape(shape)
             .contentShape(shape)
@@ -136,5 +138,12 @@ private struct HomeLevelSlider: View {
         .accessibilityAdjustableAction { direction in
             source.set(LevelMath.step(level, up: direction == .increment, fine: false))
         }
+    }
+
+    private func icon(_ level: Float) -> some View {
+        Image(systemName: symbol(level))
+            .font(Typo.text(12, weight: .semibold))
+            .contentTransition(.symbolEffect(.replace))
+            .padding(.bottom, 8)
     }
 }
