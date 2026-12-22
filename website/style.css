@@ -85,6 +85,8 @@ footer a, main a:not(.button), .page p a { color: var(--accent); }
   -webkit-mask-image: linear-gradient(#000 82%, transparent);
   mask-image: linear-gradient(#000 82%, transparent);
 }
+/* The tour reaches further down than the other pages: fade only what's below it. */
+.window img[src*="-tour"] { -webkit-mask-image: linear-gradient(#000 95%, transparent); mask-image: linear-gradient(#000 95%, transparent); }
 .window[data-direction="down"] img { transform: translateX(-50%) translateY(-26px) scale(.96); }
 .window img.is-active, .window[data-direction="down"] img.is-active { opacity: 1; transform: translateX(-50%); filter: none; }
 .js .progress { display: block; height: 2px; border-radius: 2px; background: var(--line); overflow: hidden; }

@@ -1,4 +1,5 @@
 import { panel } from "./panel.js";
+import { secured } from "./security.js";
 import { appBuild, country, isAuthorized, isPerson, isVisit, record, referrer, summary } from "./stats.js";
 
 // Serves the site and counts downloads, update checks and visits. /panel is the private dashboard.
@@ -49,21 +50,23 @@ async function site(context) {
   return response;
 }
 
-export default {
-  fetch(request, env, ctx) {
-    const context = { request, env, waitUntil: (work) => ctx.waitUntil(work) };
-    const { pathname } = new URL(request.url);
-    if (pathname === "/panel") return panelPage();
-    if (pathname === "/panel/data" && request.method === "POST") return panelData(context);
-    if (pathname === "/download") return download(context);
-    if (pathname === "/update.json") {
-      const build = appBuild(request);
-      if (build) {
-        record(context, "app-check", country(request));
-        record(context, "app-build", build);
-      }
-      return env.ASSETS.fetch(request);
+async function route(request, env, ctx) {
+  const context = { request, env, waitUntil: (work) => ctx.waitUntil(work) };
+  const { pathname } = new URL(request.url);
+  if (pathname === "/panel") return panelPage();
+  if (pathname === "/panel/data" && request.method === "POST") return panelData(context);
+  if (pathname === "/download") return download(context);
+  if (pathname === "/update.json") {
+    const build = appBuild(request);
+    if (build) {
+      record(context, "app-check", country(request));
+      record(context, "app-build", build);
     }
-    return site(context);
-  },
+    return env.ASSETS.fetch(request);
+  }
+  return site(context);
+}
+
+export default {
+  fetch: async (request, env, ctx) => secured(await route(request, env, ctx)),
 };

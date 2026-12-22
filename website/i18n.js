@@ -27,7 +27,7 @@
       "ch.compact.name": "Compact", "ch.compact.title": "Just one row", "ch.compact.text": "Compact mode keeps the notch small when you want less on screen.",
       "ch.settings.name": "Settings", "ch.settings.title": "Settings, right there", "ch.settings.text": "Everything is set up inside the notch, so you never leave what you're doing.",
       "ch.tour.name": "Tour", "ch.tour.title": "A short tour to start", "ch.tour.text": "The first launch shows you around, and each permission waits for your click.",
-      "nav.pasha": "Pasha", "pasha.tag": "New in 1.3", "pasha.title": "Meet Pasha.",
+      "nav.pasha": "Pasha", "pasha.tag": "The house dog", "pasha.title": "Meet Pasha.",
       "pasha.lead": "A golden retriever who lives in your notch. He floats down on a balloon to wander your screen, naps when you step away, and tells you when a meeting's about to start. Optional, and as quiet as you like.",
       "pasha.gardenSrc": "images/pasha/garden-en.webp", "pasha.gardenAlt": "Pasha's garden in the open notch: his house, toy box, bed and bowls",
       "pasha.gardenCaption": "His own tab: a garden with his house, bed, bowls and toy box. Day, night, rain and snow follow your weather.",
@@ -79,7 +79,7 @@
       "ch.compact.name": "Kompakt", "ch.compact.title": "Tek satır yeter", "ch.compact.text": "Ekranda daha az şey istediğinde kompakt mod notch'u küçük tutar.",
       "ch.settings.name": "Ayarlar", "ch.settings.title": "Ayarlar da burada", "ch.settings.text": "Her şey notch'un içinden ayarlanır, yaptığın işi bırakmana gerek kalmaz.",
       "ch.tour.name": "Tur", "ch.tour.title": "Başlangıçta kısa bir tur", "ch.tour.text": "İlk açılışta her şeyi gösterir, her izin de senin tıklamanı bekler.",
-      "nav.pasha": "Pasha", "pasha.tag": "1.3 ile yeni", "pasha.title": "Pasha'yla tanışın.",
+      "nav.pasha": "Pasha", "pasha.tag": "Evin köpeği", "pasha.title": "Pasha'yla tanış.",
       "pasha.lead": "Notch'unda yaşayan bir golden retriever. Ekranında gezmek için balonla süzülüp iner, sen uzaklaşınca uyuklar, toplantın başlamak üzereyken haber verir. İsteğe bağlı ve istediğin kadar sessiz.",
       "pasha.gardenSrc": "images/pasha/garden-tr.webp", "pasha.gardenAlt": "Açık notch'ta Pasha'nın bahçesi: kulübesi, oyuncak kutusu, yatağı ve kapları",
       "pasha.gardenCaption": "Kendi sekmesi: kulübesi, yatağı, kapları ve oyuncak kutusuyla bir bahçe. Gündüz, gece, yağmur ve kar senin havana göre.",
@@ -134,7 +134,7 @@
       "ch.compact.name": "Kompakt", "ch.compact.title": "Nur eine Zeile", "ch.compact.text": "Der Kompaktmodus hält die Notch klein, wenn du weniger auf dem Bildschirm willst.",
       "ch.settings.name": "Einstellungen", "ch.settings.title": "Einstellungen, direkt da", "ch.settings.text": "Alles wird in der Notch eingestellt, so musst du nie unterbrechen, was du gerade tust.",
       "ch.tour.name": "Tour", "ch.tour.title": "Eine kurze Tour zum Start", "ch.tour.text": "Beim ersten Start wirst du herumgeführt, und jede Berechtigung wartet auf deinen Klick.",
-      "nav.pasha": "Pasha", "pasha.tag": "Neu in 1.3", "pasha.title": "Lerne Pasha kennen.",
+      "nav.pasha": "Pasha", "pasha.tag": "Der Hund des Hauses", "pasha.title": "Lerne Pasha kennen.",
       "pasha.lead": "Ein Golden Retriever, der in deiner Notch wohnt. Er schwebt an einem Ballon herunter, um über deinen Bildschirm zu streifen, macht ein Nickerchen, wenn du weg bist, und sagt dir, wenn ein Meeting gleich beginnt. Optional und so leise, wie du willst.", "pasha.gardenSrc": "images/pasha/garden-en.webp", "pasha.gardenAlt": "Pashas Garten in der geöffneten Notch: sein Haus, seine Spielzeugkiste, sein Bett und seine Näpfe",
       "pasha.gardenCaption": "Sein eigener Tab: ein Garten mit Haus, Bett, Näpfen und Spielzeugkiste. Tag, Nacht, Regen und Schnee folgen deinem Wetter.", "pasha.shotNotch": "Neben der Notch, tanzend zu deiner Musik.", "pasha.shotNotchSrc": "images/pasha/real-notch-en.webp",
       "pasha.shotBalloon": "Am Ballon aus der Notch herunter.", "pasha.shotBalloonSrc": "images/pasha/real-balloon-en.webp", "pasha.shotSpeak": "Ein Hinweis, wenn ein Meeting gleich beginnt.",
@@ -187,7 +187,7 @@
       "ch.compact.name": "Compacto", "ch.compact.title": "Solo una fila", "ch.compact.text": "El modo compacto mantiene el notch pequeño cuando quieres menos cosas en pantalla.",
       "ch.settings.name": "Ajustes", "ch.settings.title": "Los ajustes, ahí mismo", "ch.settings.text": "Todo se configura dentro del notch, así que nunca dejas lo que estás haciendo.",
       "ch.tour.name": "Recorrido", "ch.tour.title": "Un breve recorrido para empezar", "ch.tour.text": "La primera vez que lo abres te enseña todo, y cada permiso espera a tu clic.",
-      "nav.pasha": "Pasha", "pasha.tag": "Novedad en la 1.3", "pasha.title": "Te presentamos a Pasha.",
+      "nav.pasha": "Pasha", "pasha.tag": "El perro de la casa", "pasha.title": "Te presentamos a Pasha.",
       "pasha.lead": "Un golden retriever que vive en tu notch. Baja flotando en un globo para pasear por tu pantalla, se echa la siesta cuando te alejas y te avisa cuando está a punto de empezar una reunión. Opcional, y tan discreto como quieras.", "pasha.gardenSrc": "images/pasha/garden-en.webp", "pasha.gardenAlt": "El jardín de Pasha en el notch abierto: su caseta, la caja de juguetes, la cama y los cuencos",
       "pasha.gardenCaption": "Su propia pestaña: un jardín con su caseta, cama, cuencos y caja de juguetes. El día, la noche, la lluvia y la nieve siguen tu tiempo.", "pasha.shotNotch": "Junto al notch, bailando con tu música.", "pasha.shotNotchSrc": "images/pasha/real-notch-en.webp",
       "pasha.shotBalloon": "Bajando del notch en un globo.", "pasha.shotBalloonSrc": "images/pasha/real-balloon-en.webp", "pasha.shotSpeak": "Un aviso cuando está a punto de empezar una reunión.",
@@ -232,6 +232,10 @@
     });
   };
 
+  // The app's screenshots come in Turkish too; the other languages show the English ones.
+  const screen = (src) => src.replace(/(-tr)?\.webp$/, current === "tr" ? "-tr.webp" : ".webp");
+  window.screenFor = screen;
+
   const text = (key) => strings[current][key] ?? strings.en[key] ?? "";
   window.t = text;
 
@@ -248,6 +252,7 @@
     document.querySelectorAll("[data-i18n-label]").forEach((node) => node.setAttribute("aria-label", text(node.dataset.i18nLabel)));
     document.querySelectorAll("[data-i18n-src]").forEach((node) => node.setAttribute("src", text(node.dataset.i18nSrc)));
     document.querySelectorAll("[data-i18n-alt]").forEach((node) => node.setAttribute("alt", text(node.dataset.i18nAlt)));
+    document.querySelectorAll('img[src^="images/screens/"]').forEach((node) => node.setAttribute("src", screen(node.getAttribute("src"))));
     markLanguage();
   }
 

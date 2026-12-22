@@ -17,6 +17,9 @@
     return tabs.appendChild(button);
   });
 
+  const describe = () => images.forEach((image, index) => { image.alt = chapters[index].querySelector(".eyebrow").textContent; });
+  describe();
+
   // How far the stage has scrolled while pinned, 0 to 1.
   const travel = () => stage.offsetHeight - innerHeight;
   const progress = () => Math.min(Math.max(-stage.getBoundingClientRect().top / travel(), 0), 1);
@@ -44,6 +47,7 @@
 
   addEventListener("langchange", () => {
     buttons.forEach((button, index) => { button.textContent = chapters[index].querySelector(".eyebrow").textContent; });
+    describe();
     update();
   });
 
@@ -73,12 +77,12 @@
 
   // Notch or pill, in the same window.
   const shapes = [...stage.querySelectorAll("[data-shape]")];
-  images.forEach((image) => {
-    image.dataset.notch = image.getAttribute("src");
-    new Image().src = image.dataset.pill;
-  });
+  images.forEach((image) => { image.dataset.notch = image.getAttribute("src"); });
+  const preload = () => images.forEach((image) => { new Image().src = window.screenFor(image.dataset.pill); });
+  preload();
+  addEventListener("langchange", preload);
   shapes.forEach((button) => button.addEventListener("click", () => {
     shapes.forEach((other) => other.setAttribute("aria-pressed", other === button));
-    images.forEach((image) => { image.src = image.dataset[button.dataset.shape]; });
+    images.forEach((image) => { image.src = window.screenFor(image.dataset[button.dataset.shape]); });
   }));
 })();
