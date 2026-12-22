@@ -4,15 +4,15 @@
 
 A free notch app for macOS: the notch (or a drawn notch on displays without one) becomes
 a small glass panel for what's playing, the weather, files, the clipboard, translation, calls, notifications, your
-external monitors and more. Pure Swift and SwiftUI with no third-party packages; no accounts, no analytics, and it
-idles at 0% CPU. In English and Turkish.
+external monitors and more. Pure Swift and SwiftUI with no third-party packages; no accounts, no tracking, and it
+idles at under 1% CPU. In English, Turkish, German and Spanish.
 
 <img src="website/images/screens/notch-home.webp" width="720" alt="Home in the notch: the time, the forecast and quick actions">
 
 
 ## Install
 
-**[Download NotchOne](https://notchone.one/download)** or visit [notchone.one](https://notchone.one). Unzip it and move NotchOne to Applications. It's signed and
+**[Download NotchOne](https://notchone.one/download)** or visit [notchone.one](https://notchone.one). Open it and drag NotchOne to Applications. It's signed and
 notarized by Apple. A short tour opens in the notch on the first launch; Settings → About shows it
 again. NotchOne checks for updates once a day (Settings → About) and installs
 one only if it's signed by the same developer.
@@ -147,6 +147,7 @@ Meeting mode reads "camera/microphone in use" without camera or microphone permi
 ```bash
 xcodegen generate
 xcodebuild -project NotchOne.xcodeproj -scheme NotchOne -derivedDataPath build test
+node --test worker/tests/*.test.js   # the site's worker
 open build/Build/Products/Debug/NotchOne.app
 ```
 
