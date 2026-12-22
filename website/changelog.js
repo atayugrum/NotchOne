@@ -3,6 +3,40 @@
 (() => {
   const releases = [
     {
+      label: { en: "Beta 6", tr: "Beta 6", de: "Beta 6", es: "Beta 6" },
+      date: "2026-12-22",
+      items: {
+        en: [
+          "Pasha moves like a real dog: every one of his motions is redrawn, and his paws keep up with the ground when he walks and runs.",
+          "Notifications show longer titles on two lines, and the notch grows to fit them. Rest the pointer on a tab's icon to see its name.",
+          "Easier to read: clearer text on the glass, and a Large text size in Settings → Appearance.",
+          "NotchOne follows the Mac's Reduce Motion setting, and its controls have names for VoiceOver.",
+          "Fixes: NotchOne uses far less memory when left running, the Allow buttons work on macOS 27.3, the Privacy page no longer freezes the app, volume and brightness show in the notch on external displays, and Pasha no longer vanishes after you call him home.",
+        ],
+        tr: [
+          "Pasha artık gerçek bir köpek gibi hareket ediyor: bütün hareketleri yeniden çizildi, yürürken ve koşarken patileri yere uyuyor.",
+          "Bildirimlerde uzun başlıklar iki satırda görünüyor, notch da onlara göre uzuyor. Adını görmek için imleci bir sekmenin simgesinin üstüne getir.",
+          "Daha kolay okunuyor: camın üstündeki yazılar daha belirgin, Ayarlar → Görünüm'de Büyük yazı boyutu var.",
+          "NotchOne, Mac'in Hareketi Azalt ayarına uyuyor; düğmelerinin VoiceOver için adları var.",
+          "Düzeltmeler: NotchOne uzun süre açık kalınca çok daha az bellek kullanıyor, İzin ver düğmeleri macOS 27.3'te çalışıyor, Gizlilik sayfası artık uygulamayı dondurmuyor, harici ekranlarda ses ve parlaklık notch'ta görünüyor, Pasha eve çağrıldıktan sonra artık kaybolmuyor.",
+        ],
+        de: [
+          "Pasha bewegt sich wie ein echter Hund: Jede seiner Bewegungen ist neu gezeichnet, und beim Gehen und Laufen passen seine Pfoten zum Boden.",
+          "Mitteilungen zeigen längere Titel in zwei Zeilen, und die Notch wächst mit. Halte den Zeiger auf das Symbol eines Tabs, um seinen Namen zu sehen.",
+          "Besser lesbar: deutlicherer Text auf dem Glas und eine große Textgröße unter Einstellungen → Erscheinungsbild.",
+          "NotchOne beachtet die Mac-Einstellung „Bewegung reduzieren“, und seine Bedienelemente haben Namen für VoiceOver.",
+          "Fehlerbehebungen: NotchOne braucht im Dauerbetrieb viel weniger Speicher, die Erlauben-Tasten funktionieren unter macOS 27.3, die Seite „Datenschutz“ friert die App nicht mehr ein, Lautstärke und Helligkeit erscheinen auf externen Bildschirmen in der Notch, und Pasha verschwindet nicht mehr, nachdem du ihn nach Hause gerufen hast.",
+        ],
+        es: [
+          "Pasha se mueve como un perro de verdad: todos sus movimientos están redibujados y, al andar y correr, sus patas siguen el suelo.",
+          "Las notificaciones muestran los títulos largos en dos líneas y el notch crece para que quepan. Deja el puntero sobre el icono de una pestaña para ver su nombre.",
+          "Más fácil de leer: texto más claro sobre el cristal y un tamaño de texto grande en Ajustes → Apariencia.",
+          "NotchOne respeta el ajuste Reducir movimiento del Mac, y sus controles tienen nombre para VoiceOver.",
+          "Correcciones: NotchOne usa mucha menos memoria cuando lleva tiempo abierto, los botones Permitir funcionan en macOS 27.3, la página Privacidad ya no congela la app, el volumen y el brillo se ven en el notch en pantallas externas, y Pasha ya no desaparece después de llamarlo a casa.",
+        ],
+      },
+    },
+    {
       label: { en: "Beta 5", tr: "Beta 5", de: "Beta 5", es: "Beta 5" },
       date: "2026-12-21",
       items: {
