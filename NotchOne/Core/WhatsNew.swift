@@ -15,6 +15,13 @@ enum WhatsNew {
     /// Newest first. Add the coming release at the top when its build is made.
     static var releases: [ReleaseNotes] {
         [
+            ReleaseNotes(version: "0.9.6", items: [
+                String(localized: "Pasha moves like a real dog: every one of his motions is redrawn, and his paws keep up with the ground when he walks and runs."),
+                String(localized: "Notifications show longer titles on two lines, and the notch grows to fit them. Rest the pointer on a tab's icon to see its name."),
+                String(localized: "Easier to read: clearer text on the glass, and a Large text size in Settings → Appearance."),
+                String(localized: "NotchOne follows the Mac's Reduce Motion setting, and its controls have names for VoiceOver."),
+                String(localized: "Fixes: NotchOne uses far less memory when left running, the Allow buttons work on macOS 27.3, the Privacy page no longer freezes the app, volume and brightness show in the notch on external displays, and Pasha no longer vanishes after you call him home."),
+            ]),
             ReleaseNotes(version: "0.9.5", items: [
                 String(localized: "Fixes: a monitor NotchOne took out of the display layout always comes back now, also when NotchOne quits unexpectedly."),
             ]),
