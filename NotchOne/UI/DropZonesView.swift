@@ -193,10 +193,7 @@ struct DragHeader: View {
 
     var body: some View {
         HStack(spacing: Space.s) {
-            Image(nsImage: thumbnail ?? NSWorkspace.shared.icon(forFile: urls.first?.path ?? "/"))
-                .resizable()
-                .aspectRatio(contentMode: .fit)
-                .frame(width: 24, height: 24)
+            FileImage(url: urls.first ?? URL(fileURLWithPath: "/"), preview: thumbnail, size: 24)
                 .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
                 .overlay(alignment: .topTrailing) {
                     if urls.count > 1 {

@@ -212,7 +212,12 @@ final class NowPlayingService: PlayerControlling {
         #endif
         // No artwork is available for other apps; show the app's icon instead.
         if info.source == .system {
-            activity.artwork = AppInfo.icon(for: info.appBundleID)
+            guard let app = info.appBundleID.flatMap(AppInfo.url) else { return }
+            artworkTask = Task {
+                let icon = await SystemIcons.shared.icon(for: app, pixels: 512)
+                guard !Task.isCancelled, artworkKey == key else { return }
+                activity.artwork = icon
+            }
             return
         }
 

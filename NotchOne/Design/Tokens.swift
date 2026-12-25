@@ -112,5 +112,6 @@ enum Palette {
     /// window and are hard to read on the coloured glass.
     static let dim = Color.white.opacity(AppearanceLogic.dimText)
     static let faint = Color.white.opacity(AppearanceLogic.faintText)
+    static let prompt = Color.white.opacity(AppearanceLogic.promptText)
     static let track = Color.white.opacity(0.18)
 }

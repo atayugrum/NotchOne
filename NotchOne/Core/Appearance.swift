@@ -105,6 +105,8 @@ enum AppearanceLogic {
     /// How opaque the notch's quieter text is (readable on the glass and its cards), and
     /// what's hidden or switched off.
     static let dimText = 0.84, faintText = 0.5
+    /// The hint in an empty text field, as macOS 26 draws it.
+    static let promptText = 0.58
     /// What the blur makes of a white desktop, the hardest one to read on (measured).
     static let brightestBlur = 0.645
 

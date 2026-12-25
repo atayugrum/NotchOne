@@ -74,10 +74,8 @@ private struct ClipboardCard: View {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             HStack(spacing: 4) {
-                if let icon = AppInfo.icon(for: item.sourceBundleID) {
-                    Image(nsImage: icon)
-                        .resizable()
-                        .frame(width: 12, height: 12)
+                if let app = item.sourceBundleID.flatMap(AppInfo.url) {
+                    SystemIcon(url: app, size: 12, symbol: "app")
                 }
                 if isHovering, let actions, !actions.list.isEmpty {
                     ForEach(actions.list, id: \.self) { action in
@@ -144,9 +142,7 @@ private struct ClipboardCard: View {
         case .files(let urls):
             HStack(spacing: 6) {
                 if let first = urls.first {
-                    Image(nsImage: NSWorkspace.shared.icon(forFile: first.path))
-                        .resizable()
-                        .frame(width: 28, height: 28)
+                    SystemIcon(url: first, size: 28)
                 }
                 Text(urls.count == 1 ? urls[0].lastPathComponent : String(localized: "\(urls.count) files"))
                     .font(Typo.text(11))

@@ -247,3 +247,10 @@ extension CardMessage where Actions == EmptyView {
         self.init(symbol: symbol, tint: tint, title: title, detail: detail, actions: { EmptyView() })
     }
 }
+
+extension TextField where Label == Text {
+    /// A field whose hint can be read on the glass: macOS 14 and 15 draw it at a quarter of white.
+    init(hint: LocalizedStringKey, text: Binding<String>, axis: Axis = .horizontal) {
+        self.init(hint, text: text, prompt: Text(hint).foregroundStyle(Palette.prompt), axis: axis)
+    }
+}

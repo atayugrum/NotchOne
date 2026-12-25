@@ -70,9 +70,7 @@ private struct ShelfItemView: View {
 
     var body: some View {
         VStack(spacing: 4) {
-            Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
-                .resizable()
-                .frame(width: 60, height: 60)
+            SystemIcon(url: url, size: 60)
             Text(url.lastPathComponent)
                 .font(Typo.caption)
                 .lineLimit(3)
@@ -113,9 +111,7 @@ private struct PendingShelfItemView: View {
 
     var body: some View {
         VStack(spacing: 4) {
-            Image(nsImage: NSWorkspace.shared.icon(forFile: item.source.path))
-                .resizable()
-                .frame(width: 60, height: 60)
+            SystemIcon(url: item.source, size: 60)
                 .opacity(0.35)
                 .overlay {
                     SpinnerView(tint: .white).frame(width: 18, height: 18)
