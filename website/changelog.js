@@ -3,6 +3,32 @@
 (() => {
   const releases = [
     {
+      label: { en: "Beta 7", tr: "Beta 7", de: "Beta 7", es: "Beta 7" },
+      date: "2026-12-25",
+      items: {
+        en: [
+          "Pasha's run, a little game in his garden: press Run on his tab and jump over what's in his way, through eight levels in eight places or on and on without end.",
+          "Balls and bones on the way earn him stars. All 24 of them bring him a superhero cape, to wear in the notch and out on the screen.",
+          "His clothes fit him from every side: the raincoat covers his back, the scarf goes round his neck and flies behind him, and hats stay on when he tilts his head.",
+        ],
+        tr: [
+          "Pasha'nın koşusu, bahçesinde küçük bir oyun: sekmesindeki Koş'a bas ve önüne çıkanların üstünden atla. Sekiz ayrı yerde sekiz bölüm var, bir de hiç bitmeyen koşu.",
+          "Yoldaki toplar ve kemikler ona yıldız kazandırıyor. 24 yıldızın hepsi bir süper kahraman pelerini getiriyor; onu notch'ta da ekranda da giyebiliyor.",
+          "Kıyafetleri artık her yandan üstüne oturuyor: yağmurluk sırtını örtüyor, atkı boynunu sarıp arkasında uçuşuyor, başını eğince şapkası yerinde kalıyor.",
+        ],
+        de: [
+          "Pashas Lauf, ein kleines Spiel in seinem Garten: Klick in seinem Tab auf „Rennen“ und spring über alles, was im Weg ist, durch acht Level an acht Orten oder endlos weiter.",
+          "Bälle und Knochen unterwegs bringen ihm Sterne. Alle 24 zusammen bringen ihm einen Superheldenumhang, für die Notch und draußen auf dem Bildschirm.",
+          "Seine Kleidung sitzt jetzt von allen Seiten: Der Regenmantel bedeckt seinen Rücken, der Schal liegt um seinen Hals und flattert hinter ihm her, und Mützen bleiben sitzen, wenn er den Kopf neigt.",
+        ],
+        es: [
+          "La carrera de Pasha, un pequeño juego en su jardín: pulsa Correr en su pestaña y salta lo que encuentre en el camino, en ocho niveles y ocho lugares o sin fin.",
+          "Las pelotas y los huesos del camino le dan estrellas. Las 24 le consiguen una capa de superhéroe, para el notch y para la pantalla.",
+          "Su ropa le queda bien desde todos los lados: el impermeable le cubre el lomo, la bufanda le rodea el cuello y ondea tras él, y los gorros no se mueven cuando ladea la cabeza.",
+        ],
+      },
+    },
+    {
       label: { en: "Beta 6", tr: "Beta 6", de: "Beta 6", es: "Beta 6" },
       date: "2026-12-22",
       items: {
