@@ -178,8 +178,7 @@ struct SliderRow: View {
     }
 
     nonisolated static func nearest(_ value: Double, step: Double?, in range: ClosedRange<Double>) -> Double {
-        guard let step else { return value }
-        let whole = range.lowerBound + ((value - range.lowerBound) / step).rounded() * step
+        let whole = step.map { range.lowerBound + ((value - range.lowerBound) / $0).rounded() * $0 } ?? value
         return min(max(whole, range.lowerBound), range.upperBound)
     }
 
@@ -191,6 +190,11 @@ struct SliderRow: View {
                     .frame(width: 160)
                     .accessibilityLabel(title)
                     .accessibilityValue(format(value))
+                    .accessibilityAdjustableAction { direction in
+                        // Of its own accord it moves by a tenth of the range, past most of the steps.
+                        let by = step ?? (range.upperBound - range.lowerBound) / 10
+                        stepped.wrappedValue = value + (direction == .increment ? by : -by)
+                    }
                 Text(format(value))
                     .font(Typo.number(11, weight: .medium))
                     .foregroundStyle(Palette.dim)

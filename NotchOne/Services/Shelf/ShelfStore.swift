@@ -49,13 +49,16 @@ final class ShelfStore {
         NSWorkspace.shared.activateFileViewerSelecting([url])
     }
 
+    /// Asking for AirDrop asks macOS's icon service too: only once that has answered, which the
+    /// icons on the shelf find out.
     var canAirDrop: Bool {
-        guard !items.isEmpty, let service = NSSharingService(named: .sendViaAirDrop) else { return false }
+        guard !items.isEmpty, SystemIcons.shared.hasAnswered, let service = NSSharingService(named: .sendViaAirDrop) else { return false }
         return service.canPerform(withItems: items)
     }
 
     func airDropAll() {
-        guard let service = NSSharingService(named: .sendViaAirDrop), service.canPerform(withItems: items) else { return }
+        guard SystemIcons.shared.hasAnswered, let service = NSSharingService(named: .sendViaAirDrop),
+              service.canPerform(withItems: items) else { return }
         service.perform(withItems: items)
     }
 

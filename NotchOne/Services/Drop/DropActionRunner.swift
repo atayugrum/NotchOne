@@ -20,11 +20,16 @@ final class DropActionRunner {
         case .shelf:
             shelf.add(urls)
         case .airDrop:
-            guard let service = NSSharingService(named: .sendViaAirDrop), service.canPerform(withItems: urls) else {
-                live.handle(.say(text: String(localized: "AirDrop isn't available")))
-                return
+            Task {
+                // NSSharingService waits for macOS's icon service; see `SystemIcons`.
+                guard await SystemIcons.shared.answers(), let service = NSSharingService(named: .sendViaAirDrop),
+                      service.canPerform(withItems: urls)
+                else {
+                    live.handle(.say(text: String(localized: "AirDrop isn't available")))
+                    return
+                }
+                service.perform(withItems: urls)
             }
-            service.perform(withItems: urls)
         case .copyPath:
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(urls.map(\.path).joined(separator: "\n"), forType: .string)
