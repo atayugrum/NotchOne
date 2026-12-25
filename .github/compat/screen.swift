@@ -4,6 +4,7 @@ import AppKit
 // wait <pid> <seconds>   until that app has a window at the top of the screen; prints how long it took
 // point <dx> <y>         moves the pointer there, dx from the middle of the screen
 // scroll <lines>         turns the wheel where the pointer is
+// transparency           true when the Mac reduces transparency
 let args = CommandLine.arguments
 switch args[1] {
 case "wallpaper":
@@ -49,10 +50,14 @@ case "point":
         usleep(15_000)
     }
 case "scroll":
+    let at = CGEvent(source: nil)!.location
     for _ in 0..<abs(Int(args[2])!) {
-        CGEvent(scrollWheelEvent2Source: nil, units: .line, wheelCount: 1, wheel1: Int(args[2])! < 0 ? -1 : 1, wheel2: 0, wheel3: 0)!.post(tap: .cghidEventTap)
+        let turn = CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: Int(args[2])! < 0 ? -30 : 30, wheel2: 0, wheel3: 0)!
+        turn.location = at
+        turn.post(tap: .cgSessionEventTap)
         usleep(20_000)
     }
     usleep(500_000)
+case "transparency": print(NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency)
 default: exit(64)
 }

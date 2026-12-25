@@ -14,7 +14,12 @@ note "macOS $(sw_vers -productVersion) ($(sw_vers -buildVersion)) $(uname -m)"
 
 SCREEN=$TMPDIR/notchone-screen
 [ -x $SCREEN ] || swiftc -O ${0:A:h}/screen.swift -o $SCREEN || { note "no screen helper"; exit 1; }
+# GitHub's Macs reduce transparency, which turns NotchOne's glass off too.
+sudo defaults write com.apple.universalaccess reduceTransparency -bool false
+defaults write com.apple.universalaccess reduceTransparency -bool false 2>/dev/null
+killall SystemUIServer Dock ControlCenter 2>/dev/null; sleep 3
 $SCREEN wallpaper $TMPDIR/wallpaper.png; sleep 1
+note "transparency reduced: $($SCREEN transparency)"
 
 # Through `open`, so macOS asks for permissions in NotchOne's name and not the shell's.
 start() { # log-name args...
@@ -22,7 +27,12 @@ start() { # log-name args...
   open -n --stdout $log --stderr $log $APP --args "$@" || problem "open failed"
   # Slow is fine on a busy runner, nothing on the screen isn't.
   local p; for i in {1..50}; do p=$(pid); [ -n "$p" ] && break; sleep 0.1; done
-  local took; took=$($SCREEN wait ${p:-0} 20) && note "$name: on the screen after $took s" || problem "$name: nothing on the screen after 20 s"
+  local took; took=$($SCREEN wait ${p:-0} 20) && { note "$name: on the screen after $took s"; return; }
+  problem "$name: nothing on the screen after 20 s"
+  # What it's busy with, and whether it ever comes.
+  sudo sample ${p:-0} 3 -file $OUT/$name-stuck.txt >/dev/null 2>&1; sudo chmod a+r $OUT/$name-stuck.txt
+  ps -Ao pcpu,comm -r | head -6 | tee -a $REPORT
+  took=$($SCREEN wait ${p:-0} 90) && note "$name: there $took s after that" || note "$name: still nothing 90 s after that"
 }
 pid() { pgrep -nf "^$APP/Contents/MacOS/NotchOne"; }
 stop() { # name
@@ -73,9 +83,10 @@ else
   for tab in home nowPlaying weather shelf clipboard search translate system notes notifications mirror displays pasha; do
     shot tab-$tab -debugTab $tab -debugNotifications YES
   done
-  for page in general appearance layout nowPlaying weather translate shelf clipboard displays privacy about; do
+  for page in general appearance layout nowPlaying weather translate shelf clipboard displays privacy; do
     shot settings-$page -debugSettings $page
   done
+  for i in 1 2 3; do shot settings-about-$i -debugSettings about; done
   # Its end lists what this macOS doesn't let NotchOne do.
   start settings-integrations $BASE -debugSettings integrations
   $SCREEN point 60 200; $SCREEN scroll -60; sleep 1; picture settings-integrations; stop settings-integrations
