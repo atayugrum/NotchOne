@@ -6,7 +6,8 @@ import SwiftUI
 /// screen (and call him back). Left alone he potters about: wanders, has a drink, naps,
 /// pops into his house for a while.
 struct PashaPanel: View {
-    let activity: ActivityState
+    let model: NotchViewModel
+    var activity: ActivityState { model.activity }
 
     @AppStorage(SettingsKey.petHome) private var home = SettingsDefault.petHome
     /// Set while he's in the notch on a visit of his own (he'll leave again by himself).
@@ -69,6 +70,18 @@ struct PashaPanel: View {
     }
 
     var body: some View {
+        Group {
+            if let run = model.pashaRun {
+                PashaRunPanel(run: run, hasKeyboard: model.isKeyFocused, leave: model.endPashaRun)
+            } else {
+                garden
+            }
+        }
+        // Gone out on the screen, or turned off: he can't be running in here too.
+        .onChange(of: isHome, initial: true) { if !isHome { model.endPashaRun() } }
+    }
+
+    private var garden: some View {
         VStack(spacing: Space.s) {
             TimelineView(.everyMinute) { context in
                 GeometryReader { geometry in
@@ -107,6 +120,7 @@ struct PashaPanel: View {
                 try? await Task.sleep(for: .seconds(0.35))
                 run { await play(with: .ball) }
             case "bed": run { await nap(for: 4) }
+            case "run": startRun()
             case "letout":
                 run {
                     await go(to: .middle)
@@ -350,15 +364,41 @@ struct PashaPanel: View {
         withAnimation(.easeOut(duration: 0.18)) { choosing = choice }
     }
 
+    private func startRun() {
+        care.played()
+        model.startPashaRun()
+    }
+
+    /// Where the row has no room for every word, the run's button is only its picture, and then
+    /// the tricks' too.
     private var buttons: some View {
+        ViewThatFits(in: .horizontal) {
+            buttonRow()
+            buttonRow(shortRun: true)
+            buttonRow(shortRun: true, shortTricks: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .trailing)
+    }
+
+    @ViewBuilder
+    private func rowButton(_ title: LocalizedStringKey, symbol: String, isShort: Bool, action: @escaping () -> Void) -> some View {
+        if isShort {
+            IconButton(symbol: symbol, size: 11, label: title, action: action)
+                .background(.white.opacity(0.13), in: Circle())
+        } else {
+            PillButton(title: title, symbol: symbol, action: action)
+        }
+    }
+
+    private func buttonRow(shortRun: Bool = false, shortTricks: Bool = false) -> some View {
         HStack(spacing: Space.xs) {
-            Spacer(minLength: 0)
             PillButton(title: "Feed", symbol: "fork.knife") { feed() }
             PillButton(title: "Water", symbol: "drop.fill") { water() }
             if isHome {
                 // A choice of toys, like the tricks: the toy box isn't the only way to them.
                 PillButton(title: "pasha.play", symbol: "tennisball.fill") { choose(.toys) }
-                PillButton(title: "Tricks", symbol: "sparkles") { choose(.tricks) }
+                rowButton("pasha.run", symbol: "hare.fill", isShort: shortRun, action: startRun)
+                rowButton("Tricks", symbol: "sparkles", isShort: shortTricks) { choose(.tricks) }
                 PillButton(title: "Let him out", symbol: "arrow.up.forward") {
                     // To the middle first: he leaves the garden from there.
                     run {

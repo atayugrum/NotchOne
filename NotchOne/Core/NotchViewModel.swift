@@ -82,10 +82,15 @@ final class NotchViewModel {
         didSet {
             tabMovesForward = Self.movesForward(from: oldValue, to: selectedTab, in: tabs)
             if selectedTab != .displays { isEditingDisplays = false }
+            if selectedTab != .pasha { endPashaRun() }
         }
     }
     /// The Displays tab shows its settings instead of the sliders.
     var isEditingDisplays = false
+    /// Pasha's run, in place of his garden; nil while he's just at home.
+    private(set) var pashaRun: PashaRun?
+    /// Gives the panel the keyboard; set by the window controller.
+    @ObservationIgnored var takeKeyboard: (() -> Void)?
     /// The last tab change went right along the dots, so the new page slides in from the right.
     private(set) var tabMovesForward = true
 
@@ -161,7 +166,7 @@ final class NotchViewModel {
     var wantsKeyboard: Bool {
         // The monitors' editor has name fields too.
         isOpen && (settingsPage != nil || tourStep == .monitors
-            || (!showsCompact && (selectedTab.takesTyping || (selectedTab == .displays && isEditingDisplays))))
+            || (!showsCompact && (selectedTab.takesTyping || pashaRun != nil || (selectedTab == .displays && isEditingDisplays))))
     }
     /// Bumped to put the cursor in the showing tab's text field (after a hotkey).
     private(set) var focusRequest = 0
@@ -179,9 +184,10 @@ final class NotchViewModel {
     /// cursor has visited the notch and left again.
     private(set) var isHeld = false
     @ObservationIgnored var heldWasHovered = false
-    /// Kept open regardless of hover while held, typing in a field or in a menu. A menu only keeps an
+    /// Kept open regardless of hover while held, typing in a field, in a menu or in the middle of
+    /// Pasha's run (played on the keyboard, the pointer can be anywhere). A menu only keeps an
     /// open notch open: the menu bar's own menu mustn't open it.
-    var isPinnedOpen: Bool { isHeld || isTyping || (isMenuOpen && isOpen) }
+    var isPinnedOpen: Bool { isHeld || isTyping || (isMenuOpen && isOpen) || (isOpen && pashaRun?.isRunning == true) }
     /// Files being dragged over the notch (empty when there's no drag).
     private(set) var dragURLs: [URL] = []
     var isDropTargeted: Bool { !dragURLs.isEmpty }
@@ -266,8 +272,35 @@ final class NotchViewModel {
         focusRequest += 1
     }
 
+    /// Pasha's run, ready to start with the next key or click.
+    func startPashaRun(_ run: PashaRun = PashaRun()) {
+        guard selectedTab == .pasha, pashaRun == nil else { return }
+        // Its end shows the score even when the pointer isn't on the notch: it stays until the
+        // pointer has been there, as after a hotkey.
+        run.onEnd = { [weak self] in self?.hold() }
+        withAnimation(Motion.tab) { pashaRun = run }
+        takeKeyboard?()
+    }
+
+    func endPashaRun() {
+        guard let pashaRun else { return }
+        // It's on screen a moment longer: he mustn't bump into something meanwhile.
+        pashaRun.pause()
+        withAnimation(Motion.tab) { self.pashaRun = nil }
+        // Its end may have been what kept the notch open.
+        release()
+    }
+
+    /// Another app got the keyboard: a run waits, and nothing keeps the notch open for it.
+    func lostKeyboard() {
+        guard let pashaRun else { return }
+        pashaRun.pause()
+        release()
+    }
+
     /// Shows Settings in the notch, on `page`.
     func openSettings(_ page: SettingsPage = .general) {
+        pashaRun?.pause()
         withAnimation(Motion.open) { settingsPage = page }
         hold()
     }
@@ -414,6 +447,10 @@ final class NotchViewModel {
     func close() {
         guard state != .closed else { return }
         isHeld = false
+        // A run waits for the notch to open again; before one starts or once it's over, his
+        // garden comes back.
+        pashaRun?.pause()
+        if pashaRun?.phase != .paused { pashaRun = nil }
         // Closed with the pointer still on it (a hotkey): it swells again, ready to open.
         if isHovering { armSwell() }
         withAnimation(Motion.close) {

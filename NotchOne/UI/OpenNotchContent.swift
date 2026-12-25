@@ -58,7 +58,7 @@ struct OpenNotchContent: View {
                         case .notifications: NotificationsPanel(live: activity.live)
                         case .mirror: MirrorPanel(activity: activity)
                         case .displays: DisplaysPanel(model: model)
-                        case .pasha: PashaPanel(activity: activity)
+                        case .pasha: PashaPanel(model: model)
                         }
                     }
                     .id(model.selectedTab)

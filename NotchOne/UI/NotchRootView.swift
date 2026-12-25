@@ -59,9 +59,16 @@ struct NotchRootView: View {
 
                 // Pasha's tab opens onto his garden.
                 if model.selectedTab == .pasha, model.settingsPage == nil, !model.showsCompact, model.tourStep == nil {
-                    PashaGarden(activity: model.activity)
-                        .accessibilityHidden(true)
-                        .transition(.opacity.animation(.easeOut(duration: 0.25)))
+                    Group {
+                        if let run = model.pashaRun {
+                            PashaRunScene(run: run, activity: model.activity)
+                                .id(ObjectIdentifier(run))
+                        } else {
+                            PashaGarden(activity: model.activity)
+                        }
+                    }
+                    .accessibilityHidden(true)
+                    .transition(.opacity.animation(.easeOut(duration: 0.25)))
                 }
 
                 OpenNotchContent(model: model, accent: accent)

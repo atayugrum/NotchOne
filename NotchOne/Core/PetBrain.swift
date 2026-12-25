@@ -380,6 +380,8 @@ struct PettingDetector {
 /// What you chose Pasha to wear (Settings → Appearance), when the weather doesn't decide.
 enum PetAccessory: String, CaseIterable, Identifiable, Sendable {
     case none, bandana, bowTie
+    /// Earned in his run.
+    case cape
 
     var id: String { rawValue }
 
@@ -388,6 +390,7 @@ enum PetAccessory: String, CaseIterable, Identifiable, Sendable {
         case .none: String(localized: "Nothing")
         case .bandana: String(localized: "Bandana")
         case .bowTie: String(localized: "Bow tie")
+        case .cape: String(localized: "Cape")
         }
     }
 
@@ -396,6 +399,7 @@ enum PetAccessory: String, CaseIterable, Identifiable, Sendable {
         case .none: nil
         case .bandana: .bandana
         case .bowTie: .bowTie
+        case .cape: .cape
         }
     }
 }
@@ -421,11 +425,12 @@ extension PetLogic {
         }
     }
 
-    /// What he wears: a party hat on a special day, then whatever the weather calls for (a
-    /// raincoat in the rain, a beanie and scarf in snow or real cold, sunglasses on a warm
-    /// sunny day), else what you chose.
+    /// What he wears: the cape he earned, whatever the day; a party hat on a special one, then
+    /// whatever the weather calls for (a raincoat in the rain, a beanie and scarf in snow or real
+    /// cold, sunglasses on a warm sunny day), else what you chose.
     static func outfit(condition: WeatherCondition?, temperature: Double?, isDay: Bool,
                        celebrating: Bool, dressForWeather: Bool, accessory: PetAccessory) -> PetOutfit? {
+        if accessory == .cape { return .cape }
         if celebrating { return .partyHat }
         if dressForWeather {
             switch sky(condition) {
