@@ -39,6 +39,14 @@ jobs:
           name: products
           path: products.tar.gz
           retention-days: 1
+      # The same pictures on the newest macOS, to compare with; the tests workflow tests it.
+      - run: zsh .github/compat/open.sh tabs results build/Build/Products/Debug/NotchOne.app
+        continue-on-error: true
+      - uses: actions/upload-artifact@v7
+        with:
+          name: results-xcode-27
+          path: results
+          retention-days: 7
 
   check:
     needs: build
@@ -51,7 +59,7 @@ jobs:
       matrix:
         runner: [macos-15, macos-15-intel, macos-26, macos-26-intel]
     env:
-      VERSION: 0.9.6
+      VERSION: 0.9.7
     steps:
       - uses: actions/checkout@v7
       - id: products

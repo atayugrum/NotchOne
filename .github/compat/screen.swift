@@ -4,6 +4,7 @@ import AppKit
 // wait <pid> <seconds>   until that app has a window at the top of the screen; prints how long it took
 // point <dx> <y>         moves the pointer there, dx from the middle of the screen
 // scroll <lines>         turns the wheel where the pointer is
+// copy <file>            puts a file on the clipboard, as Finder does
 // transparency           true when the Mac reduces transparency
 let args = CommandLine.arguments
 switch args[1] {
@@ -58,6 +59,9 @@ case "scroll":
         usleep(20_000)
     }
     usleep(500_000)
+case "copy":
+    NSPasteboard.general.clearContents()
+    NSPasteboard.general.writeObjects([URL(fileURLWithPath: args[2]) as NSURL])
 case "transparency": print(NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency)
 default: exit(64)
 }

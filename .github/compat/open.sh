@@ -87,6 +87,11 @@ else
     shot settings-$page -debugSettings $page
   done
   for i in 1 2 3; do shot settings-about-$i -debugSettings about; done
+  # Where a file's own icon is shown.
+  print "NotchOne" > $TMPDIR/Notes.txt
+  shot drag-file -debugTab home -debugDragPreview $TMPDIR/Notes.txt
+  start clipboard-file $BASE -debugTab clipboard; $SCREEN copy $TMPDIR/Notes.txt
+  sleep 3; picture clipboard-file; stop clipboard-file
   # Its end lists what this macOS doesn't let NotchOne do.
   start settings-integrations $BASE -debugSettings integrations
   $SCREEN point 60 200; $SCREEN scroll -60; sleep 1; picture settings-integrations; stop settings-integrations
