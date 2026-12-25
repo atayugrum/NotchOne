@@ -12,10 +12,17 @@ problem() { note "PROBLEM: $*"; problems=$((problems + 1)); }
 picture() { screencapture -x -t jpg $OUT/$1.jpg || problem "no picture of $1"; }
 note "macOS $(sw_vers -productVersion) ($(sw_vers -buildVersion)) $(uname -m)"
 
+SCREEN=$TMPDIR/notchone-screen
+[ -x $SCREEN ] || swiftc -O ${0:A:h}/screen.swift -o $SCREEN || { note "no screen helper"; exit 1; }
+$SCREEN wallpaper $TMPDIR/wallpaper.png; sleep 1
+
 # Through `open`, so macOS asks for permissions in NotchOne's name and not the shell's.
 start() { # log-name args...
-  local log=$OUT/$1.log; shift
+  local name=$1 log=$OUT/$1.log; shift
   open -n --stdout $log --stderr $log $APP --args "$@" || problem "open failed"
+  # Slow is fine on a busy runner, nothing on the screen isn't.
+  local p; for i in {1..50}; do p=$(pid); [ -n "$p" ] && break; sleep 0.1; done
+  local took; took=$($SCREEN wait ${p:-0} 20) && note "$name: on the screen after $took s" || problem "$name: nothing on the screen after 20 s"
 }
 pid() { pgrep -nf "^$APP/Contents/MacOS/NotchOne"; }
 stop() { # name
@@ -39,9 +46,9 @@ if [ $MODE = published ]; then
   sleep 12
   P=$(pid)
   if [ -n "$P" ]; then
-    note "after 20 s: $(footprint $P 2>/dev/null | grep -m1 -oE 'Footprint: [0-9.]+ [KMG]B'), CPU time $(ps -o cputime= -p $P | tr -d ' ')"
+    note "about 20 s in: $(footprint $P 2>/dev/null | grep -m1 -oE 'Footprint: [0-9.]+ [KMG]B'), CPU time $(ps -o cputime= -p $P | tr -d ' ')"
     sleep 10
-    note "after 30 s: CPU time $(ps -o cputime= -p $P | tr -d ' ')"
+    note "10 s later: CPU time $(ps -o cputime= -p $P | tr -d ' ')"
   fi
   stop first-launch
   # Past the tour: the closed notch and a message from the command line tool.
@@ -49,6 +56,9 @@ if [ $MODE = published ]; then
   sleep 6; picture closed
   $APP/Contents/Helpers/notch say "Hello from macOS $(sw_vers -productVersion)" || problem "the notch tool failed"
   sleep 1.5; picture message
+  # Resting the pointer on it opens it, leaving closes it.
+  sleep 6; $SCREEN point 0 8; sleep 2; picture hover-open
+  $SCREEN point 0 600; sleep 2; picture hover-left
   stop closed
 else
   APP=${3:A}
@@ -58,15 +68,23 @@ else
         -weatherCityLatitude 41.01 -weatherCityLongitude 28.98 -debugPinOpen YES -debugTrack "Late Night Drive")
   shot() { # name args...
     local n=$1; shift
-    start $n $BASE "$@"; sleep 4; picture $n; stop $n
+    start $n $BASE "$@"; sleep 2.5; picture $n; stop $n
   }
   for tab in home nowPlaying weather shelf clipboard search translate system notes notifications mirror displays pasha; do
     shot tab-$tab -debugTab $tab -debugNotifications YES
   done
-  for page in general appearance integrations displays privacy about; do shot settings-$page -debugSettings $page; done
+  for page in general appearance layout nowPlaying weather translate shelf clipboard displays privacy about; do
+    shot settings-$page -debugSettings $page
+  done
+  # Its end lists what this macOS doesn't let NotchOne do.
+  start settings-integrations $BASE -debugSettings integrations
+  $SCREEN point 60 200; $SCREEN scroll -60; sleep 1; picture settings-integrations; stop settings-integrations
   shot tour -debugTour tabs
   shot compact -notchMode compact
   shot glass-clear -debugTab home -glassStrength 0
+  shot glass-frosted -debugTab home -glassStrength 1
+  shot classic-black -debugTab home -notchStyle classic
+  shot large-text -debugTab home -textSize large
 fi
 
 sleep 3

@@ -1,12 +1,15 @@
 name: Older macOS
 
 # Built once with Xcode 27, then the same build is tested and opened on older systems.
+# GitHub is often short of xcode-27 runners: a commit message with the line
+# "Products-run: <run id>" takes that run's build (kept for a day) instead of making one.
 on:
   push:
     branches: [ci/older-macos]
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: older-macos
@@ -19,6 +22,7 @@ defaults:
 
 jobs:
   build:
+    if: ${{ !contains(github.event.head_commit.message, 'Products-run:') }}
     runs-on: xcode-27
     timeout-minutes: 20
     steps:
@@ -38,6 +42,7 @@ jobs:
 
   check:
     needs: build
+    if: ${{ !cancelled() && needs.build.result != 'failure' && needs.build.result != 'cancelled' }}
     name: ${{ matrix.runner }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
@@ -46,19 +51,23 @@ jobs:
       matrix:
         runner: [macos-15, macos-15-intel, macos-26, macos-26-intel]
     env:
-      # The newest Xcode that both macOS 15 and 26 have here.
-      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
       VERSION: 0.9.6
     steps:
       - uses: actions/checkout@v7
+      - id: products
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          run=$(sed -nE 's/^Products-run: ([0-9]+)$/\1/p' <<< "$MESSAGE")
+          echo "run=${run:-$GITHUB_RUN_ID}" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v8
         with:
           name: products
+          run-id: ${{ steps.products.outputs.run }}
+          github-token: ${{ github.token }}
       - run: mkdir products results && tar -xzf products.tar.gz -C products
       - name: Tests
-        run: >
-          xcodebuild test-without-building -xctestrun products/NotchOne.xctestrun
-          -destination "platform=macOS,arch=$(uname -m)" 2>&1 | tee results/tests.log
+        run: zsh .github/compat/tests/run.sh products 2>&1 | tee results/tests.log
       - name: The published app
         if: ${{ !cancelled() }}
         run: zsh .github/compat/open.sh published results
