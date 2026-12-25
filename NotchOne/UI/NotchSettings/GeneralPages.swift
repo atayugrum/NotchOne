@@ -246,7 +246,12 @@ struct PashaSettingsGroup: View {
                 RowDivider()
                 ChoiceRow(title: "Lives", options: PetHome.allCases, selection: $petHome) { $0.title }
                 RowDivider()
-                ChoiceRow(title: "Wears", options: PetAccessory.allCases, selection: $petAccessory) { $0.title }
+                // The cape is there once it's earned.
+                let hasCape = petAccessory == .cape || PashaRun.hasCape()
+                ChoiceRow(
+                    title: "Wears", detail: hasCape ? nil : "All \(PashaRun.starsForCape) stars of his run earn him a superhero cape.",
+                    options: PetAccessory.allCases.filter { $0 != .cape || hasCape }, selection: $petAccessory
+                ) { $0.title }
                 RowDivider()
                 ToggleRow(
                     title: "Dress for the weather",

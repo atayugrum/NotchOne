@@ -58,8 +58,8 @@ private struct NotificationRow: View {
 
     @ViewBuilder
     private var icon: some View {
-        if let id = record.appBundleID, let image = AppInfo.icon(for: id) {
-            Image(nsImage: image).resizable().frame(width: 22, height: 22)
+        if let app = record.appBundleID.flatMap(AppInfo.url) {
+            SystemIcon(url: app, size: 22, symbol: "app")
         } else {
             Image(systemName: "bell.fill").font(Typo.icon(13)).frame(width: 22, height: 22).foregroundStyle(Palette.dim)
         }

@@ -422,6 +422,8 @@ struct PashaWardrobeTests {
         // A special day beats the weather; turned off, the weather doesn't dress him.
         #expect(wear(.rain, 12, party: true) == .partyHat)
         #expect(wear(.rain, 12, dress: false, chosen: .bandana) == .bandana)
+        // The cape he earned stays on, whatever the day.
+        #expect(wear(.rain, 12, party: true, chosen: .cape) == .cape && wear(.snow, -2, chosen: .cape) == .cape)
         #expect(wear(nil, nil) == nil)
     }
 
@@ -628,6 +630,215 @@ struct PetDressTests {
         // From behind (a spin), no bow tie.
         #expect(dress.placement(PetDress.bowTie, animation: .spin, index: 18) == nil)
     }
+
+    @Test func fromTheSideHisClothesStayOnHisHeadAndNeck() throws {
+        let dress = try #require(PetDress.shared)
+        let sheet = try #require(PetSheet.golden)
+        func spot(_ item: PetDress.Item, _ animation: PetAnimation, _ index: Int) -> CGPoint? {
+            dress.placement(item, animation: animation, index: index).map {
+                CGPoint(x: $0.1.rect.minX + $0.1.pivot.x, y: $0.1.rect.minY + $0.1.pivot.y)
+            }
+        }
+        for animation in [PetAnimation.run, .walk, .carry, .jump, .stretch] {
+            for index in 0..<sheet.count(animation) {
+                let lens = try #require(spot(PetDress.sunglasses, animation, index))
+                for hat in [PetDress.rainHat, PetDress.beanie, PetDress.partyHat] {
+                    // Just above and behind his eye as his head is turned, never up in the air or
+                    // down over it.
+                    let brim = try #require(spot(hat, animation, index))
+                    let (_, place) = try #require(dress.placement(hat, animation: animation, index: index))
+                    guard case .picture(let fit) = hat.side else { continue }
+                    let level = CGAffineTransform(rotationAngle: (fit.degrees - place.degrees) * .pi / 180)
+                    let eye = CGPoint(x: lens.x - brim.x, y: lens.y - brim.y).applying(level)
+                    #expect(eye.x > 5 && eye.x < 40 && eye.y > 5 && eye.y < 45, "\(hat.column) \(animation) \(index): \(eye)")
+                }
+                // Under his chin.
+                guard let neck = spot(PetDress.bowTie, animation, index) else { continue }
+                #expect(neck.y > lens.y + 25 && neck.y < lens.y + 75 && abs(neck.x - lens.x) < 45, "\(animation) \(index)")
+            }
+        }
+    }
+
+    /// A frame with `outfit` on, 256 pixels square: rows from the top, four bytes a pixel, alpha last.
+    private func pixels(_ outfit: PetOutfit?, _ animation: PetAnimation, _ index: Int) throws -> [UInt8] {
+        let dress = try #require(PetDress.shared), frame = try #require(PetSheet.golden?.frame(animation, index))
+        let context = try #require(CGContext(data: nil, width: 256, height: 256, bitsPerComponent: 8, bytesPerRow: 1024,
+                                             space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.draw(frame, in: CGRect(x: 0, y: 0, width: 256, height: 256))
+        if let outfit { dress.draw(outfit, over: frame, animation: animation, index: index, side: 256, in: context) }
+        let data = try #require(context.data).bindMemory(to: UInt8.self, capacity: 256 * 1024)
+        return Array(UnsafeBufferPointer(start: data, count: 256 * 1024))
+    }
+
+    /// How much an outfit changes a frame at each of these points (cell units, y down) that is on him.
+    private func change(_ outfit: PetOutfit, _ animation: PetAnimation, _ index: Int, at points: [CGPoint]) throws -> [Int] {
+        let bare = try pixels(nil, animation, index), dressed = try pixels(outfit, animation, index)
+        return points.compactMap { point in
+            let start = Int(point.y) * 1024 + Int(point.x) * 4
+            guard bare[start + 3] > 240 else { return nil }
+            return (0..<3).map { abs(Int(bare[start + $0]) - Int(dressed[start + $0])) }.max()!
+        }
+    }
+
+    @Test func aHatTurnsWithHisHeadAndLeavesHisEyesFree() throws {
+        let dress = try #require(PetDress.shared), sheet = try #require(PetSheet.golden)
+        for animation in [PetAnimation.idle, .alert, .held, .happy, .playBow, .shake, .beg, .speak, .scratch, .headTilt] {
+            for index in 0..<sheet.count(animation) {
+                let (_, glasses) = try #require(dress.placement(PetDress.sunglasses, animation: animation, index: index))
+                let (_, hat) = try #require(dress.placement(PetDress.rainHat, animation: animation, index: index))
+                #expect(glasses.degrees == hat.degrees)
+                let middle = CGPoint(x: glasses.rect.midX, y: glasses.rect.midY), turn = glasses.degrees * .pi / 180
+                let eyes = [-20, 20].map { CGPoint(x: middle.x + $0 * cos(turn), y: middle.y + $0 * sin(turn)) }
+                for outfit in [PetOutfit.raincoat, .winter] {
+                    #expect(try change(outfit, animation, index, at: eyes).allSatisfy { $0 < 12 }, "\(outfit) \(animation) \(index)")
+                }
+            }
+        }
+        // He holds his head as far over as his eyes say, one way and the other.
+        #expect(try #require(dress.placement(PetDress.beanie, animation: .headTilt, index: 15)).1.degrees > 25)
+        #expect(try #require(dress.placement(PetDress.beanie, animation: .scratch, index: 15)).1.degrees < -18)
+    }
+
+    /// The animations seen from the side with his neck in sight.
+    private static let sideways: [PetAnimation] = [.run, .walk, .carry, .jump, .stretch]
+
+    @Test func everyFrameFromTheSideHasItsLines() throws {
+        let dress = try #require(PetDress.shared), sheet = try #require(PetSheet.golden)
+        for animation in Self.sideways + [.eat, .sniff] {
+            for index in 0..<sheet.count(animation) {
+                let cut = try #require(dress.cut(animation, index: index), "\(animation) \(index)")
+                #expect(cut.throat.count == 2 && cut.back.count == 4 && cut.chest.count == 2 && cut.chin.count > 12)
+                #expect((cut.throat + cut.back + cut.chest + cut.chin).allSatisfy { $0 >= 0 && $0 <= 256 }, "\(animation) \(index)")
+            }
+        }
+        // Turning round, only while he's seen from the side.
+        #expect((0..<sheet.count(.spin)).filter { dress.cut(.spin, index: $0) != nil } == Array(3...8) + Array(27...32))
+    }
+
+    /// A jerk of the coat from one frame to the next that he doesn't make himself.
+    @Test func hisLinesMoveAsHeDoes() throws {
+        let dress = try #require(PetDress.shared), sheet = try #require(PetSheet.golden)
+        for animation in [PetAnimation.run, .walk, .carry, .eat, .sniff] {
+            let count = sheet.count(animation)
+            for index in 0..<count {
+                let now = try #require(dress.cut(animation, index: index)), next = try #require(dress.cut(animation, index: (index + 1) % count))
+                /// Half way up his back, over the line from the coat's end to his throat.
+                func rise(_ cut: PetTailor.Cut) -> CGFloat {
+                    let part = (cut.back[2] - cut.back[0]) / (cut.throat[0] - cut.back[0])
+                    return cut.back[1] + (cut.throat[1] - cut.back[1]) * part - cut.back[3]
+                }
+                #expect(abs(rise(next) - rise(now)) < 3, "\(animation) \(index)")
+                #expect(hypot(next.throat[0] - now.throat[0], next.throat[1] - now.throat[1]) < 9, "\(animation) \(index)")
+            }
+        }
+    }
+
+    @Test(arguments: [PetOutfit.raincoat, .winter, .bandana, .cape])
+    func whatHeWearsAroundHisNeckGoesUnderHisHead(_ outfit: PetOutfit) throws {
+        let dress = try #require(PetDress.shared), sheet = try #require(PetSheet.golden)
+        for animation in Self.sideways + [.spin] {
+            for index in 0..<sheet.count(animation) {
+                // His chin is on the ground in the middle of a stretch.
+                guard let cut = dress.cut(animation, index: index), animation != .stretch || !(8...24).contains(index) else { continue }
+                let slope = cut.collar * .pi / 180, width = cut.span / 38
+                // Turning round, he faces left on his way back.
+                let facesLeft = animation == .spin && index > 18
+                func at(_ back: CGFloat, _ under: CGFloat) -> CGPoint {
+                    let x = cut.throat[0] - back * width * cos(slope) - under * sin(slope)
+                    return CGPoint(x: facesLeft ? 256 - x : x, y: cut.throat[1] - back * width * sin(slope) + under * cos(slope))
+                }
+                // From his throat to under his ear, no gap.
+                let collar = try change(outfit, animation, index, at: [5, 10, 15, 20, 25].map { at($0, 6) })
+                #expect(collar.count == 5 && collar.filter { $0 > 25 }.count >= 4, "\(animation) \(index): \(collar)")
+                // His jaw and his ear hang over it.
+                let head = try change(outfit, animation, index, at: [12, 18, 24, 30, 36].map { at($0, -9) })
+                #expect(head.allSatisfy { $0 < 12 }, "\(animation) \(index): \(head)")
+            }
+        }
+    }
+
+    @Test func aCapeHangsBehindHimFromTheFrontAndCoversHimFromBehind() throws {
+        let bare = try pixels(nil, .idle, 0), dressed = try pixels(.cape, .idle, 0)
+        let around = stride(from: 3, to: bare.count, by: 4).filter { bare[$0] < 20 && dressed[$0] > 200 }
+        #expect(around.count > 1000)
+        // His face and his chest stay as they are: only the straps are over him.
+        #expect(try change(.cape, .idle, 0, at: [CGPoint(x: 133, y: 110), CGPoint(x: 120, y: 200), CGPoint(x: 145, y: 200)]).allSatisfy { $0 < 12 })
+        #expect(try change(.cape, .spin, 18, at: [CGPoint(x: 128, y: 160), CGPoint(x: 115, y: 190), CGPoint(x: 141, y: 190)]).allSatisfy { $0 > 40 })
+        // From the side it flies from his neck, further back the faster he goes.
+        let run = try #require(PetSheet.golden).film(.run, pixels: 128, outfit: .cape, dress: PetDress.shared)
+        #expect(run.pictures.count == 16 && run.part.minX > -0.1875 && run.part.maxY < 1.1875)
+    }
+
+    @Test func aHatStillRisesOverHisHeadWithAScarfOn() throws {
+        /// The first row, from the top, with anything on it.
+        func top(_ outfit: PetOutfit?, _ index: Int) throws -> Int {
+            let pixels = try pixels(outfit, .run, index)
+            return try #require((0..<256).first { row in (0..<256).contains { pixels[row * 1024 + $0 * 4 + 3] > 200 } })
+        }
+        for index in [0, 5, 10, 15] {
+            let bare = try top(nil, index)
+            #expect(try top(.raincoat, index) < bare - 10 && top(.winter, index) < bare - 10, "\(index)")
+        }
+    }
+
+    @Test func fromBehindTheRaincoatHasNoButtons() throws {
+        let dress = try #require(PetDress.shared)
+        let (back, _) = try #require(dress.placement(PetDress.rainCape, animation: .spin, index: 18))
+        let data = try #require(back.dataProvider?.data as Data?), row = back.bytesPerRow
+        // One side the image of the other.
+        for y in stride(from: 5, to: back.height, by: 5) {
+            for x in stride(from: 2, to: back.width / 2, by: 3) {
+                for byte in 0..<4 {
+                    #expect(abs(Int(data[y * row + x * 4 + byte]) - Int(data[y * row + (back.width - 1 - x) * 4 + byte])) < 12)
+                }
+            }
+        }
+    }
+
+    @Test func aRaincoatCoversHisBack() throws {
+        let dress = try #require(PetDress.shared), sheet = try #require(PetSheet.golden)
+        for animation in Self.sideways + [.eat, .sniff] {
+            for index in 0..<sheet.count(animation) {
+                let back = try #require(dress.cut(animation, index: index)).back
+                let ahead = CGPoint(x: back[2] - back[0], y: back[3] - back[1]), length = hypot(ahead.x, ahead.y)
+                // Under the line of his back: just inside the coat's end, half way to his neck, and between.
+                let points = [CGFloat(0.25), 0.6, 1].map { part in
+                    CGPoint(x: back[0] + ahead.x * part - ahead.y / length * 10, y: back[1] + ahead.y * part + ahead.x / length * 10)
+                }
+                let changed = try change(.raincoat, animation, index, at: points)
+                #expect(changed.filter { $0 > 25 }.count >= 2, "\(animation) \(index): \(changed)")
+            }
+        }
+    }
+
+    @Test func theArmOfHisGlassesGoesUnderHisEar() throws {
+        let dress = try #require(PetDress.shared), sheet = try #require(PetSheet.golden)
+        for animation in Self.sideways + [.eat, .sniff] {
+            for index in 0..<sheet.count(animation) {
+                let cut = try #require(dress.cut(animation, index: index))
+                let (_, place) = try #require(dress.placement(PetDress.sunglasses, animation: animation, index: index))
+                let eye = CGPoint(x: place.rect.minX + place.pivot.x, y: place.rect.minY + place.pivot.y), turn = place.degrees * .pi / 180
+                var ear: [CGPoint] = []
+                for back in stride(from: cut.ear + 4, through: cut.ear + 40, by: 4) {
+                    for down in stride(from: CGFloat(-8), through: 8, by: 4) {
+                        ear.append(CGPoint(x: eye.x - back * cos(turn) - down * sin(turn), y: eye.y - back * sin(turn) + down * cos(turn)))
+                    }
+                }
+                #expect(try change(.sunglasses, animation, index, at: ear).allSatisfy { $0 < 12 }, "\(animation) \(index)")
+                #expect(try change(.sunglasses, animation, index, at: [eye]).allSatisfy { $0 > 12 }, "\(animation) \(index)")
+            }
+        }
+    }
+
+    @Test func nothingHeWearsHangsThroughTheFloor() throws {
+        let sheet = try #require(PetSheet.golden)
+        for animation in Self.sideways {
+            let bare = sheet.film(animation, pixels: 128, outfit: nil, dress: nil).part.minY
+            for outfit in [PetOutfit.raincoat, .winter, .bandana, .cape] {
+                #expect(sheet.film(animation, pixels: 128, outfit: outfit, dress: PetDress.shared).part.minY > bare - 0.02, "\(outfit) \(animation)")
+            }
+        }
+    }
 }
 
 struct PetSurfaceTests {
@@ -680,7 +891,7 @@ struct PetFilmTests {
     @MainActor func everyAnimationMakesAFilm(_ animation: PetAnimation) throws {
         let sheet = try #require(PetSheet.golden)
         guard sheet.has(animation) else { return }
-        for outfit in [nil, PetOutfit.partyHat] {
+        for outfit in [nil, PetOutfit.partyHat, .cape] {
             let film = sheet.film(animation, pixels: 64, outfit: outfit, dress: PetDress.shared)
             #expect(film.pictures.count == sheet.count(animation))
             #expect(film.part.width > 0.2 && film.part.height > 0.2)

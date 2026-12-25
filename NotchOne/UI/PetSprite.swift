@@ -343,7 +343,7 @@ struct PetSheet: Sendable {
             context.translateBy(x: CGFloat(room), y: CGFloat(room))
             context.draw(frame, in: CGRect(x: 0, y: 0, width: side, height: side))
             if let outfit = look.outfit {
-                dress?.draw(outfit, animation: look.animation, index: index, side: CGFloat(side), in: context)
+                dress?.draw(outfit, over: frame, animation: look.animation, index: index, side: CGFloat(side), in: context)
             }
             context.restoreGState()
             for y in 0..<whole {
@@ -631,7 +631,7 @@ struct PetEar: View {
 
 /// What Pasha can wear; `PetDress` puts it on him.
 enum PetOutfit: Int, CaseIterable, Sendable {
-    case raincoat, sunglasses, winter, partyHat, bandana, bowTie
+    case raincoat, sunglasses, winter, partyHat, bandana, bowTie, cape
 }
 
 /// Toys from the toy box.

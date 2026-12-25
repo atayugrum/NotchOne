@@ -350,6 +350,10 @@ struct AboutPage: View {
     let updates: UpdateStore
     let showTour: () -> Void
 
+    /// The bundle's own copy: `NSApp.applicationIconImage` waits for macOS's icon service, which
+    /// froze the app on a Mac where it didn't answer.
+    static let appIcon = Bundle.main.url(forResource: "AppIcon", withExtension: "icns").flatMap(NSImage.init(contentsOf:))
+
     private var version: String {
         let info = Bundle.main.infoDictionary
         let short = info?["CFBundleShortVersionString"] as? String ?? "?"
@@ -362,9 +366,11 @@ struct AboutPage: View {
         VStack(alignment: .leading, spacing: Space.l) {
             SettingsGroup {
                 HStack(spacing: Space.m) {
-                    Image(nsImage: NSApp.applicationIconImage)
-                        .resizable()
-                        .frame(width: 44, height: 44)
+                    if let icon = Self.appIcon {
+                        Image(nsImage: icon)
+                            .resizable()
+                            .frame(width: 44, height: 44)
+                    }
                     VStack(alignment: .leading, spacing: 2) {
                         Text("NotchOne").font(Typo.title)
                         Text(version).font(Typo.micro).foregroundStyle(Palette.dim)

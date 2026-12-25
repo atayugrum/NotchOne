@@ -15,6 +15,11 @@ enum WhatsNew {
     /// Newest first. Add the coming release at the top when its build is made.
     static var releases: [ReleaseNotes] {
         [
+            ReleaseNotes(version: "0.9.7", items: [
+                String(localized: "Pasha's run, a little game in his garden: press Run on his tab and jump over what's in his way, through eight levels in eight places or on and on without end."),
+                String(localized: "Balls and bones on the way earn him stars. All 24 of them bring him a superhero cape, to wear in the notch and out on the screen."),
+                String(localized: "His clothes fit him from every side: the raincoat covers his back, the scarf goes round his neck and flies behind him, and hats stay on when he tilts his head."),
+            ]),
             ReleaseNotes(version: "0.9.6", items: [
                 String(localized: "Pasha moves like a real dog: every one of his motions is redrawn, and his paws keep up with the ground when he walks and runs."),
                 String(localized: "Notifications show longer titles on two lines, and the notch grows to fit them. Rest the pointer on a tab's icon to see its name."),

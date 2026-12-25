@@ -166,20 +166,31 @@ struct SliderRow: View {
     var step: Double?
     let format: (Double) -> String
 
+    /// The slider isn't told about the steps: it would draw a mark for each, and macOS 14 and 15
+    /// cover the track with them.
+    private var stepped: Binding<Double> {
+        Binding {
+            value
+        } set: { new in
+            let new = Self.nearest(new, step: step, in: range)
+            if new != value { value = new }
+        }
+    }
+
+    nonisolated static func nearest(_ value: Double, step: Double?, in range: ClosedRange<Double>) -> Double {
+        guard let step else { return value }
+        let whole = range.lowerBound + ((value - range.lowerBound) / step).rounded() * step
+        return min(max(whole, range.lowerBound), range.upperBound)
+    }
+
     var body: some View {
         SettingsRow(title: title) {
             HStack(spacing: Space.s) {
-                Group {
-                    if let step {
-                        Slider(value: $value, in: range, step: step)
-                    } else {
-                        Slider(value: $value, in: range)
-                    }
-                }
-                .controlSize(.small)
-                .frame(width: 160)
-                .accessibilityLabel(title)
-                .accessibilityValue(format(value))
+                Slider(value: stepped, in: range)
+                    .controlSize(.small)
+                    .frame(width: 160)
+                    .accessibilityLabel(title)
+                    .accessibilityValue(format(value))
                 Text(format(value))
                     .font(Typo.number(11, weight: .medium))
                     .foregroundStyle(Palette.dim)

@@ -59,6 +59,13 @@ final class HoverController {
         // `-debugPinOpen YES` keeps the notch open, for screenshots while developing.
         if UserDefaults.standard.bool(forKey: "debugPinOpen") {
             model.open()
+            // It still takes clicks where it is, and lets them through beside it.
+            setPolling(true)
+            let inside = hoverRect(.open).contains(NSEvent.mouseLocation)
+            if inside != lastInside {
+                lastInside = inside
+                onInsideChange(inside)
+            }
             return
         }
         #endif

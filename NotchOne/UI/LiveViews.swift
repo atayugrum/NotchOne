@@ -157,10 +157,7 @@ struct FileThumbnail: View {
     let image: NSImage?
 
     var body: some View {
-        Image(nsImage: image ?? NSWorkspace.shared.icon(forFile: url.path))
-            .resizable()
-            .aspectRatio(contentMode: .fit)
-            .frame(width: 22, height: 22)
+        FileImage(url: url, preview: image, size: 22)
             .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
             .onDrag { NSItemProvider(contentsOf: url) ?? NSItemProvider() }
             .help("Drag into another app")
@@ -173,10 +170,8 @@ struct LiveLeading: View {
     let item: LiveActivity
 
     var body: some View {
-        if let bundleID = item.appBundleID, let icon = AppInfo.icon(for: bundleID) {
-            Image(nsImage: icon)
-                .resizable()
-                .frame(width: 20, height: 20)
+        if let app = item.appBundleID.flatMap(AppInfo.url) {
+            SystemIcon(url: app, size: 20, symbol: "app")
                 .overlay(alignment: .bottomTrailing) {
                     Circle().fill(.red).frame(width: 7, height: 7)
                         .overlay(Circle().strokeBorder(.black, lineWidth: 1))

@@ -74,7 +74,7 @@ private struct InputsColumn: View {
                 .foregroundStyle(Palette.dim)
                 .lineLimit(1)
                 .frame(width: 86, alignment: .leading)
-            TextField(text: draft(for: port), prompt: Text("Name")) { Text("Name") }
+            TextField(hint: "Name", text: draft(for: port))
                 .textFieldStyle(.plain)
                 .font(Typo.body)
                 .padding(.horizontal, Space.s)

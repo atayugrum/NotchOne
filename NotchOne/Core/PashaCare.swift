@@ -144,7 +144,10 @@ final class PashaCare {
 
 extension ActivityState {
     /// What Pasha wears right now (see `PetLogic.outfit`).
-    var pashaOutfit: PetOutfit? {
+    var pashaOutfit: PetOutfit? { pashaOutfit(forTheWeather: true) }
+
+    /// The same, or with the weather outside left out.
+    func pashaOutfit(forTheWeather: Bool) -> PetOutfit? {
         let now = weather.snapshot
         let defaults = UserDefaults.standard
         #if DEBUG
@@ -157,7 +160,7 @@ extension ActivityState {
             temperature: now?.temperature,
             isDay: now?.isDay ?? true,
             celebrating: PetLogic.isCelebrating(daysTogether: pasha.daysTogether()),
-            dressForWeather: defaults.bool(forKey: SettingsKey.petDressForWeather, default: SettingsDefault.petDressForWeather),
+            dressForWeather: forTheWeather && defaults.bool(forKey: SettingsKey.petDressForWeather, default: SettingsDefault.petDressForWeather),
             accessory: defaults.value(forKey: SettingsKey.petAccessory, default: SettingsDefault.petAccessory)
         )
     }

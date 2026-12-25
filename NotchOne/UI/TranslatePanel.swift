@@ -44,7 +44,7 @@ struct TranslatePanel: View {
             }
 
             HStack(spacing: Space.s) {
-                TextField("Type or paste text. \(HotKey.translate.display) translates the selection in any app.",
+                TextField(hint: "Type or paste text. \(HotKey.translate.display) translates the selection in any app.",
                           text: $store.input, axis: .vertical)
                     .textFieldStyle(.plain)
                     .font(Typo.body)

@@ -42,7 +42,7 @@ enum MediaKeyPoster {
     }
 }
 
-/// Cached app names and icons by bundle ID.
+/// Where an app is, and its name, by bundle ID.
 @MainActor
 enum AppInfo {
     private static var names: [String: String] = [:]
@@ -70,10 +70,5 @@ enum AppInfo {
             .replacingOccurrences(of: ".app", with: "")
         names[bundleID] = name
         return name
-    }
-
-    static func icon(for bundleID: String?) -> NSImage? {
-        guard let bundleID, let url = url(for: bundleID) else { return nil }
-        return NSWorkspace.shared.icon(forFile: url.path)
     }
 }

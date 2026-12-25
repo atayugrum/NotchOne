@@ -161,6 +161,7 @@ final class SwipeController {
     private func wheelPage(_ event: NSEvent) -> Bool {
         guard let window = event.window, windows().contains(where: { $0 === window }),
               model.settingsPage == nil, model.tourStep == nil, !model.showsCompact,
+              model.pashaRun?.isRunning != true,
               // The Displays tab's settings scroll.
               !(model.selectedTab == .displays && model.isEditingDisplays),
               !event.hasPreciseScrollingDeltas,
@@ -201,7 +202,9 @@ final class SwipeController {
               event.hasPreciseScrollingDeltas,
               event.momentumPhase.isEmpty,
               // Settings scrolls; its swipes aren't tab switches.
-              model.settingsPage == nil
+              model.settingsPage == nil,
+              // A finger on the trackpad in the middle of a run doesn't end it.
+              model.pashaRun?.isRunning != true
         else { return false }
 
         if event.phase.contains(.began) {

@@ -20,17 +20,30 @@ enum PetArt {
 struct PashaGarden: View {
     let activity: ActivityState
 
+    /// The dark over the picture, from the top down.
+    static let shade: [(location: CGFloat, opacity: Double)] = [(0, 1), (0.28, 0.15), (0.6, 0), (1, 0.45)]
+    /// Snow is bright: darker, so the white buttons on it stay readable.
+    static let snowShade = 0.32
+
+    static func picture(sky: PetSky, date: Date) -> NSImage? {
+        let hour = Calendar.current.component(.hour, from: date)
+        let night = hour >= 20 || hour < 7
+        let theme: PashaRunGame.Theme = switch sky {
+        case .rain: .rain
+        case .snow: .snow
+        case .fair: night ? .night : .day
+        }
+        return picture(theme)
+    }
+
+    static func picture(_ theme: PashaRunGame.Theme) -> NSImage? {
+        PetArt.image("pet-garden-\(theme)") ?? PetArt.image("pet-garden-day")
+    }
+
     var body: some View {
         TimelineView(.everyMinute) { context in
-            let hour = Calendar.current.component(.hour, from: context.date)
-            let night = hour >= 20 || hour < 7
             let sky = activity.pashaSky
-            let name = switch sky {
-            case .rain: "pet-garden-rain"
-            case .snow: "pet-garden-snow"
-            case .fair: night ? "pet-garden-night" : "pet-garden-day"
-            }
-            if let image = PetArt.image(name) ?? PetArt.image("pet-garden-day") {
+            if let image = Self.picture(sky: sky, date: context.date) {
                 // Color.clear takes exactly the notch's size; the picture fills it from there and
                 // never asks for room of its own (which would push the tab's content aside).
                 Color.clear
@@ -43,18 +56,12 @@ struct PashaGarden: View {
                     .clipped()
                     .overlay {
                         LinearGradient(
-                            stops: [
-                                .init(color: .black, location: 0),
-                                .init(color: .black.opacity(0.15), location: 0.28),
-                                .init(color: .black.opacity(0), location: 0.6),
-                                .init(color: .black.opacity(0.45), location: 1),
-                            ],
+                            stops: Self.shade.map { .init(color: .black.opacity($0.opacity), location: $0.location) },
                             startPoint: .top,
                             endPoint: .bottom
                         )
                     }
-                    // Snow is bright: darker, so the white buttons on it stay readable.
-                    .overlay { if sky == .snow { Color.black.opacity(0.32) } }
+                    .overlay { if sky == .snow { Color.black.opacity(Self.snowShade) } }
                     .overlay {
                         if sky != .fair { Precipitation(snow: sky == .snow) }
                     }
@@ -65,7 +72,7 @@ struct PashaGarden: View {
 }
 
 /// Rain or snow falling over the garden, while his tab is open.
-private struct Precipitation: View {
+struct Precipitation: View {
     let snow: Bool
 
     var body: some View {

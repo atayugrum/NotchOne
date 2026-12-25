@@ -211,6 +211,7 @@ final class NotchWindowController {
         panel.onResignKey = { [weak model, weak panel] in
             model?.isKeyFocused = false
             model?.isTyping = panel?.isEditingText ?? false
+            model?.lostKeyboard()
         }
         panel.onBecomeKey = { [weak model, weak panel] in
             model?.isKeyFocused = true
@@ -232,6 +233,10 @@ final class NotchWindowController {
         swipes.start()
         self.swipes = swipes
         model.openSearch = { [weak self] in self?.focus(.search) }
+        model.takeKeyboard = { [weak self] in
+            self?.applyKeyboard()
+            self?.panel?.makeKeyAndOrderFront(nil)
+        }
         let promptWatcher = SystemPromptWatcher(
             windows: { [weak self] in [self?.panel].compactMap { $0 } },
             notchOpen: { [weak self] in self?.model?.isOpen == true }
