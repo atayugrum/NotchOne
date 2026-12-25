@@ -62,6 +62,8 @@ case "scroll":
 case "copy":
     NSPasteboard.general.clearContents()
     NSPasteboard.general.writeObjects([URL(fileURLWithPath: args[2]) as NSURL])
+    // Here until the app has read it.
+    RunLoop.main.run(until: Date().addingTimeInterval(3))
 case "transparency": print(NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency)
 default: exit(64)
 }

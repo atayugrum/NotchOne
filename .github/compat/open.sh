@@ -91,7 +91,9 @@ else
   print "NotchOne" > $TMPDIR/Notes.txt
   shot drag-file -debugTab home -debugDragPreview $TMPDIR/Notes.txt
   start clipboard-file $BASE -debugTab clipboard; $SCREEN copy $TMPDIR/Notes.txt
-  sleep 3; picture clipboard-file; stop clipboard-file
+  picture clipboard-file; stop clipboard-file
+  # AirDrop's button is on once macOS has drawn an icon.
+  shot shelf-file -debugTab shelf -shelfPaths "(\"${TMPDIR%/}/Notes.txt\", \"/System/Library/CoreServices/Finder.app\")"
   # Its end lists what this macOS doesn't let NotchOne do.
   start settings-integrations $BASE -debugSettings integrations
   $SCREEN point 60 200; $SCREEN scroll -60; sleep 1; picture settings-integrations; stop settings-integrations
