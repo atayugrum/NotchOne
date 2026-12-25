@@ -1,0 +1,73 @@
+name: Older macOS
+
+# Built once with Xcode 27, then the same build is tested and opened on older systems.
+on:
+  push:
+    branches: [ci/older-macos]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: older-macos
+  cancel-in-progress: true
+
+# Named, bash also fails a step when the first command of a pipe does.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - run: >
+          xcodebuild -project NotchOne.xcodeproj -scheme NotchOne -derivedDataPath build
+          CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= ENABLE_HARDENED_RUNTIME=NO
+          ONLY_ACTIVE_ARCH=NO "ARCHS=arm64 x86_64" build-for-testing
+      - run: python3 .github/compat/pack.py build/Build/Products products.tar.gz
+      - uses: actions/upload-artifact@v7
+        with:
+          name: products
+          path: products.tar.gz
+          retention-days: 1
+
+  check:
+    needs: build
+    name: ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel, macos-26, macos-26-intel]
+    env:
+      # The newest Xcode that both macOS 15 and 26 have here.
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      VERSION: 0.9.6
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: products
+      - run: mkdir products results && tar -xzf products.tar.gz -C products
+      - name: Tests
+        run: >
+          xcodebuild test-without-building -xctestrun products/NotchOne.xctestrun
+          -destination "platform=macOS,arch=$(uname -m)" 2>&1 | tee results/tests.log
+      - name: The published app
+        if: ${{ !cancelled() }}
+        run: zsh .github/compat/open.sh published results
+      - name: Every tab, in a debug build
+        if: ${{ !cancelled() }}
+        run: zsh .github/compat/open.sh tabs results products/Debug/NotchOne.app
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: results-${{ matrix.runner }}
+          path: results
+          retention-days: 7
