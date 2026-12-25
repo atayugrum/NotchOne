@@ -43,6 +43,14 @@ stop() { # name
   problem "$1: it didn't quit within 5 s"; kill -9 $p
 }
 
+awake() { # name: a hung app still has its last picture on the screen, so look at what its main thread does
+  local f=$OUT/$1-sample.txt
+  sudo sample $(pid) 1 -file $f >/dev/null 2>&1; sudo chmod a+r $f
+  if awk '/^ *[0-9]+ Thread_/ { main = /main-thread/ } main' $f | grep -qE 'reply_sync|dispatch_once_wait|ISIconManager'; then
+    problem "$1: the main thread waits for another process"
+  else rm -f $f; note "$1: awake"; fi
+}
+
 if [ $MODE = published ]; then
   curl -fsSL -o $TMPDIR/NotchOne.zip https://notchone.one/downloads/NotchOne-$VERSION.zip
   ditto -x -k $TMPDIR/NotchOne.zip /Applications
@@ -80,6 +88,16 @@ else
     local n=$1; shift
     start $n $BASE "$@"; sleep 2.5; picture $n; stop $n
   }
+  if [ $MODE = clip ]; then k=0
+    print "NotchOne" > $TMPDIR/Notes.txt
+    for wait in 0 3 0 3; do
+      n=clip-$((++k))-after-${wait}s
+      start $n $BASE -debugTab clipboard; sleep $wait
+      note "$($SCREEN copy $TMPDIR/Notes.txt)"; picture $n; awake $n
+      print -n "text $n" | pbcopy; sleep 2; picture $n-text; stop $n
+    done
+    exit $((problems > 0))
+  fi
   for tab in home nowPlaying weather shelf clipboard search translate system notes notifications mirror displays pasha; do
     shot tab-$tab -debugTab $tab -debugNotifications YES
   done

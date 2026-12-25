@@ -60,8 +60,11 @@ case "scroll":
     }
     usleep(500_000)
 case "copy":
-    NSPasteboard.general.clearContents()
-    NSPasteboard.general.writeObjects([URL(fileURLWithPath: args[2]) as NSURL])
+    let started = Date()
+    let count = NSPasteboard.general.clearContents()
+    let cleared = Date().timeIntervalSince(started)
+    let written = NSPasteboard.general.writeObjects([URL(fileURLWithPath: args[2]) as NSURL])
+    print("copied: \(written), change \(count), cleared after \(Int(cleared * 1000)) ms, written after \(Int(Date().timeIntervalSince(started) * 1000)) ms")
     // Here until the app has read it.
     RunLoop.main.run(until: Date().addingTimeInterval(3))
 case "transparency": print(NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency)
