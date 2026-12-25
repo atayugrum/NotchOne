@@ -248,9 +248,47 @@ extension CardMessage where Actions == EmptyView {
     }
 }
 
-extension TextField where Label == Text {
-    /// A field whose hint can be read on the glass: macOS 14 and 15 draw it at a quarter of white.
-    init(hint: LocalizedStringKey, text: Binding<String>, axis: Axis = .horizontal) {
-        self.init(hint, text: text, prompt: Text(hint).foregroundStyle(Palette.prompt), axis: axis)
+/// A text field whose hint can be read on the glass. macOS 14 and 15 draw every hint at a quarter
+/// of white and ignore the colour asked for, so there the hint is drawn here instead.
+struct HintField: View {
+    let hint: LocalizedStringKey
+    @Binding var text: String
+    var axis: Axis = .horizontal
+    var drawsHint = !HintField.systemHintIsReadable
+
+    @Environment(\.multilineTextAlignment) private var alignment
+    @FocusState private var isTyping: Bool
+    /// Letters still being put together (¨ before ü) are on the screen but not in `text` yet.
+    @State private var isComposing = false
+
+    nonisolated static var systemHintIsReadable: Bool {
+        if #available(macOS 26, *) { true } else { false }
+    }
+
+    var body: some View {
+        if drawsHint {
+            TextField(hint, text: $text, prompt: Text(verbatim: ""), axis: axis)
+                .focused($isTyping)
+                // VoiceOver reads the system's hint, but not this one.
+                .accessibilityLabel(Text(hint))
+                .overlay(alignment: Alignment(horizontal: alignment == .trailing ? .trailing : .leading, vertical: .firstTextBaseline)) {
+                    if text.isEmpty && !isComposing { drawnHint }
+                }
+                .onReceive(NotificationCenter.default.publisher(for: NSText.didChangeNotification)) { note in
+                    isComposing = isTyping && (note.object as? NSTextView)?.hasMarkedText() == true
+                }
+                .onChange(of: isTyping) { isComposing = false }
+        } else {
+            TextField(hint, text: $text, prompt: Text(hint).foregroundStyle(Palette.prompt), axis: axis)
+        }
+    }
+
+    private var drawnHint: some View {
+        Text(hint)
+            .foregroundStyle(Palette.prompt)
+            .lineLimit(axis == .horizontal ? 1 : nil)
+            .fixedSize(horizontal: false, vertical: true)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }

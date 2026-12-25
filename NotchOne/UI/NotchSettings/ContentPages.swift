@@ -59,7 +59,7 @@ struct WeatherPage: View {
                     RowDivider()
                     HStack(spacing: Space.s) {
                         Image(systemName: "magnifyingglass").foregroundStyle(Palette.dim)
-                        TextField(hint: "Search for a city", text: $query)
+                        HintField(hint: "Search for a city", text: $query)
                             .textFieldStyle(.plain)
                             .font(Typo.body)
                             .onSubmit(search)
