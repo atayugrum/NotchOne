@@ -20,7 +20,7 @@ struct SearchPanel: View {
         VStack(alignment: .leading, spacing: Space.s) {
             HStack(spacing: Space.s) {
                 Image(systemName: "magnifyingglass").foregroundStyle(Palette.dim).accessibilityHidden(true)
-                TextField(hint: "Search clipboard, shelf and tabs", text: $query)
+                HintField(hint: "Search clipboard, shelf and tabs", text: $query)
                     .textFieldStyle(.plain)
                     .font(Typo.text(14, weight: .medium))
                     .focused($focused)

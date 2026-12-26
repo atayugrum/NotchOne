@@ -84,7 +84,7 @@ struct InputsGroup: View {
             ForEach(all) { port in
                 let hidden = controller.isHidden(port, of: display)
                 SettingsRow(title: .verbatim(InputPortLabel.code(port.code))) {
-                    TextField(hint: "Name", text: binding(for: port))
+                    HintField(hint: "Name", text: binding(for: port))
                         .textFieldStyle(.plain)
                         .font(Typo.body)
                         .multilineTextAlignment(.trailing)
