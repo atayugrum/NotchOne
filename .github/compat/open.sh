@@ -86,18 +86,8 @@ else
         -weatherCityLatitude 41.01 -weatherCityLongitude 28.98 -debugPinOpen YES -debugTrack "Late Night Drive")
   shot() { # name args...
     local n=$1; shift
-    start $n $BASE "$@"; sleep 2.5; picture $n; stop $n
+    start $n $BASE "$@"; sleep 2.5; picture $n; [[ $n != (settings-about|*-file)* ]] || awake $n; stop $n
   }
-  if [ $MODE = clip ]; then k=0
-    print "NotchOne" > $TMPDIR/Notes.txt
-    for wait in 0 3 0 3; do
-      n=clip-$((++k))-after-${wait}s
-      start $n $BASE -debugTab clipboard; sleep $wait
-      note "$($SCREEN copy $TMPDIR/Notes.txt)"; picture $n; awake $n
-      print -n "text $n" | pbcopy; sleep 2; picture $n-text; stop $n
-    done
-    exit $((problems > 0))
-  fi
   for tab in home nowPlaying weather shelf clipboard search translate system notes notifications mirror displays pasha; do
     shot tab-$tab -debugTab $tab -debugNotifications YES
   done
@@ -108,8 +98,8 @@ else
   # Where a file's own icon is shown.
   print "NotchOne" > $TMPDIR/Notes.txt
   shot drag-file -debugTab home -debugDragPreview $TMPDIR/Notes.txt
-  start clipboard-file $BASE -debugTab clipboard; $SCREEN copy $TMPDIR/Notes.txt
-  picture clipboard-file; stop clipboard-file
+  start clipboard-file $BASE -debugTab clipboard; sleep 1; note "$($SCREEN copy $TMPDIR/Notes.txt)"
+  picture clipboard-file; awake clipboard-file; stop clipboard-file
   # AirDrop's button is on once macOS has drawn an icon.
   shot shelf-file -debugTab shelf -shelfPaths "(\"${TMPDIR%/}/Notes.txt\", \"/System/Library/CoreServices/Finder.app\")"
   # Its end lists what this macOS doesn't let NotchOne do.
