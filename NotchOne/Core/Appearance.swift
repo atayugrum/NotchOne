@@ -171,10 +171,10 @@ enum AppearanceLogic {
         return result.filter { $0 == keep || $0 == .search }
     }
 
-    /// Tabs this Mac can't use: Translate before macOS 15, Displays with no monitor to
+    /// Tabs this Mac can't use: Displays with no monitor to
     /// control, Pasha's while he's turned off.
     static var unavailableTabs: Set<NotchTab> {
-        var tabs: Set<NotchTab> = Translator.isSupported ? [] : [.translate]
+        var tabs: Set<NotchTab> = []
         if !showsPasha(.standard) { tabs.insert(.pasha) }
         if !showsDisplays(controlEnabled: DisplayControl.isEnabled, hasExternalDisplay: DisplayControl.hasExternalDisplay) {
             tabs.insert(.displays)

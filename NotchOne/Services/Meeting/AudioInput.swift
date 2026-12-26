@@ -23,7 +23,7 @@ enum AudioInput {
         return AudioObjectGetPropertyData(device, &address, 0, nil, &size, &running) == noErr && running != 0
     }
 
-    /// Bundle IDs of processes currently recording audio (macOS 14+ process objects).
+    /// Bundle IDs of processes currently recording audio.
     static func recordingBundleIDs() -> [String] {
         var address = systemAddress(kAudioHardwarePropertyProcessObjectList)
         var size = UInt32(0)

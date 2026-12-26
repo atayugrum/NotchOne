@@ -40,7 +40,6 @@ final class SessionTranslation {
 }
 
 /// Invisible. Runs the waiting request with the session its view is given.
-@available(macOS 15.0, *)
 struct SessionTranslationHost: View {
     private let queue = SessionTranslation.shared
     @State private var configuration: TranslationSession.Configuration?

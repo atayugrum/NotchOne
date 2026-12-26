@@ -248,8 +248,8 @@ extension CardMessage where Actions == EmptyView {
     }
 }
 
-/// A text field whose hint can be read on the glass. macOS 14 and 15 draw every hint at a quarter
-/// of white and ignore the colour asked for, so there the hint is drawn here instead.
+/// A text field whose hint can be read on the glass. macOS 15 draws every hint at a quarter of
+/// white and ignores the colour asked for, so there the hint is drawn here instead.
 struct HintField: View {
     let hint: LocalizedStringKey
     @Binding var text: String

@@ -166,8 +166,8 @@ struct SliderRow: View {
     var step: Double?
     let format: (Double) -> String
 
-    /// The slider isn't told about the steps: it would draw a mark for each, and macOS 14 and 15
-    /// cover the track with them.
+    /// The slider isn't told about the steps: it would draw a mark for each, and macOS 15
+    /// covers the track with them.
     private var stepped: Binding<Double> {
         Binding {
             value
