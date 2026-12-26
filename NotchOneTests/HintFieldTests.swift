@@ -93,6 +93,12 @@ import Testing
         #expect(typed.text.isEmpty)
         #expect(try field.whitest(from: 30) < 0.1)
 
+        // Taken back, and typed again.
+        editor.setMarkedText("", selectedRange: NSRange(location: 0, length: 0), replacementRange: editor.markedRange())
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(try field.whitest(from: 30) > 0.5)
+        editor.setMarkedText("¨", selectedRange: NSRange(location: 1, length: 0), replacementRange: NSRange(location: NSNotFound, length: 0))
+
         editor.insertText("ü", replacementRange: editor.markedRange())
         try await Task.sleep(for: .milliseconds(200))
         #expect(typed.text == "ü")

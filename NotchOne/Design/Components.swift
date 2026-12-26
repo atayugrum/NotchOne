@@ -275,7 +275,9 @@ struct HintField: View {
                     if text.isEmpty && !isComposing { drawnHint }
                 }
                 .onReceive(NotificationCenter.default.publisher(for: NSText.didChangeNotification)) { note in
-                    isComposing = isTyping && (note.object as? NSTextView)?.hasMarkedText() == true
+                    guard let editor = note.object as? NSTextView else { return }
+                    // A cancelled letter leaves an empty mark behind.
+                    isComposing = isTyping && editor.hasMarkedText() && !editor.string.isEmpty
                 }
                 .onChange(of: isTyping) { isComposing = false }
         } else {
