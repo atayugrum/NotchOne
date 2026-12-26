@@ -30,9 +30,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Shortcuts and Settings links go to the notch on the pointer's display.
         SettingsOpener.handler = { [weak notches] page in notches?.active?.openSettings(page) }
 
-        if Translator.isSupported {
-            HotKeyCenter.shared.register(.translate) { [weak notches] in notches?.active?.translateSelection() }
-        }
+        HotKeyCenter.shared.register(.translate) { [weak notches] in notches?.active?.translateSelection() }
         HotKeyCenter.shared.register(.palette) { [weak notches] in notches?.active?.toggleSearch() }
         // After a crash: displays NotchOne took out come back even if monitor control was
         // turned off since.

@@ -142,9 +142,7 @@ private struct TourShortcuts: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s) {
             row(HotKey.palette.display, "Search clipboard, shelf and tabs")
-            if Translator.isSupported {
-                row(HotKey.translate.display, "Translate the selected text")
-            }
+            row(HotKey.translate.display, "Translate the selected text")
         }
     }
 

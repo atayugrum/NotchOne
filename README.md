@@ -151,7 +151,7 @@ node --test worker/tests/*.test.js   # the site's worker
 open build/Build/Products/Debug/NotchOne.app
 ```
 
-NotchOne runs on macOS 14 or later. Liquid Glass needs macOS 26 and translation macOS 15; older systems get a blurred panel and no Translate tab. Building requires Xcode 27 and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
+NotchOne runs on macOS 15 or later. Liquid Glass needs macOS 26; macOS 15 gets a blurred panel. Building requires Xcode 27 and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 (build time only). The Xcode project is generated from `project.yml` and not committed.
 
 ## Layout

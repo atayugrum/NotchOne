@@ -2,7 +2,7 @@ import AppKit
 import CoreAudio
 import os
 
-/// Listens to what the Mac is playing (a Core Audio process tap, macOS 14.2+) and hands
+/// Listens to what the Mac is playing (a Core Audio process tap) and hands
 /// out five band levels for the sound bars. Runs only while a playing bar is on screen,
 /// and only after you pressed its Allow button (tour, Settings → General or Privacy):
 /// that's when macOS asks for "System Audio Recording". Nothing is recorded or kept.
@@ -102,7 +102,6 @@ final class SystemAudioMeter {
 
     private func start() {
         guard tap == nil, Self.isListening else { return }
-        guard #available(macOS 14.2, *) else { return }
         tap = AudioTap { [weak self] levels in
             self?.publish(levels)
         }
@@ -159,7 +158,6 @@ private final class AudioTap: @unchecked Sendable {
         self.deliver = deliver
     }
 
-    @available(macOS 14.2, *)
     func start() -> Bool {
         let description = CATapDescription(stereoGlobalTapButExcludeProcesses: [])
         description.uuid = UUID()
@@ -215,7 +213,7 @@ private final class AudioTap: @unchecked Sendable {
         }
         procID = nil
         if tapID != kAudioObjectUnknown {
-            if #available(macOS 14.2, *) { AudioHardwareDestroyProcessTap(tapID) }
+            AudioHardwareDestroyProcessTap(tapID)
             tapID = AudioObjectID(kAudioObjectUnknown)
         }
     }

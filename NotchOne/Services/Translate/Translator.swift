@@ -80,20 +80,13 @@ enum TranslateLogic {
 
 /// On-device translation with Apple's Translation framework.
 enum Translator {
-    /// Apple's Translation framework arrived in macOS 15.
-    static var isSupported: Bool {
-        if #available(macOS 15.0, *) { true } else { false }
-    }
-
     /// Every language this Mac can translate between.
     static func supportedLanguages() async -> [Locale.Language] {
-        guard #available(macOS 15.0, *) else { return [] }
-        return await LanguageAvailability().supportedLanguages
+        await LanguageAvailability().supportedLanguages
     }
 
     static func availability(_ pair: TranslationPair) async -> LanguageStatus {
-        guard #available(macOS 15.0, *) else { return .unsupported }
-        return switch await LanguageAvailability().status(from: pair.source, to: pair.target) {
+        switch await LanguageAvailability().status(from: pair.source, to: pair.target) {
         case .installed: .installed
         case .supported: .downloadable
         default: .unsupported
@@ -107,9 +100,6 @@ enum Translator {
             return .done(source: text, result: text, from: from, to: to)
         }
 
-        guard #available(macOS 15.0, *) else {
-            return .failed(String(localized: "Translation isn't available."))
-        }
         switch await LanguageAvailability().status(from: pair.source, to: pair.target) {
         case .installed:
             do {

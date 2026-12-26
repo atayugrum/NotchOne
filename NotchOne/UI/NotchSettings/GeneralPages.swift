@@ -100,9 +100,7 @@ struct GeneralPage: View {
                 title: "Shortcuts",
                 footer: "Search looks through clipboard history, shelf files and tabs."
             ) {
-                if Translator.isSupported {
-                    shortcut("Translate the selection", HotKey.translate.display)
-                }
+                shortcut("Translate the selection", HotKey.translate.display)
                 RowDivider()
                 shortcut("Search", HotKey.palette.display)
             }
