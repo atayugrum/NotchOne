@@ -1,0 +1,24 @@
+name: Probe
+on:
+  push:
+    branches: [ci/older-macos]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  gpu:
+    if: ${{ contains(github.event.head_commit.message, 'Probe-only') }}
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: products, run-id: 51924150461, github-token: "${{ github.token }}", path: a }
+      - uses: actions/download-artifact@v8
+        with: { name: products, run-id: 51932028221, github-token: "${{ github.token }}", path: b }
+      - run: mkdir old new results && tar -xzf a/products.tar.gz -C old && tar -xzf b/products.tar.gz -C new
+      - run: zsh .github/compat/probe/gpu.sh results

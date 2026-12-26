@@ -22,7 +22,7 @@ defaults:
 
 jobs:
   build:
-    if: ${{ !contains(github.event.head_commit.message, 'Products-run:') }}
+    if: ${{ !contains(github.event.head_commit.message, 'Products-run:') && !contains(github.event.head_commit.message, 'Probe-only') }}
     runs-on: xcode-27
     timeout-minutes: 20
     steps:
@@ -50,7 +50,7 @@ jobs:
 
   check:
     needs: build
-    if: ${{ !cancelled() && needs.build.result != 'failure' && needs.build.result != 'cancelled' }}
+    if: ${{ !cancelled() && needs.build.result != 'failure' && needs.build.result != 'cancelled' && !contains(github.event.head_commit.message, 'Probe-only') }}
     name: ${{ matrix.runner }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
