@@ -43,10 +43,16 @@ stop() { # name
   problem "$1: it didn't quit within 5 s"; kill -9 $p
 }
 
+waits() { # sample: most of the main thread's time went on waiting. AppKit's own short calls to macOS are fine.
+  awk '/^Total number in stack/ { exit }
+    /^ *[0-9]+ Thread_/ { main = /main-thread/; if (main) all = $1; next }
+    main && /reply_sync|dispatch_once_wait|ISIconManager/ { for (i = 1; i <= NF; i++) if ($i ~ /^[0-9]+$/) { if ($i > most) most = $i; break } }
+    END { exit !(all && most > all / 2) }' $1
+}
 awake() { # name: a hung app still has its last picture on the screen, so look at what its main thread does
   local f=$OUT/$1-sample.txt
   sudo sample $(pid) 1 -file $f >/dev/null 2>&1; sudo chmod a+r $f
-  if awk '/^ *[0-9]+ Thread_/ { main = /main-thread/ } main' $f | grep -qE 'reply_sync|dispatch_once_wait|ISIconManager'; then
+  if waits $f; then
     problem "$1: the main thread waits for another process"
   else rm -f $f; note "$1: awake"; fi
 }
